@@ -55,7 +55,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v6</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
+<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v7</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
 <main>
 
 <div class="card hide" id="setup">
@@ -119,7 +119,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 6;
+const SITE_V = 7;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -214,25 +214,36 @@ async function openPart(n, silent) {
     else h += `<div class="qwarn">⚠️ Editor को ये कमी मिली${q.score ? ' (' + q.score + '/10)' : ''}:<ul>${(q.problems || []).map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
       नीचे <b>📝 दोबारा लिखो</b> दबाइए (idea खाली भी चलेगा) — या ठीक लगे तो ऐसे ही आवाज़ बना लीजिए।</div>`;
   }
-  if (out) {
-    h += `<h3>⬇️ Download</h3><div class="row">`;
-    for (const [name, url] of Object.entries(out.assets || {})) h += `<a class="btn" href="${esc(url)}" target="_blank">${name.endsWith('.mp4') ? '🎬 Video' : name.endsWith('.jpg') ? '🖼️ Thumbnail' : esc(name)}</a>`;
-    h += `<a class="btn ghost" href="${esc(out.release || '#')}" target="_blank">Release page</a></div>
-          <p class="muted">Private repo में download के लिए इसी browser में GitHub पर login होना चाहिए।</p>`;
-  }
-  if (sc && sc.meta) {
-    const m = sc.meta;
-    h += `<h3>📋 YouTube</h3>` + copyBox('Title', m.yt_title) +
-         copyBox('Description', m.tags ? (m.description || '') : (m.description || '') + '\n\n' + (m.hashtags || []).join(' ')) +
-         (m.tags_text ? copyBox('Tags', m.tags_text) : '') +
-         (m.ig_caption ? `<h3>📋 Instagram</h3>` + copyBox('Caption', m.ig_caption) : '');
-  }
+  // 1) script first
   h += `<h3>🎙️ 1. यह script copy करके आवाज़ बनाइए</h3>` + copyBox('Narration', tts.text) +
        `<p class="muted">"..." वाली जगह पर 1–2 सेकंड रुकें — इससे video के हिस्से सही जगह कटते हैं।</p>
        <h3>⬆️ 2. आवाज़ की file upload करें</h3>
        <input type="file" id="aud" accept="audio/*,video/mp4">
        <div style="margin-top:8px"><button id="upBtn" data-job="render-${n}" ${jobBusy('render-' + n) ? 'disabled' : ''} onclick="uploadAudio(${n})">Upload और Video बनाओ</button></div>
-       ${jobDiv('render-' + n)}
+       ${jobDiv('render-' + n)}`;
+  // 2) download when ready
+  if (out) {
+    h += `<h3>⬇️ 3. Download</h3><div class="row">`;
+    for (const [name, url] of Object.entries(out.assets || {})) h += `<a class="btn" href="${esc(url)}" target="_blank">${name.endsWith('.mp4') ? '🎬 Video' : name.endsWith('.jpg') ? '🖼️ Thumbnail' : esc(name)}</a>`;
+    h += `<a class="btn ghost" href="${esc(out.release || '#')}" target="_blank">Release page</a></div>
+          <p class="muted">Private repo में download के लिए इसी browser में GitHub पर login होना चाहिए।</p>`;
+  }
+  // 3) upload texts: buttons only (copied, not shown)
+  if (sc && sc.meta) {
+    const m = sc.meta;
+    COPY = {
+      title: m.yt_title || '',
+      desc: m.tags ? (m.description || '') : (m.description || '') + '\n\n' + (m.hashtags || []).join(' '),
+      tags: m.tags_text || '',
+      ig: m.ig_caption || ''
+    };
+    h += `<h3>📋 Upload के लिए (दबाते ही copy)</h3><div class="row">
+      <button class="ghost" onclick="copyText('title')">📋 YouTube Title</button>
+      <button class="ghost" onclick="copyText('desc')">📋 Description</button>
+      ${COPY.tags ? `<button class="ghost" onclick="copyText('tags')">📋 Tags</button>` : ''}
+      ${COPY.ig ? `<button class="ghost" onclick="copyText('ig')">📋 Instagram Caption</button>` : ''}</div>`;
+  }
+  h += `
        <h3>✏️ बदलाव</h3>
        <label>Idea देकर script दोबारा लिखवाएँ</label><textarea id="idea" placeholder="जैसे: hook और दमदार करो, केवट का डर मज़ेदार दिखाओ"></textarea>
        <div class="row"><button class="ghost" data-job="gen-${n}" ${jobBusy('gen-' + n) || jobBusy('gen-batch') ? 'disabled' : ''} onclick="dispatchGen(${n}, $('idea').value)">📝 दोबारा लिखो</button>
@@ -247,6 +258,11 @@ async function openPart(n, silent) {
 function copyBox(label, text) {
   const id = 'c' + Math.random().toString(36).slice(2);
   return `<div class="copybox"><div class="muted">${esc(label)}</div><pre class="copy" id="${id}">${esc(text)}</pre><button class="ghost" onclick="copyEl('${id}')">Copy</button></div>`;
+}
+let COPY = {};
+function copyText(k) {
+  const names = { title: 'Title', desc: 'Description', tags: 'Tags', ig: 'Instagram Caption' };
+  navigator.clipboard.writeText(COPY[k] || '').then(() => toast(names[k] + ' copy हो गया ✓'));
 }
 function copyEl(id) { navigator.clipboard.writeText($(id).innerText).then(() => toast('Copy हो गया ✓')); }
 
