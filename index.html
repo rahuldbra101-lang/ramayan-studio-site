@@ -48,6 +48,7 @@
   .hide { display:none; }
   .lines textarea { min-height:60px; margin-bottom:6px; }
   .sec { font-size:11px; color:var(--saf); }
+.qok{color:#3ecf8e;font-weight:600}.qwarn{background:#3d2f10;border:1px solid #a07a20;border-radius:10px;padding:10px 12px;margin:8px 0}.qwarn ul{margin:6px 0 6px 18px}
 </style>
 </head>
 <body>
@@ -195,6 +196,12 @@ async function openPart(n, silent) {
   const [tts, sc, out, err] = await Promise.all([getText(d + 'script_tts.txt').catch(() => ({ text: '' })), getJSON(d + 'script.json'),
     TREE.has(d + 'output.json') ? getJSON(d + 'output.json') : null, TREE.has(d + 'error.json') ? getJSON(d + 'error.json') : null]);
   if (err) h += `<p style="color:var(--err)">⚠️ पिछली बार error: ${esc(err.error)}</p>`;
+  const q = sc && sc.quality;
+  if (q) {
+    if (q.pass) h += `<p class="qok">✅ Editor ने script पास की${q.score ? ' (' + q.score + '/10)' : ''} — सीधे आवाज़ बनाइए।</p>`;
+    else h += `<div class="qwarn">⚠️ Editor को ये कमी मिली${q.score ? ' (' + q.score + '/10)' : ''}:<ul>${(q.problems || []).map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
+      नीचे <b>📝 दोबारा लिखो</b> दबाइए (idea खाली भी चलेगा) — या ठीक लगे तो ऐसे ही आवाज़ बना लीजिए।</div>`;
+  }
   if (out) {
     h += `<h3>⬇️ Download</h3><div class="row">`;
     for (const [name, url] of Object.entries(out.assets || {})) h += `<a class="btn" href="${esc(url)}" target="_blank">${name.endsWith('.mp4') ? '🎬 Video' : name.endsWith('.jpg') ? '🖼️ Thumbnail' : esc(name)}</a>`;
@@ -234,7 +241,9 @@ async function resetAll() {
   try { await dispatch('reset.yml', { confirm: 'RESET' }); toast('Reset शुरू… 1–2 मिनट बाद 🔄 Refresh करें', 6000); setTimeout(loadRuns, 4000); }
   catch (e) { toast('नहीं हुआ: ' + e.message); }
 }
+let LAST_GEN = 0;
 async function dispatchGen(part, idea) {
+  if (Date.now() - LAST_GEN < 90000) return toast('Script पहले से बन रही है ⏳ — 2–3 मिनट रुककर 🔄 Refresh करें', 5000);
   if (part) {
     const has = k => TREE.has('episodes/' + pad(k) + '/script.json');
     if (part > 1 && !has(part - 1)) return toast(`पहले भाग ${part - 1} की script बनवाइए — scripts हमेशा क्रम से बनती हैं`, 5000);
@@ -244,8 +253,9 @@ async function dispatchGen(part, idea) {
     if (has(part + 1)) warn.push(`भाग ${part + 1} की कहानी इससे जुड़ी है — उसे भी बाद में दोबारा लिखवाएँ।`);
     if (warn.length && !confirm(warn.join('\n\n') + '\n\nफिर भी दोबारा लिखें?')) return;
   }
-  try { await dispatch('generate.yml', { part: part ? String(part) : '', idea: idea || '', ahead: '4' }); toast('Script लिखी जा रही है… 1–2 मिनट बाद Refresh करें'); setTimeout(loadRuns, 4000); }
-  catch (e) { toast('नहीं हुआ: ' + e.message); }
+  LAST_GEN = Date.now();
+  try { await dispatch('generate.yml', { part: part ? String(part) : '', idea: idea || '', ahead: '4' }); toast('Script लिखी जा रही है… 2–3 मिनट बाद Refresh करें'); setTimeout(loadRuns, 4000); }
+  catch (e) { LAST_GEN = 0; toast('नहीं हुआ: ' + e.message); }
 }
 async function rerender(n) {
   try { await dispatch('render.yml', { parts: String(n) }); toast('Video दोबारा बन रहा है…'); setTimeout(loadRuns, 4000); } catch (e) { toast('नहीं हुआ: ' + e.message); }
