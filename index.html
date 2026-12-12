@@ -62,6 +62,9 @@
   <label>Branch</label><input id="branch" value="main">
   <p class="muted">Token सिर्फ़ आपके इसी phone/browser में save रहता है, कहीं और नहीं भेजा जाता।</p>
   <button onclick="saveCfg()">Save करें</button>
+  <h3 style="margin-top:22px">🗑️ सब Reset करो</h3>
+  <p class="muted">सारे scripts, audio और videos (छोटे + लंबे) हमेशा के लिए हट जाएँगे। Code, story map, logo नहीं हटेंगे। पहले देख लें कि कोई video बन तो नहीं रहा।</p>
+  <button class="ghost" style="border-color:var(--err);color:var(--err)" onclick="resetAll()">🗑️ सब Reset करो</button>
 </div>
 
 <div class="card" id="nextCard">
@@ -199,7 +202,11 @@ async function openPart(n, silent) {
           <p class="muted">Private repo में download के लिए इसी browser में GitHub पर login होना चाहिए।</p>`;
   }
   if (sc && sc.meta) {
-    h += `<h3>📋 Upload के लिए</h3>` + copyBox('Title', sc.meta.yt_title) + copyBox('Description', (sc.meta.description || '') + '\n\n' + (sc.meta.hashtags || []).join(' '));
+    const m = sc.meta;
+    h += `<h3>📋 YouTube</h3>` + copyBox('Title', m.yt_title) +
+         copyBox('Description', m.tags ? (m.description || '') : (m.description || '') + '\n\n' + (m.hashtags || []).join(' ')) +
+         (m.tags_text ? copyBox('Tags', m.tags_text) : '') +
+         (m.ig_caption ? `<h3>📋 Instagram</h3>` + copyBox('Caption', m.ig_caption) : '');
   }
   h += `<h3>🎙️ 1. यह script copy करके आवाज़ बनाइए</h3>` + copyBox('Narration', tts.text) +
        `<p class="muted">"..." वाली जगह पर 1–2 सेकंड रुकें — इससे video के हिस्से सही जगह कटते हैं।</p>
@@ -221,7 +228,22 @@ function copyBox(label, text) {
 }
 function copyEl(id) { navigator.clipboard.writeText($(id).innerText).then(() => toast('Copy हो गया ✓')); }
 
+async function resetAll() {
+  const v = prompt('सब कुछ (scripts, audio, videos) हमेशा के लिए हट जाएगा। पक्का करने के लिए RESET लिखें:');
+  if (v !== 'RESET') return toast('Reset नहीं किया');
+  try { await dispatch('reset.yml', { confirm: 'RESET' }); toast('Reset शुरू… 1–2 मिनट बाद 🔄 Refresh करें', 6000); setTimeout(loadRuns, 4000); }
+  catch (e) { toast('नहीं हुआ: ' + e.message); }
+}
 async function dispatchGen(part, idea) {
+  if (part) {
+    const has = k => TREE.has('episodes/' + pad(k) + '/script.json');
+    if (part > 1 && !has(part - 1)) return toast(`पहले भाग ${part - 1} की script बनवाइए — scripts हमेशा क्रम से बनती हैं`, 5000);
+    const d = 'episodes/' + pad(part) + '/';
+    const warn = [];
+    if ([...TREE].some(p => p.startsWith(d + 'audio.'))) warn.push(`भाग ${part} की आवाज़ हट जाएगी — नए script से नई आवाज़ बनानी होगी।`);
+    if (has(part + 1)) warn.push(`भाग ${part + 1} की कहानी इससे जुड़ी है — उसे भी बाद में दोबारा लिखवाएँ।`);
+    if (warn.length && !confirm(warn.join('\n\n') + '\n\nफिर भी दोबारा लिखें?')) return;
+  }
   try { await dispatch('generate.yml', { part: part ? String(part) : '', idea: idea || '', ahead: '4' }); toast('Script लिखी जा रही है… 1–2 मिनट बाद Refresh करें'); setTimeout(loadRuns, 4000); }
   catch (e) { toast('नहीं हुआ: ' + e.message); }
 }
