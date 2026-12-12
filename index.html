@@ -49,10 +49,13 @@
   .lines textarea { min-height:60px; margin-bottom:6px; }
   .sec { font-size:11px; color:var(--saf); }
 .qok{color:#3ecf8e;font-weight:600}.qwarn{background:#3d2f10;border:1px solid #a07a20;border-radius:10px;padding:10px 12px;margin:8px 0}.qwarn ul{margin:6px 0 6px 18px}
+.job{margin:6px 0 4px;font-size:.92em}.job:empty{display:none}.job a{color:var(--gold)}
+button[disabled]{opacity:.55;cursor:not-allowed}
+.fullbox{width:100%;min-height:340px;font-size:.95em;line-height:1.5}
 </style>
 </head>
 <body>
-<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v4</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
+<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v5</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
 <main>
 
 <div class="card hide" id="setup">
@@ -65,7 +68,8 @@
   <button onclick="saveCfg()">Save करें</button>
   <h3 style="margin-top:22px">🗑️ सब Reset करो</h3>
   <p class="muted">सारे scripts, audio और videos (छोटे + लंबे) हमेशा के लिए हट जाएँगे। Code, story map, logo नहीं हटेंगे। पहले देख लें कि कोई video बन तो नहीं रहा।</p>
-  <button class="ghost" style="border-color:var(--err);color:var(--err)" onclick="resetAll()">🗑️ सब Reset करो</button>
+  <button class="ghost" style="border-color:var(--err);color:var(--err)" data-job="reset" onclick="resetAll()">🗑️ सब Reset करो</button>
+  <div class="job" id="job-reset"></div>
 </div>
 
 <div class="card" id="nextCard">
@@ -81,9 +85,11 @@
 <div class="card">
   <h2>📚 सभी भाग</h2>
   <div class="row" style="margin-bottom:8px">
-    <button class="ghost" onclick="dispatchGen('', '')">📝 आगे की scripts बनाओ</button>
+    <button class="ghost" data-job="gen-batch" onclick="dispatchGen('', '')">📝 अगले 10 script बनाओ</button>
     <button class="ghost" onclick="refresh()">🔄 Refresh</button>
   </div>
+  <div class="job" id="job-gen-batch"></div>
+  <p class="muted">रोज़ सुबह 6 बजे अगले 10 script अपने-आप बनते हैं। Gemini की limit बीच में खत्म हो तो जितने बने उतने save, बाकी अगले दिन।</p>
   <div class="list" id="list"></div>
 </div>
 
@@ -96,7 +102,8 @@
   <label>तरीका</label>
   <select id="cMode"><option value="chapter">अध्याय वाला — हर भाग का hook रहेगा</option><option value="continuous">लगातार कहानी — बीच के hook हटेंगे</option></select>
   <p class="muted">इन सभी भागों की video पहले से बनी होनी चाहिए।</p>
-  <button onclick="compileLong()">लंबी video बनाओ</button>
+  <button data-job="compile" onclick="compileLong()">लंबी video बनाओ</button>
+  <div class="job" id="job-compile"></div>
   <h3>बनी हुई लंबी videos</h3>
   <div id="longs" class="muted">—</div>
 </div>
@@ -112,7 +119,7 @@
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 4;
+const SITE_V = 5;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -185,6 +192,7 @@ function renderNext() {
 }
 
 async function openPart(n, silent) {
+  if (silent && SEL === n && $('editor') && $('editor').innerHTML.trim()) { updateJobs(); return; }   // don't wipe an open editor
   SEL = n; renderList();
   const p = MAP[n - 1]; const [cls, lab] = state(n); const d = 'episodes/' + pad(n) + '/';
   $('partCard').classList.remove('hide'); $('pTitle').textContent = `भाग ${n}: ${p.title}`; $('pChip').className = 'chip ' + cls; $('pChip').textContent = lab;
@@ -192,8 +200,9 @@ async function openPart(n, silent) {
   let h = `<p class="muted">${esc(p.event)}</p>`;
   if (cls === '') {
     h += `<label>आपका idea (optional)</label><textarea id="idea" placeholder="जैसे: केवट के संवाद ज़्यादा मज़ेदार हों"></textarea>
-          <button onclick="dispatchGen(${n}, $('idea').value)">📝 इस भाग की script बनाओ</button>
-          <p class="muted">1–2 मिनट में script आ जाएगी, फिर 🔄 Refresh करें।</p>`;
+          <button data-job="gen-${n}" ${jobBusy('gen-' + n) || jobBusy('gen-batch') ? 'disabled' : ''} onclick="dispatchGen(${n}, $('idea').value)">📝 इस भाग की script बनाओ</button>
+          ${jobDiv('gen-' + n)}
+          <p class="muted">2–4 मिनट में script आ जाएगी — यह page अपने-आप refresh होगा।</p>`;
     $('pBody').innerHTML = h; return;
   }
   const [tts, sc, out, err] = await Promise.all([getText(d + 'script_tts.txt').catch(() => ({ text: '' })), getJSON(d + 'script.json'),
@@ -222,14 +231,17 @@ async function openPart(n, silent) {
        `<p class="muted">"..." वाली जगह पर 1–2 सेकंड रुकें — इससे video के हिस्से सही जगह कटते हैं।</p>
        <h3>⬆️ 2. आवाज़ की file upload करें</h3>
        <input type="file" id="aud" accept="audio/*,video/mp4">
-       <div style="margin-top:8px"><button id="upBtn" onclick="uploadAudio(${n})">Upload और Video बनाओ</button></div>
+       <div style="margin-top:8px"><button id="upBtn" data-job="render-${n}" ${jobBusy('render-' + n) ? 'disabled' : ''} onclick="uploadAudio(${n})">Upload और Video बनाओ</button></div>
+       ${jobDiv('render-' + n)}
        <h3>✏️ बदलाव</h3>
        <label>Idea देकर script दोबारा लिखवाएँ</label><textarea id="idea" placeholder="जैसे: hook और दमदार करो, केवट का डर मज़ेदार दिखाओ"></textarea>
-       <div class="row"><button class="ghost" onclick="dispatchGen(${n}, $('idea').value)">📝 दोबारा लिखो</button>
-       <button class="ghost" onclick="editLines(${n})">✏️ खुद edit करो</button>
-       ${TREE.has(d + 'timing.json') || [...TREE].some(x => x.startsWith(d + 'audio.')) ? `<button class="ghost" onclick="rerender(${n})">🔁 Video दोबारा बनाओ</button>` : ''}</div>
+       <div class="row"><button class="ghost" data-job="gen-${n}" ${jobBusy('gen-' + n) || jobBusy('gen-batch') ? 'disabled' : ''} onclick="dispatchGen(${n}, $('idea').value)">📝 दोबारा लिखो</button>
+       <button class="ghost" onclick="editFull(${n})">✏️ पूरा script edit (Copy / Paste)</button>
+       <button class="ghost" onclick="editLines(${n})">✏️ एक-एक line edit</button>
+       ${TREE.has(d + 'timing.json') || [...TREE].some(x => x.startsWith(d + 'audio.')) ? `<button class="ghost" data-job="render-${n}" ${jobBusy('render-' + n) ? 'disabled' : ''} onclick="rerender(${n})">🔁 Video दोबारा बनाओ</button>` : ''}</div>
+       ${jobDiv('gen-' + n)}
        <div id="editor"></div>`;
-  $('pBody').innerHTML = h;
+  $('pBody').innerHTML = h; updateJobs();
 }
 
 function copyBox(label, text) {
@@ -238,15 +250,69 @@ function copyBox(label, text) {
 }
 function copyEl(id) { navigator.clipboard.writeText($(id).innerText).then(() => toast('Copy हो गया ✓')); }
 
+// ---------------------------------------------------------------- jobs (button lock + status under the button)
+let JOBS = JSON.parse(localStorage.getItem('rs_jobs') || '{}'), JPOLL = null;
+const JOB_FILE = k => k.startsWith('gen') ? 'generate.yml' : k.startsWith('render') ? 'render.yml' : k === 'reset' ? 'reset.yml' : 'compile.yml';
+function saveJobs() { localStorage.setItem('rs_jobs', JSON.stringify(JOBS)); }
+function jobBusy(k) { return JOBS[k] && JOBS[k].state === 'run'; }
+function jobDiv(k) { return `<div class="job" id="job-${k}">${jobText(k)}</div>`; }
+function mmss(ms) { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function jobText(k) {
+  const j = JOBS[k]; if (!j) return '';
+  const link = j.url ? ` · <a href="${j.url}" target="_blank">देखें</a>` : '';
+  if (j.state === 'run') return `⏳ ${esc(j.label)}… (${mmss(Date.now() - j.t0)})${link}`;
+  if (j.state === 'ok') return `✅ ${esc(j.label)} — हो गया${j.note ? ' · ' + esc(j.note) : ''}${link}`;
+  return `❌ ${esc(j.label)} — नहीं हुआ${j.note ? ': ' + esc(j.note) : ''}${link}`;
+}
+function updateJobs() {
+  for (const k of Object.keys(JOBS)) { const el = $('job-' + k); if (el) el.innerHTML = jobText(k); }
+  document.querySelectorAll('button[data-job]').forEach(b => {
+    const k = b.dataset.job; b.disabled = jobBusy(k) || (k.startsWith('gen') && (jobBusy('gen-batch') || Object.keys(JOBS).some(x => x.startsWith('gen') && jobBusy(x))));
+  });
+}
+async function startJob(k, label, inputs) {
+  if (jobBusy(k)) { toast('यह काम पहले से चल रहा है ⏳'); return false; }
+  JOBS[k] = { label, t0: Date.now(), state: 'run' }; saveJobs(); updateJobs();
+  if (inputs) {
+    try { await dispatch(JOB_FILE(k), inputs); }
+    catch (e) { JOBS[k] = { ...JOBS[k], state: 'err', note: e.message }; saveJobs(); updateJobs(); return false; }
+  }
+  pollJobs(); return true;
+}
+async function pollJobs() {
+  clearTimeout(JPOLL);
+  const running = Object.keys(JOBS).filter(jobBusy);
+  for (const k of Object.keys(JOBS)) if (!jobBusy(k) && Date.now() - (JOBS[k].end || 0) > 15 * 60000) delete JOBS[k];
+  if (!running.length) { saveJobs(); updateJobs(); return; }
+  let finished = false;
+  for (const k of running) {
+    const j = JOBS[k];
+    try {
+      const r = await api('/actions/workflows/' + JOB_FILE(k) + '/runs?per_page=6');
+      const cands = r.workflow_runs.filter(x => new Date(x.created_at).getTime() >= j.t0 - 20000).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const run = j.runId ? r.workflow_runs.find(x => x.id === j.runId) : cands[0];
+      if (!run) { if (Date.now() - j.t0 > 4 * 60000) { j.state = 'err'; j.note = 'काम शुरू नहीं हुआ — Actions page देखें'; j.end = Date.now(); } continue; }
+      j.runId = run.id; j.url = run.html_url;
+      if (run.status === 'completed') {
+        j.state = run.conclusion === 'success' ? 'ok' : 'err'; j.end = Date.now();
+        if (j.state === 'err') j.note = run.conclusion === 'cancelled' ? 'cancel हो गया' : '“देखें” पर click करके वजह देखिए';
+        finished = true;
+      }
+    } catch (e) { /* network hiccup: try again next round */ }
+  }
+  saveJobs(); updateJobs();
+  if (finished) refresh();
+  JPOLL = setTimeout(pollJobs, 8000);
+}
+setInterval(() => { if (Object.keys(JOBS).some(jobBusy)) updateJobs(); }, 1000);
+
 async function resetAll() {
   const v = prompt('सब कुछ (scripts, audio, videos) हमेशा के लिए हट जाएगा। पक्का करने के लिए RESET लिखें:');
   if (v !== 'RESET') return toast('Reset नहीं किया');
-  try { await dispatch('reset.yml', { confirm: 'RESET' }); toast('Reset शुरू… 1–2 मिनट बाद 🔄 Refresh करें', 6000); setTimeout(loadRuns, 4000); }
-  catch (e) { toast('नहीं हुआ: ' + e.message); }
+  startJob('reset', 'Reset', { confirm: 'RESET' });
 }
-let LAST_GEN = 0;
 async function dispatchGen(part, idea) {
-  if (Date.now() - LAST_GEN < 90000) return toast('Script पहले से बन रही है ⏳ — 2–3 मिनट रुककर 🔄 Refresh करें', 5000);
+  if (Object.keys(JOBS).some(k => k.startsWith('gen') && jobBusy(k))) return toast('Script का काम पहले से चल रहा है ⏳ — पूरा होने दीजिए', 5000);
   if (part) {
     const has = k => TREE.has('episodes/' + pad(k) + '/script.json');
     if (part > 1 && !has(part - 1)) return toast(`पहले भाग ${part - 1} की script बनवाइए — scripts हमेशा क्रम से बनती हैं`, 5000);
@@ -255,35 +321,77 @@ async function dispatchGen(part, idea) {
     if ([...TREE].some(p => p.startsWith(d + 'audio.'))) warn.push(`भाग ${part} की आवाज़ हट जाएगी — नए script से नई आवाज़ बनानी होगी।`);
     if (has(part + 1)) warn.push(`भाग ${part + 1} की कहानी इससे जुड़ी है — उसे भी बाद में दोबारा लिखवाएँ।`);
     if (warn.length && !confirm(warn.join('\n\n') + '\n\nफिर भी दोबारा लिखें?')) return;
+    startJob('gen-' + part, `भाग ${part} की script लिखी जा रही है`, { part: String(part), idea: idea || '', count: '1' });
+  } else {
+    startJob('gen-batch', 'अगले 10 script लिखे जा रहे हैं (हर script ~3 मिनट)', { part: '', idea: '', count: '10' });
   }
-  LAST_GEN = Date.now();
-  try { await dispatch('generate.yml', { part: part ? String(part) : '', idea: idea || '', ahead: '4' }); toast('Script लिखी जा रही है… 2–3 मिनट बाद Refresh करें'); setTimeout(loadRuns, 4000); }
-  catch (e) { LAST_GEN = 0; toast('नहीं हुआ: ' + e.message); }
 }
 async function rerender(n) {
-  try { await dispatch('render.yml', { parts: String(n) }); toast('Video दोबारा बन रहा है…'); setTimeout(loadRuns, 4000); } catch (e) { toast('नहीं हुआ: ' + e.message); }
+  startJob('render-' + n, `भाग ${n} का video बन रहा है`, { parts: String(n) });
 }
 
 async function uploadAudio(n) {
   const f = $('aud').files[0]; if (!f) return toast('पहले audio file चुनें');
   if (f.size > 45 * 1024 * 1024) return toast('File 45 MB से छोटी होनी चाहिए');
   const ext = (f.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const btn = $('upBtn'); btn.disabled = true; btn.textContent = 'Upload हो रहा है…';
+  if (jobBusy('render-' + n)) return toast('Video पहले से बन रहा है ⏳');
+  const btn = $('upBtn'); btn.disabled = true; btn.textContent = '⏳ Upload हो रहा है…';
   try {
     const d = 'episodes/' + pad(n) + '/';
     for (const p of [...TREE].filter(p => p.startsWith(d + 'audio.') && p !== d + 'audio.' + ext)) await delFile(p, 'पुरानी audio हटाई');
     const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+    JOBS['render-' + n] = { label: `भाग ${n} का video बन रहा है (5–10 मिनट)`, t0: Date.now() - 5000, state: 'run' }; saveJobs();
     await putFile(d + 'audio.' + ext, b64, `भाग ${n}: आवाज़ upload`);
-    toast('Upload ✓ — video बनना शुरू (5–10 मिनट)', 6000);
-    setTimeout(refresh, 5000);
-  } catch (e) { toast('Upload नहीं हुआ: ' + e.message); }
-  btn.disabled = false; btn.textContent = 'Upload और Video बनाओ';
+    toast('Upload ✓ — video बनना शुरू', 4000);
+    pollJobs(); setTimeout(refresh, 4000);
+  } catch (e) { delete JOBS['render-' + n]; saveJobs(); toast('Upload नहीं हुआ: ' + e.message); btn.disabled = false; }
+  btn.textContent = 'Upload और Video बनाओ'; updateJobs();
 }
 
+async function editFull(n) {
+  const d = 'episodes/' + pad(n) + '/'; const sc = await getJSON(d + 'script.json'); if (!sc) return;
+  const txt = sc.lines.map((l, i) => `${i + 1} [${l.sec}] ${l.text}`).join('\n') + `\n[सवाल] ${sc.cta_question || ''}`;
+  $('editor').innerHTML = `<p class="muted">पूरा script नीचे है — <b>📋 पूरा Copy</b> करके भेजिए, ठीक किया हुआ पूरा यहाँ paste करके <b>💾 Save</b> दबाइए।
+    हर line की शुरुआत का नंबर और [HOOK]/[STORY]… वैसे ही रहने दें।</p>
+    <textarea id="full" class="fullbox">${esc(txt)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="ghost" onclick="navigator.clipboard.writeText($('full').value).then(() => toast('पूरा Copy हो गया ✓'))">📋 पूरा Copy</button>
+    <button onclick="saveFull(${n})">💾 Save</button> <button class="ghost" onclick="$('editor').innerHTML=''">बंद करो</button></div>`;
+  $('editor')._sc = sc; $('editor').scrollIntoView({ behavior: 'smooth' });
+}
+async function saveFull(n) {
+  const sc = $('editor')._sc; const N = sc.lines.length; const got = {}; let q = null; const bad = [];
+  for (const raw of $('full').value.split('\n')) {
+    const line = raw.trim(); if (!line) continue;
+    let m = line.match(/^\[\s*सवाल\s*\]\s*(.*)$/); if (m) { q = m[1].trim(); continue; }
+    m = line.match(/^(\d+)\s*\[\s*([A-Za-z]+)\s*\]\s*(.*)$/);
+    if (!m) { bad.push('यह line समझ नहीं आई: "' + line.slice(0, 40) + '…"'); continue; }
+    const i = +m[1] - 1, sec = m[2].toUpperCase(), text = m[3].trim();
+    if (i < 0 || i >= N) { bad.push(`line नंबर ${m[1]} इस script में नहीं है (कुल ${N} lines)`); continue; }
+    if (sec !== sc.lines[i].sec) bad.push(`line ${i + 1} पर [${sc.lines[i].sec}] होना चाहिए, [${sec}] लिखा है`);
+    if (!text) bad.push(`line ${i + 1} खाली है`);
+    if (got[i] !== undefined) bad.push(`line ${i + 1} दो बार है`);
+    got[i] = text;
+  }
+  for (let i = 0; i < N; i++) if (got[i] === undefined) bad.push(`line ${i + 1} नहीं मिली`);
+  if (bad.length) return alert('Save नहीं किया — ये ठीक कीजिए:\n\n' + bad.slice(0, 8).join('\n'));
+  sc.lines.forEach((l, i) => l.text = got[i]);
+  if (q !== null) sc.cta_question = q;
+  await saveScript(n, sc);
+}
+async function saveScript(n, sc) {
+  const d = 'episodes/' + pad(n) + '/';
+  let out = [], prev = null;
+  for (const l of sc.lines) { if (prev !== null && l.sec !== prev) out.push('', '...', ''); out.push(l.text); prev = l.sec; }
+  try {
+    await putFile(d + 'script.json', textToB64(JSON.stringify(sc, null, 1)), `भाग ${n}: script edit`);
+    await putFile(d + 'script_tts.txt', textToB64(out.join('\n') + '\n'), `भाग ${n}: narration edit`);
+    toast('Save ✓ — अब नीचे वाली Narration से आवाज़ बनाइए', 5000); $('editor').innerHTML = ''; refresh();
+  } catch (e) { toast('Save नहीं हुआ: ' + e.message); }
+}
 async function editLines(n) {
   const d = 'episodes/' + pad(n) + '/'; const sc = await getJSON(d + 'script.json'); if (!sc) return;
   let h = '<div class="lines">';
-  sc.lines.forEach((l, i) => { h += `<div class="sec">${l.sec}</div><textarea data-i="${i}">${esc(l.text)}</textarea>`; });
+  sc.lines.forEach((l, i) => { h += `<div class="sec">${i + 1}. ${l.sec}</div><textarea data-i="${i}">${esc(l.text)}</textarea>`; });
   h += `</div><label>Comment वाला सवाल</label><input id="ctaq" value="${esc(sc.cta_question || '')}"><div style="margin-top:8px"><button onclick="saveLines(${n})">💾 Save</button></div>`;
   $('editor').innerHTML = h; $('editor')._sc = sc;
 }
@@ -291,13 +399,7 @@ async function saveLines(n) {
   const sc = $('editor')._sc; const d = 'episodes/' + pad(n) + '/';
   document.querySelectorAll('#editor textarea').forEach(t => sc.lines[+t.dataset.i].text = t.value.trim());
   sc.cta_question = $('ctaq').value.trim();
-  let out = [], prev = null;
-  for (const l of sc.lines) { if (prev !== null && l.sec !== prev) out.push('', '...', ''); out.push(l.text); prev = l.sec; }
-  try {
-    await putFile(d + 'script.json', textToB64(JSON.stringify(sc, null, 1)), `भाग ${n}: script edit`);
-    await putFile(d + 'script_tts.txt', textToB64(out.join('\n') + '\n'), `भाग ${n}: narration edit`);
-    toast('Save ✓'); refresh();
-  } catch (e) { toast('Save नहीं हुआ: ' + e.message); }
+  await saveScript(n, sc);
 }
 
 async function compileLong() {
@@ -305,8 +407,7 @@ async function compileLong() {
   if (!(a >= 1 && b >= a)) return toast('भाग नंबर सही डालें');
   const missing = []; for (let n = a; n <= b; n++) if (state(n)[0] !== 'done') missing.push(n);
   if (missing.length) return toast('इन भागों की video अभी नहीं बनी: ' + missing.join(', '));
-  try { await dispatch('compile.yml', { from: String(a), to: String(b), mode: $('cMode').value }); toast('लंबी video बन रही है… (10–40 मिनट)', 6000); setTimeout(loadRuns, 4000); }
-  catch (e) { toast('नहीं हुआ: ' + e.message); }
+  startJob('compile', `लंबी video (भाग ${a}–${b}) बन रही है, 10–40 मिनट`, { from: String(a), to: String(b), mode: $('cMode').value });
 }
 
 async function loadLongs() {
@@ -333,7 +434,7 @@ async function loadRuns() {
   } catch (e) { $('runs').textContent = '—'; }
 }
 
-loadCfgForm(); refresh();
+loadCfgForm(); refresh(); pollJobs();
 </script>
 </body>
 </html>
