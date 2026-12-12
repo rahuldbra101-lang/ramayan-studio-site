@@ -52,7 +52,7 @@
 </style>
 </head>
 <body>
-<header><span class="om">🕉️</span><h1>रामायण Studio</h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
+<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v4</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
 <main>
 
 <div class="card hide" id="setup">
@@ -112,6 +112,7 @@
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
+const SITE_V = 4;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -160,6 +161,8 @@ async function refresh() {
     MAP = map || []; TREE = new Set(tree.tree.map(x => x.path));
   } catch (e) { $('nextBody').textContent = 'Repo नहीं खुला: ' + e.message + ' — Settings जाँचें।'; return; }
   renderList(); renderNext(); loadRuns(); loadLongs();
+  getText('engine/version.txt').then(r => $('ver').textContent = 'v' + SITE_V + ' • Engine v' + r.text.trim())
+    .catch(() => $('ver').textContent = 'v' + SITE_V + ' • Engine पुराना');
   if (SEL) openPart(SEL, true);
 }
 
