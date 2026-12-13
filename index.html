@@ -57,7 +57,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v12</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
+<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v13</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
 <main>
 
 <div class="card hide" id="setup">
@@ -116,6 +116,15 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 </div>
 
 <div class="card">
+  <h2>🎙️ AI आवाज़ अपने-आप</h2>
+  <p class="muted">हर 2 घंटे अपने-आप: जिन भागों की script ✅ है पर आवाज़ नहीं, उनकी आवाज़ क्रम से बनती है और video भी अपने-आप बनता है।
+    Google की free limit खत्म होते ही रुक जाता है, limit वापस आते ही फिर शुरू। आपकी upload की हुई आवाज़ को यह कभी नहीं छूता।</p>
+  <div id="voiceLog" class="muted">—</div>
+  <div style="margin-top:8px"><button data-job="voice" onclick="voiceNow()">🎙️ अभी आवाज़ बनाओ (अगले भाग)</button></div>
+  <div class="job" id="job-voice"></div>
+</div>
+
+<div class="card">
   <h2>🎬 लंबी video (16:9, YouTube)</h2>
   <div class="row">
     <div><label>भाग से</label><input id="cFrom" type="number" min="1" value="1"></div>
@@ -141,7 +150,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 12;
+const SITE_V = 13;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -189,7 +198,7 @@ async function refresh() {
     const [map, tree] = await Promise.all([getJSON('story/story_map.json'), api('/git/trees/' + CFG.branch + '?recursive=1')]);
     MAP = map || []; TREE = new Set(tree.tree.map(x => x.path));
   } catch (e) { $('nextBody').textContent = 'Repo नहीं खुला: ' + e.message + ' — Settings जाँचें।'; return; }
-  renderList(); renderNext(); loadRuns(); loadLongs();
+  renderList(); renderNext(); loadRuns(); loadLongs(); loadVoiceLog();
   getText('engine/version.txt').then(r => $('ver').textContent = 'v' + SITE_V + ' • Engine v' + r.text.trim())
     .catch(() => $('ver').textContent = 'v' + SITE_V + ' • Engine पुराना');
   if (SEL) openPart(SEL, true);
@@ -246,6 +255,7 @@ async function openPart(n, silent) {
   // 1) script first
   h += `<h3>🎙️ 1. यह script copy करके आवाज़ बनाइए</h3>` + copyBox('Narration', tts.text) +
        `<p class="muted">"..." वाली जगह पर 1–2 सेकंड रुकें — इससे video के हिस्से सही जगह कटते हैं।</p>
+       ${[...TREE].some(p => p.startsWith(d + 'audio.')) ? '' : `<p><button data-job="voice-${n}" ${jobBusy('voice-' + n) ? 'disabled' : ''} onclick="voicePart(${n})">🎙️ AI से आवाज़ बनाओ (अपने-आप video भी)</button></p>${jobDiv('voice-' + n)}<p class="muted">या ख़ुद बनाई आवाज़ नीचे upload करें:</p>`}
        <h3>⬆️ 2. आवाज़ की file upload करें</h3>
        <input type="file" id="aud" accept="audio/*,video/mp4">
        <div style="margin-top:8px"><button id="upBtn" data-job="render-${n}" ${jobBusy('render-' + n) ? 'disabled' : ''} onclick="uploadAudio(${n})">Upload और Video बनाओ</button></div>
@@ -297,7 +307,7 @@ function copyEl(id) { navigator.clipboard.writeText($(id).innerText).then(() => 
 
 // ---------------------------------------------------------------- jobs (button lock + status under the button)
 let JOBS = JSON.parse(localStorage.getItem('rs_jobs') || '{}'), JPOLL = null;
-const JOB_FILE = k => k.startsWith('gen') ? 'generate.yml' : k.startsWith('render') ? 'render.yml' : k.startsWith('stage') ? 'stage.yml' : k === 'reset' ? 'reset.yml' : 'compile.yml';
+const JOB_FILE = k => k.startsWith('voice') ? 'voice.yml' : k.startsWith('gen') ? 'generate.yml' : k.startsWith('render') ? 'render.yml' : k.startsWith('stage') ? 'stage.yml' : k === 'reset' ? 'reset.yml' : 'compile.yml';
 function saveJobs() { localStorage.setItem('rs_jobs', JSON.stringify(JOBS)); }
 function jobBusy(k) { return JOBS[k] && JOBS[k].state === 'run'; }
 function jobDiv(k) { return `<div class="job" id="job-${k}">${jobText(k)}</div>`; }
@@ -381,6 +391,21 @@ async function dispatchGen(part, idea) {
     startJob('gen-batch', 'अगले 10 script लिखे जा रहे हैं (हर script ~3 मिनट)', { part: '', idea: '', count: '10' });
   }
 }
+async function loadVoiceLog() {
+  const lg = TREE.has('episodes/_voice_log.json') ? await getJSON('episodes/_voice_log.json') : null;
+  if (!lg) { $('voiceLog').textContent = 'अभी तक AI आवाज़ नहीं बनी।'; return; }
+  const m = (lg.made || []).map(x => x.part);
+  const v = String(lg.voice || '').split('/').pop();
+  let h = `पिछली बार (${esc(new Date(lg.run).toLocaleString('hi-IN'))}): ${m.length ? m.length + ' आवाज़ बनीं — भाग ' + m.join(', ') : 'कोई नई आवाज़ नहीं'}`;
+  if (v) h += ` · आवाज़: <b>${esc(v)}</b>` + (/^cruz/i.test(v) ? '' : ' <span style="color:#b45309">(Cruz नहीं मिली — repo variable TTS_VOICE देखें)</span>');
+  if (lg.stopped) h += `<br>⏸️ ${esc(lg.stopped)}`;
+  if ((lg.failed || []).length) h += `<br>❌ नहीं बनीं: ${lg.failed.map(x => 'भाग ' + x.part + ' (' + esc(x.why) + ')').join('; ')}`;
+  h += `<br>बाकी भाग (बिना आवाज़): <b>${lg.left ?? '—'}</b>`;
+  $('voiceLog').innerHTML = h;
+}
+function voiceNow() { startJob('voice', 'AI आवाज़ बन रही है (हर भाग ~1 मिनट), फिर video अपने-आप', { parts: '' }); }
+function voicePart(n) { startJob('voice-' + n, `भाग ${n} की AI आवाज़ बन रही है, फिर video अपने-आप`, { parts: String(n) }); }
+
 async function rerender(n) {
   startJob('render-' + n, `भाग ${n} का video बन रहा है`, { parts: String(n) });
 }
