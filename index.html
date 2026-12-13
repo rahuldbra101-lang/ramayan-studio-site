@@ -57,7 +57,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v8</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
+<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v11</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
 <main>
 
 <div class="card hide" id="setup">
@@ -84,6 +84,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
   <p class="muted">सिर्फ़ text डालिए — दृश्य (पात्र, जगह, actions) Gemini library से अपने-आप बनाएगा, फिर जाँच होगी: ✅ तो आवाज़ डालते ही video, ⚠️ तो साफ़ list कि क्या कम है।</p>
   <div class="row"><div style="flex:0 0 120px"><label>भाग नंबर</label><input id="nsPart" type="number" min="1"></div>
   <div><label>शीर्षक (optional)</label><input id="nsTitle" placeholder="खाली = story map वाला शीर्षक"></div></div>
+  <label>कहानी (खाली = रामायण; दूसरी कहानी के भाग 180 के बाद वाले नंबर पर डालें, जैसे 201)</label><input id="nsStory" placeholder="जैसे: नानी की कहानियाँ">
   <label>Script — हर line: <b>नंबर [SECTION] text</b>, आख़िर में <b>[सवाल] …</b></label>
   <textarea id="nsText" class="fullbox" style="min-height:220px" placeholder="1 [HOOK] …
 2 [INTRO] रामायण के भाग 12 में देखिए, …
@@ -140,7 +141,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 8;
+const SITE_V = 11;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -201,6 +202,9 @@ function renderList() {
     const [cls, lab] = state(p.part);
     html += `<div class="item ${SEL === p.part ? 'sel' : ''}" onclick="openPart(${p.part})"><span class="n">${p.part}</span><span class="t">${esc(p.title)}</span><span class="chip ${cls}">${lab}</span></div>`;
   }
+  const extra = [...new Set([...TREE].map(x => (x.match(/^episodes\/(\d{3})\//) || [])[1]).filter(Boolean).map(Number))].filter(n => n > MAP.length).sort((a, b) => a - b);
+  if (extra.length) html += `<div class="kand">दूसरी कहानियाँ</div>`;
+  for (const n of extra) { const [cls, lab] = state(n); html += `<div class="item ${SEL === n ? 'sel' : ''}" onclick="openPart(${n})"><span class="n">${n}</span><span class="t">भाग ${n}</span><span class="chip ${cls}">${lab}</span></div>`; }
   $('list').innerHTML = html;
 }
 
@@ -217,7 +221,7 @@ function renderNext() {
 async function openPart(n, silent) {
   if (silent && SEL === n && $('editor') && $('editor').innerHTML.trim()) { updateJobs(); return; }   // don't wipe an open editor
   SEL = n; renderList();
-  const p = MAP[n - 1]; const [cls, lab] = state(n); const d = 'episodes/' + pad(n) + '/';
+  const p = MAP[n - 1] || { part: n, title: 'भाग ' + n, event: '', kand: '' }; const [cls, lab] = state(n); const d = 'episodes/' + pad(n) + '/';
   $('partCard').classList.remove('hide'); $('pTitle').textContent = `भाग ${n}: ${p.title}`; $('pChip').className = 'chip ' + cls; $('pChip').textContent = lab;
   if (!silent) { $('pBody').innerHTML = '<p class="muted">लोड हो रहा है…</p>'; $('partCard').scrollIntoView({ behavior: 'smooth' }); }
   let h = `<p class="muted">${esc(p.event)}</p>`;
@@ -490,7 +494,8 @@ async function saveNewScript() {
   const btn = $('nsBtn'); btn.disabled = true; btn.textContent = '⏳ Save हो रहा है…';
   try {
     const title = $('nsTitle').value.trim();
-    const body = (title && !/^\[\s*शीर्षक/m.test(txt) ? '[शीर्षक] ' + title + '\n' : '') + txt + '\n';
+    const story = $('nsStory').value.trim();
+    const body = (story && !/^\[\s*कहानी/m.test(txt) ? '[कहानी] ' + story + '\n' : '') + (title && !/^\[\s*शीर्षक/m.test(txt) ? '[शीर्षक] ' + title + '\n' : '') + txt + '\n';
     await putFile(d + 'script_text.txt', textToB64(body), `भाग ${n}: नई script`);
     startJob('stage-' + n, `भाग ${n}: दृश्य बन रहे हैं + जाँच (2–4 मिनट)`, null);
     toast('Save ✓ — दृश्य बन रहे हैं', 4000); $('nsText').value = ''; $('nsTitle').value = '';
