@@ -57,8 +57,8 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v16</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
-<main>
+<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v17</span></h1><button class="ghost" id="fullBtn" onclick="showFull(!FULLON)">🎬 पूरी कहानी video</button><button class="ghost" style="margin-left:0" onclick="toggle('setup')">⚙️ Settings</button></header>
+<main id="mainPage">
 
 <div class="card hide" id="setup">
   <h2>⚙️ Settings (एक बार)</h2>
@@ -144,13 +144,44 @@ button[disabled]{opacity:.55;cursor:not-allowed}
   <div id="runs" class="runs muted">—</div>
 </div>
 </main>
+
+<!-- v17: पूरी कहानी video — one script + one voice -> one continuous film -->
+<main id="fullPage" class="hide">
+<div class="card">
+  <h2>🎬 पूरी कहानी video</h2>
+  <p class="muted">पूरी script + पूरी आवाज़ = एक लगातार video, बिना भाग, बिना कटे शब्द। कोई भी कहानी: रामायण, पंचतंत्र, नानी की कहानी, सास-बहू, comedy…
+  Script save करते ही दृश्य बनते हैं (library से) और जाँच होती है; आवाज़ upload करते ही video बनती है।</p>
+  <button class="ghost" onclick="showFull(false)">← भाग वाले page पर</button>
+</div>
+<div class="card">
+  <h2>📝 नई / बदली हुई कहानी</h2>
+  <div class="row">
+    <div><label>शीर्षक</label><input id="fTitle" placeholder="जैसे: अंगूर खट्टे हैं"></div>
+    <div><label>कहानी का संसार (एक जैसे पात्र रखने के लिए, optional)</label><input id="fStory" placeholder="जैसे: पंचतंत्र / रामायण / सास-बहू"></div>
+  </div>
+  <div class="row">
+    <div><label>आकार</label><select id="fOrient"><option value="खड़ी">खड़ी 9:16 (Shorts/Reels)</option><option value="आड़ी">आड़ी 16:9 (YouTube)</option></select></div>
+    <div><label>नाम (अंग्रेज़ी अक्षर, optional — खाली = अपने-आप)</label><input id="fSlug" placeholder="जैसे: angoor-khatte"></div>
+  </div>
+  <label>आखिर का सवाल (optional — video के आखिर में Follow/Like/Comment के साथ)</label><input id="fQ" placeholder="जैसे: क्या आपने भी कभी कहा है, अंगूर खट्टे हैं?">
+  <label>पूरी कहानी (हर वाक्य नई line पर या paragraph — लंबे paragraph अपने-आप वाक्यों में बँट जाते हैं)</label>
+  <textarea id="fText" class="fullbox" placeholder="एक जंगल में एक भूखी लोमड़ी रहती थी।&#10;लोमड़ी बोली, &quot;वाह! कितने रसीले अंगूर हैं!&quot;&#10;…"></textarea>
+  <div class="row" style="margin-top:8px"><button data-job="full-new" onclick="saveFullStory()">💾 Save करके दृश्य बनाओ</button></div>
+  <div class="job" id="job-full-new"></div>
+</div>
+<div class="card">
+  <h2>📚 मेरी पूरी कहानियाँ</h2>
+  <div class="list" id="fList"><p class="muted">—</p></div>
+</div>
+<div class="card hide" id="fPanel"><div id="fBody"></div></div>
+</main>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 16;
+const SITE_V = 17;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -199,6 +230,7 @@ async function refresh() {
     MAP = map || []; TREE = new Set(tree.tree.map(x => x.path));
   } catch (e) { $('nextBody').textContent = 'Repo नहीं खुला: ' + e.message + ' — Settings जाँचें।'; return; }
   renderList(); renderNext(); loadRuns(); loadLongs(); loadVoiceLog();
+  if (FULLON) { renderFullList(); if (FSEL) openFull(FSEL); }
   getText('engine/version.txt').then(r => $('ver').textContent = 'v' + SITE_V + ' • Engine v' + r.text.trim())
     .catch(() => $('ver').textContent = 'v' + SITE_V + ' • Engine पुराना');
   if (SEL) openPart(SEL, true);
@@ -307,7 +339,7 @@ function copyEl(id) { navigator.clipboard.writeText($(id).innerText).then(() => 
 
 // ---------------------------------------------------------------- jobs (button lock + status under the button)
 let JOBS = JSON.parse(localStorage.getItem('rs_jobs') || '{}'), JPOLL = null;
-const JOB_FILE = k => k.startsWith('voice') ? 'voice.yml' : k.startsWith('gen') ? 'generate.yml' : k.startsWith('render') ? 'render.yml' : k.startsWith('stage') ? 'stage.yml' : k === 'reset' ? 'reset.yml' : 'compile.yml';
+const JOB_FILE = k => k.startsWith('full') ? 'full.yml' : k.startsWith('voice') ? 'voice.yml' : k.startsWith('gen') ? 'generate.yml' : k.startsWith('render') ? 'render.yml' : k.startsWith('stage') ? 'stage.yml' : k === 'reset' ? 'reset.yml' : 'compile.yml';
 function saveJobs() { localStorage.setItem('rs_jobs', JSON.stringify(JOBS)); }
 function jobBusy(k) { return JOBS[k] && JOBS[k].state === 'run'; }
 function jobDiv(k) { return `<div class="job" id="job-${k}">${jobText(k)}</div>`; }
@@ -405,6 +437,123 @@ async function loadVoiceLog() {
 }
 function voiceNow() { startJob('voice', 'AI आवाज़ बन रही है (हर भाग ~1 मिनट), फिर video अपने-आप', { parts: '' }); }
 function voicePart(n) { startJob('voice-' + n, `भाग ${n} की AI आवाज़ बन रही है, फिर video अपने-आप`, { parts: String(n) }); }
+
+// ---------------------------------------------------------------- v17 पूरी कहानी video
+let FULLON = false, FSEL = null;
+function showFull(on) {
+  FULLON = on; $('mainPage').classList.toggle('hide', on); $('fullPage').classList.toggle('hide', !on);
+  $('fullBtn').textContent = on ? '📺 भाग वाला page' : '🎬 पूरी कहानी video';
+  if (on) renderFullList();
+  window.scrollTo(0, 0);
+}
+function fullSlugs() { return [...new Set([...TREE].map(p => (p.match(/^full\/([^/]+)\/script_text\.txt$/) || [])[1]).filter(Boolean))].sort(); }
+function fState(slug) {
+  const d = 'full/' + slug + '/';
+  if (TREE.has(d + 'output.json')) return ['done', 'video तैयार ✓'];
+  if (TREE.has(d + 'error.json')) return ['err', 'error'];
+  if ([...TREE].some(p => p.startsWith(d + 'audio.'))) return ['audio', 'आवाज़ है / video बन रही…'];
+  if (TREE.has(d + 'script.json')) return ['script', 'दृश्य तैयार'];
+  return ['', 'दृश्य बन रहे…'];
+}
+function renderFullList() {
+  const sl = fullSlugs();
+  $('fList').innerHTML = sl.length ? sl.map(s => { const [c, lab] = fState(s);
+    return `<div class="item ${FSEL === s ? 'sel' : ''}" onclick="openFull('${s}')"><span class="t">${esc(s)}</span><span class="chip ${c}">${lab}</span></div>`; }).join('')
+    : '<p class="muted">अभी कोई पूरी कहानी नहीं — ऊपर पहली डालिए।</p>';
+}
+async function saveFullStory() {
+  const text = $('fText').value.trim(), title = $('fTitle').value.trim();
+  if (!text) return toast('कहानी खाली है');
+  if (/[A-Za-z]/.test(text)) return toast('कहानी में English अक्षर हैं — देवनागरी में लिखें (आवाज़ सही पढ़े)', 5000);
+  let slug = $('fSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!slug) { const d = new Date(); slug = 'kahani-' + d.toISOString().slice(0, 16).replace(/[-:T]/g, ''); }
+  const head = (title ? `[शीर्षक] ${title}\n` : '') + ($('fStory').value.trim() ? `[कहानी] ${$('fStory').value.trim()}\n` : '') +
+               `[आकार] ${$('fOrient').value}\n` + ($('fQ').value.trim() ? `[सवाल] ${$('fQ').value.trim()}\n` : '');
+  const btn = event && event.target; if (btn) btn.disabled = true;
+  try {
+    await putFile('full/' + slug + '/script_text.txt', textToB64(head + text + '\n'), `पूरी कहानी: ${title || slug}`);
+    JOBS['full-' + slug] = { label: `"${title || slug}": दृश्य बन रहे हैं + जाँच (लंबी कहानी में 5–15 मिनट)`, t0: Date.now() - 5000, state: 'run' }; saveJobs();
+    toast('Save ✓ — दृश्य बनना शुरू', 4000);
+    TREE.add('full/' + slug + '/script_text.txt'); FSEL = slug; renderFullList(); openFull(slug); pollJobs();
+  } catch (e) { toast('Save नहीं हुआ: ' + e.message, 6000); }
+  if (btn) btn.disabled = false;
+}
+async function openFull(slug) {
+  FSEL = slug; renderFullList(); $('fPanel').classList.remove('hide');
+  const d = 'full/' + slug + '/';
+  const [txt, sc, ck, fr, out, err, st] = await Promise.all([getText(d + 'script_text.txt').catch(() => ({ text: '' })),
+    TREE.has(d + 'script.json') ? getJSON(d + 'script.json') : null, TREE.has(d + 'check.json') ? getJSON(d + 'check.json') : null,
+    TREE.has(d + 'frame_check.json') ? getJSON(d + 'frame_check.json') : null, TREE.has(d + 'output.json') ? getJSON(d + 'output.json') : null,
+    TREE.has(d + 'error.json') ? getJSON(d + 'error.json') : null, TREE.has(d + 'status.json') ? getJSON(d + 'status.json') : null]);
+  const [c, lab] = fState(slug);
+  let h = `<h2>${esc(sc ? sc.title : slug)} <span class="chip ${c}">${lab}</span></h2>`;
+  if (sc) h += `<p class="muted">${sc.lines.length} lines • ${sc.orient === 'h' ? 'आड़ी 16:9' : 'खड़ी 9:16'} • लगभग ${Math.round(sc.lines.reduce((a, l) => a + l.text.split(/\s+/).length, 0) / 2.4 / 60 * 10) / 10} मिनट</p>`;
+  if (err) h += `<div class="chk bad">❌ ${esc(err.error)}</div>`;
+  if (st && st.note) h += `<div class="chk need">⏸️ ${esc(st.note)}</div>`;
+  if (ck) {
+    const items = (ck.items || []).concat(fr ? fr.items || [] : []);
+    const errs = items.filter(x => x.level === 'error'), warns = items.filter(x => x.level === 'warn');
+    const li = x => `<li>${x.line ? 'line ' + x.line + ': ' : ''}${esc(x.msg)}</li>`;
+    const ready = ck.status === 'ready' && !(fr && fr.status !== 'ok');
+    if (ready) h += `<div class="chk ok">✅ <b>जाँच पास</b> — अब पूरी आवाज़ डालिए, video अपने-आप बनेगी।</div>`;
+    if (errs.length) h += `<div class="chk bad">❌ <b>गलती</b>:<ul>${errs.map(li).join('')}</ul></div>`;
+    const needs = [];
+    for (const [kind, dd] of Object.entries(ck.needs || {})) for (const [key, v] of Object.entries(dd)) needs.push(`- ${kind}: ${key} — ${v.hi}`);
+    if (needs.length) h += `<div class="chk need">⚠️ <b>Library में कमी</b> — copy करके Claude को दें:` + copyBox('कमी की list', `पूरी कहानी "${slug}" के लिए library में ये बनाना है:\n` + needs.join('\n')) + `</div>`;
+    if (warns.length) h += `<details class="chk need"><summary>⚠️ ${warns.length} चेतावनी</summary><ul>${warns.map(li).join('')}</ul></details>`;
+  }
+  h += `<div class="row" style="margin-top:6px">
+    <button class="ghost" data-job="full-${slug}" onclick="fullJob('${slug}','stage')">🎬 दृश्य दोबारा बनाओ</button>
+    ${TREE.has(d + 'check_frames.jpg') ? `<button class="ghost" onclick="fullSheet('${slug}')">🖼️ हर line का दृश्य देखो</button>` : ''}
+    <button class="ghost" onclick="editFull('${slug}')">✏️ script बदलो</button></div>${jobDiv('full-' + slug)}<div id="fsheet"></div>`;
+  if (sc) {
+    h += `<h3>🎙️ 1. यह पूरी कहानी एक साथ पढ़कर आवाज़ बनाइए</h3>` + copyBox('पूरी कहानी (आवाज़ के लिए)', sc.lines.map(l => l.text).join('\n')) +
+      `<p class="muted">या AI से: <button class="ghost" data-job="full-v-${slug}" onclick="fullJob('${slug}','voice')">🎙️ AI से पूरी आवाज़ बनाओ (+video)</button></p>${jobDiv('full-v-' + slug)}
+      <h3>⬆️ 2. पूरी आवाज़ की file upload करें</h3><input type="file" id="faud" accept="audio/*,video/mp4">
+      <div style="margin-top:8px" class="row"><button onclick="uploadFullAudio('${slug}')">Upload और Video बनाओ</button>
+      ${[...TREE].some(p => p.startsWith(d + 'audio.')) ? `<button class="ghost" onclick="fullJob('${slug}','render','1')">⚠️ फिर भी video बनाओ</button>` : ''}</div>`;
+  }
+  if (out) {
+    h += `<h3>⬇️ 3. Download</h3><div class="row">`;
+    for (const [name, url] of Object.entries(out.assets || {})) h += `<a class="btn" href="${esc(url)}" target="_blank">${name.endsWith('.mp4') ? '🎬 Video' : '🖼️ Thumbnail'}</a>`;
+    h += `</div>`;
+  }
+  $('fBody').innerHTML = h; updateJobs();
+}
+function fullJob(slug, what, force) {
+  const lab = { stage: 'दृश्य बन रहे हैं + जाँच', voice: 'AI आवाज़ बन रही है (फिर video)', render: 'video बन रही है' }[what];
+  const key = what === 'voice' ? 'full-v-' + slug : 'full-' + slug;
+  startJob(key, `"${slug}": ${lab}`, { do: what, slug, force: force || '0' });
+}
+async function editFull(slug) {
+  try {
+    const t = (await getText('full/' + slug + '/script_text.txt')).text;
+    const get = k => ((t.match(new RegExp('^\\[\\s*' + k + '\\s*\\]\\s*(.*)$', 'm')) || [])[1] || '').trim();
+    $('fTitle').value = get('शीर्षक'); $('fStory').value = get('कहानी'); $('fQ').value = get('सवाल');
+    $('fOrient').value = /आड़ी|आडी/.test(get('आकार')) ? 'आड़ी' : 'खड़ी'; $('fSlug').value = slug;
+    $('fText').value = t.split('\n').filter(x => !/^\s*\[/.test(x)).join('\n').trim();
+    window.scrollTo(0, 0); toast('Script ऊपर खुल गई — बदलकर Save करें');
+  } catch (e) { toast('नहीं खुली: ' + e.message); }
+}
+async function fullSheet(slug) {
+  try { const j = await api('/contents/full/' + slug + '/check_frames.jpg?ref=' + CFG.branch);
+    $('fsheet').innerHTML = `<img class="sheet" src="data:image/jpeg;base64,${j.content.replace(/\n/g, '')}"><p class="muted">नंबर = line नंबर।</p>`;
+  } catch (e) { toast('तस्वीर नहीं खुली: ' + e.message); }
+}
+async function uploadFullAudio(slug) {
+  const f = $('faud').files[0]; if (!f) return toast('पहले audio file चुनें');
+  if (f.size > 95 * 1024 * 1024) return toast('File 95 MB से छोटी होनी चाहिए (mp3 चलेगा)');
+  const ext = (f.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const d = 'full/' + slug + '/';
+  toast('⏳ Upload हो रहा है…', 8000);
+  try {
+    for (const p of [...TREE].filter(p => p.startsWith(d + 'audio.') && p !== d + 'audio.' + ext)) await delFile(p, 'पुरानी आवाज़ हटाई');
+    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+    JOBS['full-' + slug] = { label: `"${slug}": video बन रही है (10 मिनट की कहानी में ~20–40 मिनट)`, t0: Date.now() - 5000, state: 'run' }; saveJobs();
+    await putFile(d + 'audio.' + ext, b64, `पूरी कहानी ${slug}: आवाज़`);
+    toast('Upload ✓ — video बनना शुरू', 4000); TREE.add(d + 'audio.' + ext); openFull(slug); pollJobs();
+  } catch (e) { toast('Upload नहीं हुआ: ' + e.message, 6000); }
+}
 
 async function rerender(n) {
   startJob('render-' + n, `भाग ${n} का video बन रहा है`, { parts: String(n) });
