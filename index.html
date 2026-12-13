@@ -57,7 +57,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v14</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
+<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v16</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
 <main>
 
 <div class="card hide" id="setup">
@@ -150,7 +150,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 14;
+const SITE_V = 16;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
