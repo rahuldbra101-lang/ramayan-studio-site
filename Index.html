@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>रामायण Studio</title>
+<style>
+  :root { --bg:#1b0f0c; --card:#2a1713; --card2:#351d17; --gold:#f6b93b; --saf:#f08a24; --txt:#fbeee0; --mut:#c9ad98; --ok:#3ecf8e; --err:#ff6b6b; --run:#5aa9ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(circle at 50% -20%, #4a2315, var(--bg) 60%); color:var(--txt);
+         font: 16px/1.5 system-ui, "Noto Sans Devanagari", sans-serif; }
+  header { padding:18px 16px 8px; display:flex; align-items:center; gap:10px; }
+  header h1 { margin:0; font-size:22px; color:var(--gold); letter-spacing:.3px; }
+  header .om { font-size:28px; }
+  header button { margin-left:auto; }
+  main { max-width:860px; margin:0 auto; padding:0 12px 80px; }
+  .card { background:var(--card); border:1px solid #4a2a20; border-radius:16px; padding:16px; margin:12px 0; box-shadow:0 6px 20px #0005; }
+  .card h2 { margin:0 0 10px; font-size:18px; color:var(--gold); }
+  .card h3 { margin:14px 0 6px; font-size:15px; color:var(--saf); }
+  button, .btn { background:linear-gradient(180deg,#f9a73e,#e07a12); color:#2a1206; border:0; border-radius:10px; padding:10px 14px;
+           font-weight:700; font-size:15px; cursor:pointer; text-decoration:none; display:inline-block; }
+  button.ghost, .btn.ghost { background:transparent; color:var(--gold); border:1px solid #6b3e2c; }
+  button:disabled { opacity:.5; cursor:wait; }
+  input, textarea, select { width:100%; background:#1e100c; color:var(--txt); border:1px solid #5a3426; border-radius:10px;
+           padding:10px; font:inherit; }
+  textarea { min-height:90px; }
+  label { display:block; font-size:13px; color:var(--mut); margin:8px 0 4px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1 1 auto; }
+  .muted { color:var(--mut); font-size:13px; }
+  .chip { display:inline-block; font-size:12px; padding:2px 8px; border-radius:20px; background:#3c241c; color:var(--mut); white-space:nowrap; }
+  .chip.done { background:#123d2c; color:var(--ok); } .chip.err { background:#3d1515; color:var(--err); }
+  .chip.audio { background:#13304d; color:var(--run); } .chip.script { background:#3d2f10; color:var(--gold); }
+  pre.copy { white-space:pre-wrap; background:#140a08; border:1px dashed #6b3e2c; border-radius:10px; padding:12px; margin:6px 0;
+           font:15px/1.6 inherit; max-height:340px; overflow:auto; }
+  .copybox { position:relative; }
+  .copybox button { position:absolute; top:8px; right:8px; padding:5px 10px; font-size:13px; }
+  .list { max-height:420px; overflow:auto; border-radius:10px; }
+  .item { display:flex; gap:10px; align-items:center; padding:9px 10px; border-bottom:1px solid #3a2119; cursor:pointer; }
+  .item:hover, .item.sel { background:var(--card2); }
+  .item .n { width:44px; color:var(--gold); font-weight:700; }
+  .item .t { flex:1; }
+  .kand { padding:8px 10px; color:var(--saf); font-weight:700; background:#21120e; position:sticky; top:0; }
+  .runs div { font-size:13px; padding:4px 0; border-bottom:1px solid #3a2119; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#000c; color:#fff; padding:10px 16px;
+           border-radius:12px; display:none; z-index:9; max-width:90%; }
+  a { color:var(--gold); }
+  .hide { display:none; }
+  .lines textarea { min-height:60px; margin-bottom:6px; }
+  .sec { font-size:11px; color:var(--saf); }
+.qok{color:#3ecf8e;font-weight:600}.qwarn{background:#3d2f10;border:1px solid #a07a20;border-radius:10px;padding:10px 12px;margin:8px 0}.qwarn ul{margin:6px 0 6px 18px}
+.job{margin:6px 0 4px;font-size:.92em}.job:empty{display:none}.job a{color:var(--gold)}
+button[disabled]{opacity:.55;cursor:not-allowed}
+.fullbox{width:100%;min-height:340px;font-size:.95em;line-height:1.5}
+.chk{border-radius:10px;padding:10px 12px;margin:8px 0}.chk.ok{background:#123d2c;border:1px solid #2a8a5e}.chk.need{background:#3d2f10;border:1px solid #a07a20}.chk.bad{background:#3d1515;border:1px solid #a03030}
+.chk ul{margin:6px 0 6px 18px;padding:0}.chk li{margin:2px 0}.sheet{width:100%;border-radius:10px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><span class="om">🕉️</span><h1>रामायण Studio <span id="ver" style="font-size:.55em;color:var(--gold);font-weight:600">v11</span></h1><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></header>
+<main>
+
+<div class="card hide" id="setup">
+  <h2>⚙️ Settings (एक बार)</h2>
+  <label>GitHub username</label><input id="owner" placeholder="जैसे rahulchandra">
+  <label>Repository का नाम</label><input id="repo" placeholder="ramayan-studio">
+  <label>GitHub token (fine-grained, सिर्फ़ इस repo के लिए)</label><input id="token" type="password" placeholder="github_pat_...">
+  <label>Branch</label><input id="branch" value="main">
+  <p class="muted">Token सिर्फ़ आपके इसी phone/browser में save रहता है, कहीं और नहीं भेजा जाता।</p>
+  <button onclick="saveCfg()">Save करें</button>
+  <h3 style="margin-top:22px">🗑️ सब Reset करो</h3>
+  <p class="muted">सारे scripts, audio और videos (छोटे + लंबे) हमेशा के लिए हट जाएँगे। Code, story map, logo नहीं हटेंगे। पहले देख लें कि कोई video बन तो नहीं रहा।</p>
+  <button class="ghost" style="border-color:var(--err);color:var(--err)" data-job="reset" onclick="resetAll()">🗑️ सब Reset करो</button>
+  <div class="job" id="job-reset"></div>
+</div>
+
+<div class="card" id="nextCard">
+  <h2>▶️ अगला भाग</h2>
+  <div id="nextBody" class="muted">लोड हो रहा है…</div>
+</div>
+
+<div class="card" id="newCard">
+  <h2>📝 नई script डालो</h2>
+  <p class="muted">सिर्फ़ text डालिए — दृश्य (पात्र, जगह, actions) Gemini library से अपने-आप बनाएगा, फिर जाँच होगी: ✅ तो आवाज़ डालते ही video, ⚠️ तो साफ़ list कि क्या कम है।</p>
+  <div class="row"><div style="flex:0 0 120px"><label>भाग नंबर</label><input id="nsPart" type="number" min="1"></div>
+  <div><label>शीर्षक (optional)</label><input id="nsTitle" placeholder="खाली = story map वाला शीर्षक"></div></div>
+  <label>कहानी (खाली = रामायण; दूसरी कहानी के भाग 180 के बाद वाले नंबर पर डालें, जैसे 201)</label><input id="nsStory" placeholder="जैसे: नानी की कहानियाँ">
+  <label>Script — हर line: <b>नंबर [SECTION] text</b>, आख़िर में <b>[सवाल] …</b></label>
+  <textarea id="nsText" class="fullbox" style="min-height:220px" placeholder="1 [HOOK] …
+2 [INTRO] रामायण के भाग 12 में देखिए, …
+3 [RECAP] …
+4 [STORY] …
+…
+11 [END] …
+12 [NEXT] जानिए अगले भाग में…
+13 [CTA] अगला भाग छूटे नहीं, इसलिए फॉलो करें, वीडियो लाइक करें, और कमेंट में बताइए — …?
+[सवाल] …?"></textarea>
+  <div class="row" style="margin-top:8px"><button id="nsBtn" onclick="saveNewScript()">💾 Save और दृश्य बनाओ</button></div>
+  <div class="job" id="nsJob"></div>
+</div>
+
+<div class="card hide" id="partCard">
+  <div class="row"><h2 id="pTitle" style="flex:1"></h2><span id="pChip" class="chip"></span></div>
+  <div id="pBody"></div>
+</div>
+
+<div class="card">
+  <h2>📚 सभी भाग</h2>
+  <div class="row" style="margin-bottom:8px">
+    <button class="ghost" data-job="gen-batch" onclick="dispatchGen('', '')">📝 अगले 10 script बनाओ</button>
+    <button class="ghost" onclick="refresh()">🔄 Refresh</button>
+  </div>
+  <div class="job" id="job-gen-batch"></div>
+  <p class="muted">रोज़ दोपहर 2:17 बजे अगले 10 script अपने-आप बनते हैं। Gemini की limit बीच में खत्म हो तो जितने बने उतने save, बाकी अगले दिन।</p>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="card">
+  <h2>🎬 लंबी video (16:9, YouTube)</h2>
+  <div class="row">
+    <div><label>भाग से</label><input id="cFrom" type="number" min="1" value="1"></div>
+    <div><label>भाग तक</label><input id="cTo" type="number" min="1" value="10"></div>
+  </div>
+  <label>तरीका</label>
+  <select id="cMode"><option value="chapter">अध्याय वाला — हर भाग का hook रहेगा</option><option value="continuous">लगातार कहानी — बीच के hook हटेंगे</option></select>
+  <p class="muted">इन सभी भागों की video पहले से बनी होनी चाहिए।</p>
+  <button data-job="compile" onclick="compileLong()">लंबी video बनाओ</button>
+  <div class="job" id="job-compile"></div>
+  <h3>बनी हुई लंबी videos</h3>
+  <div id="longs" class="muted">—</div>
+</div>
+
+<div class="card">
+  <h2>⏳ अभी क्या चल रहा है</h2>
+  <div id="runs" class="runs muted">—</div>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
+let MAP = [], TREE = new Set(), SEL = null, POLL = null;
+const SITE_V = 11;
+const pad = n => String(n).padStart(3, '0');
+
+function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+function toggle(id) { $(id).classList.toggle('hide'); }
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function loadCfgForm() { for (const k of ['owner','repo','token','branch']) if (CFG[k]) $(k).value = CFG[k]; }
+function saveCfg() {
+  CFG = { owner: $('owner').value.trim(), repo: $('repo').value.trim(), token: $('token').value.trim(), branch: $('branch').value.trim() || 'main' };
+  localStorage.setItem('rs_cfg', JSON.stringify(CFG)); toast('Save हो गया ✓'); $('setup').classList.add('hide'); refresh();
+}
+
+async function api(path, opt = {}) {
+  const r = await fetch('https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + path, {
+    ...opt, headers: { 'Authorization': 'Bearer ' + CFG.token, 'Accept': 'application/vnd.github+json', ...(opt.headers || {}) } });
+  if (r.status === 204) return null;
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error((j && j.message) || r.status); e.status = r.status; throw e; }
+  return j;
+}
+function b64ToText(b) { const bin = atob(b.replace(/\n/g, '')); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function textToB64(t) { const bytes = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s); }
+async function getText(path) { const j = await api('/contents/' + path + '?ref=' + CFG.branch); return { text: b64ToText(j.content), sha: j.sha }; }
+async function getJSON(path) { try { return JSON.parse((await getText(path)).text); } catch (e) { return null; } }
+async function shaOf(path) { try { return (await api('/contents/' + path + '?ref=' + CFG.branch)).sha; } catch (e) { return null; } }
+async function putFile(path, b64, msg) {
+  const sha = await shaOf(path);
+  return api('/contents/' + path, { method: 'PUT', body: JSON.stringify({ message: msg, content: b64, branch: CFG.branch, ...(sha ? { sha } : {}) }) });
+}
+async function delFile(path, msg) { const sha = await shaOf(path); if (sha) await api('/contents/' + path, { method: 'DELETE', body: JSON.stringify({ message: msg, sha, branch: CFG.branch }) }); }
+async function dispatch(file, inputs) { await api('/actions/workflows/' + file + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: CFG.branch, inputs }) }); }
+
+function state(n) {
+  const d = 'episodes/' + pad(n) + '/';
+  if (TREE.has(d + 'output.json')) return ['done', 'video तैयार ✓'];
+  if (TREE.has(d + 'error.json')) return ['err', 'error'];
+  if ([...TREE].some(p => p.startsWith(d + 'audio.'))) return ['audio', 'video बन रहा है…'];
+  if (TREE.has(d + 'script.json')) return ['script', 'script तैयार'];
+  return ['', 'script बाकी'];
+}
+
+async function refresh() {
+  if (!CFG.token) { $('setup').classList.remove('hide'); $('nextBody').textContent = 'पहले ⚙️ Settings भरें।'; return; }
+  try {
+    const [map, tree] = await Promise.all([getJSON('story/story_map.json'), api('/git/trees/' + CFG.branch + '?recursive=1')]);
+    MAP = map || []; TREE = new Set(tree.tree.map(x => x.path));
+  } catch (e) { $('nextBody').textContent = 'Repo नहीं खुला: ' + e.message + ' — Settings जाँचें।'; return; }
+  renderList(); renderNext(); loadRuns(); loadLongs();
+  getText('engine/version.txt').then(r => $('ver').textContent = 'v' + SITE_V + ' • Engine v' + r.text.trim())
+    .catch(() => $('ver').textContent = 'v' + SITE_V + ' • Engine पुराना');
+  if (SEL) openPart(SEL, true);
+}
+
+function renderList() {
+  let html = '', kand = '';
+  for (const p of MAP) {
+    if (p.kand !== kand) { kand = p.kand; html += `<div class="kand">${esc(kand)}</div>`; }
+    const [cls, lab] = state(p.part);
+    html += `<div class="item ${SEL === p.part ? 'sel' : ''}" onclick="openPart(${p.part})"><span class="n">${p.part}</span><span class="t">${esc(p.title)}</span><span class="chip ${cls}">${lab}</span></div>`;
+  }
+  const extra = [...new Set([...TREE].map(x => (x.match(/^episodes\/(\d{3})\//) || [])[1]).filter(Boolean).map(Number))].filter(n => n > MAP.length).sort((a, b) => a - b);
+  if (extra.length) html += `<div class="kand">दूसरी कहानियाँ</div>`;
+  for (const n of extra) { const [cls, lab] = state(n); html += `<div class="item ${SEL === n ? 'sel' : ''}" onclick="openPart(${n})"><span class="n">${n}</span><span class="t">भाग ${n}</span><span class="chip ${cls}">${lab}</span></div>`; }
+  $('list').innerHTML = html;
+}
+
+function renderNext() {
+  const next = MAP.find(p => state(p.part)[0] !== 'done' && state(p.part)[0] !== 'audio');
+  if (!next) { $('nextBody').innerHTML = 'सारे भाग बन चुके हैं 🙏 जय श्रीराम!'; return; }
+  const st = state(next.part)[0];
+  $('nextBody').innerHTML = `<div class="row"><div><b>भाग ${next.part}: ${esc(next.title)}</b><div class="muted">${esc(next.kand)}</div></div>
+    <button onclick="openPart(${next.part})">${st === 'script' || st === 'err' ? 'Script खोलो' : 'Script बनवाओ'}</button>
+    ${st === '' ? `<button class="ghost" onclick="newScriptFor(${next.part})">📝 अपनी script डालो</button>` : ''}</div>`;
+  if (!$('nsPart').value) $('nsPart').value = next.part;
+}
+
+async function openPart(n, silent) {
+  if (silent && SEL === n && $('editor') && $('editor').innerHTML.trim()) { updateJobs(); return; }   // don't wipe an open editor
+  SEL = n; renderList();
+  const p = MAP[n - 1] || { part: n, title: 'भाग ' + n, event: '', kand: '' }; const [cls, lab] = state(n); const d = 'episodes/' + pad(n) + '/';
+  $('partCard').classList.remove('hide'); $('pTitle').textContent = `भाग ${n}: ${p.title}`; $('pChip').className = 'chip ' + cls; $('pChip').textContent = lab;
+  if (!silent) { $('pBody').innerHTML = '<p class="muted">लोड हो रहा है…</p>'; $('partCard').scrollIntoView({ behavior: 'smooth' }); }
+  let h = `<p class="muted">${esc(p.event)}</p>`;
+  if (cls === '') {
+    h += `<label>आपका idea (optional)</label><textarea id="idea" placeholder="जैसे: केवट के संवाद ज़्यादा मज़ेदार हों"></textarea>
+          <button data-job="gen-${n}" ${jobBusy('gen-' + n) || jobBusy('gen-batch') ? 'disabled' : ''} onclick="dispatchGen(${n}, $('idea').value)">📝 इस भाग की script बनाओ</button>
+          ${jobDiv('gen-' + n)}
+          <p class="muted">2–4 मिनट में script आ जाएगी — यह page अपने-आप refresh होगा।</p>
+          <p><button class="ghost" onclick="newScriptFor(${n})">📝 या अपनी script डालो</button></p>` + (TREE.has(d + 'check.json') ? await checkHtml(n, d) : '');
+    $('pBody').innerHTML = h; return;
+  }
+  const [tts, sc, out, err] = await Promise.all([getText(d + 'script_tts.txt').catch(() => ({ text: '' })), getJSON(d + 'script.json'),
+    TREE.has(d + 'output.json') ? getJSON(d + 'output.json') : null, TREE.has(d + 'error.json') ? getJSON(d + 'error.json') : null]);
+  if (err) h += `<p style="color:var(--err)">⚠️ पिछली बार error: ${esc(err.error)}</p>`;
+  const q = sc && sc.quality;
+  if (q) {
+    if (q.pass) h += `<p class="qok">✅ Editor ने script पास की${q.score ? ' (' + q.score + '/10)' : ''} — सीधे आवाज़ बनाइए।</p>`;
+    else h += `<div class="qwarn">⚠️ Editor को ये कमी मिली${q.score ? ' (' + q.score + '/10)' : ''}:<ul>${(q.problems || []).map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
+      नीचे <b>📝 दोबारा लिखो</b> दबाइए (idea खाली भी चलेगा) — या ठीक लगे तो ऐसे ही आवाज़ बना लीजिए।</div>`;
+  }
+  h += await checkHtml(n, d);
+  // 1) script first
+  h += `<h3>🎙️ 1. यह script copy करके आवाज़ बनाइए</h3>` + copyBox('Narration', tts.text) +
+       `<p class="muted">"..." वाली जगह पर 1–2 सेकंड रुकें — इससे video के हिस्से सही जगह कटते हैं।</p>
+       <h3>⬆️ 2. आवाज़ की file upload करें</h3>
+       <input type="file" id="aud" accept="audio/*,video/mp4">
+       <div style="margin-top:8px"><button id="upBtn" data-job="render-${n}" ${jobBusy('render-' + n) ? 'disabled' : ''} onclick="uploadAudio(${n})">Upload और Video बनाओ</button></div>
+       ${jobDiv('render-' + n)}`;
+  // 2) download when ready
+  if (out) {
+    h += `<h3>⬇️ 3. Download</h3><div class="row">`;
+    for (const [name, url] of Object.entries(out.assets || {})) h += `<a class="btn" href="${esc(url)}" target="_blank">${name.endsWith('.mp4') ? '🎬 Video' : name.endsWith('.jpg') ? '🖼️ Thumbnail' : esc(name)}</a>`;
+    h += `<a class="btn ghost" href="${esc(out.release || '#')}" target="_blank">Release page</a></div>
+          <p class="muted">Private repo में download के लिए इसी browser में GitHub पर login होना चाहिए।</p>`;
+  }
+  // 3) upload texts: buttons only (copied, not shown)
+  if (sc && sc.meta) {
+    const m = sc.meta;
+    COPY = {
+      title: m.yt_title || '',
+      desc: m.tags ? (m.description || '') : (m.description || '') + '\n\n' + (m.hashtags || []).join(' '),
+      tags: m.tags_text || '',
+      ig: m.ig_caption || ''
+    };
+    h += `<h3>📋 Upload के लिए (दबाते ही copy)</h3><div class="row">
+      <button class="ghost" onclick="copyText('title')">📋 YouTube Title</button>
+      <button class="ghost" onclick="copyText('desc')">📋 Description</button>
+      ${COPY.tags ? `<button class="ghost" onclick="copyText('tags')">📋 Tags</button>` : ''}
+      ${COPY.ig ? `<button class="ghost" onclick="copyText('ig')">📋 Instagram Caption</button>` : ''}</div>`;
+  }
+  h += `
+       <h3>✏️ बदलाव</h3>
+       <label>Idea देकर script दोबारा लिखवाएँ</label><textarea id="idea" placeholder="जैसे: hook और दमदार करो, केवट का डर मज़ेदार दिखाओ"></textarea>
+       <div class="row"><button class="ghost" data-job="gen-${n}" ${jobBusy('gen-' + n) || jobBusy('gen-batch') ? 'disabled' : ''} onclick="dispatchGen(${n}, $('idea').value)">📝 दोबारा लिखो</button>
+       <button class="ghost" onclick="editFull(${n})">✏️ पूरा script edit (Copy / Paste)</button>
+       <button class="ghost" onclick="editLines(${n})">✏️ एक-एक line edit</button>
+       ${TREE.has(d + 'timing.json') || [...TREE].some(x => x.startsWith(d + 'audio.')) ? `<button class="ghost" data-job="render-${n}" ${jobBusy('render-' + n) ? 'disabled' : ''} onclick="rerender(${n})">🔁 Video दोबारा बनाओ</button>` : ''}</div>
+       ${jobDiv('gen-' + n)}
+       <div id="editor"></div>`;
+  $('pBody').innerHTML = h; updateJobs();
+}
+
+function copyBox(label, text) {
+  const id = 'c' + Math.random().toString(36).slice(2);
+  return `<div class="copybox"><div class="muted">${esc(label)}</div><pre class="copy" id="${id}">${esc(text)}</pre><button class="ghost" onclick="copyEl('${id}')">Copy</button></div>`;
+}
+let COPY = {};
+function copyText(k) {
+  const names = { title: 'Title', desc: 'Description', tags: 'Tags', ig: 'Instagram Caption' };
+  navigator.clipboard.writeText(COPY[k] || '').then(() => toast(names[k] + ' copy हो गया ✓'));
+}
+function copyEl(id) { navigator.clipboard.writeText($(id).innerText).then(() => toast('Copy हो गया ✓')); }
+
+// ---------------------------------------------------------------- jobs (button lock + status under the button)
+let JOBS = JSON.parse(localStorage.getItem('rs_jobs') || '{}'), JPOLL = null;
+const JOB_FILE = k => k.startsWith('gen') ? 'generate.yml' : k.startsWith('render') ? 'render.yml' : k.startsWith('stage') ? 'stage.yml' : k === 'reset' ? 'reset.yml' : 'compile.yml';
+function saveJobs() { localStorage.setItem('rs_jobs', JSON.stringify(JOBS)); }
+function jobBusy(k) { return JOBS[k] && JOBS[k].state === 'run'; }
+function jobDiv(k) { return `<div class="job" id="job-${k}">${jobText(k)}</div>`; }
+function mmss(ms) { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function jobText(k) {
+  const j = JOBS[k]; if (!j) return '';
+  const link = j.url ? ` · <a href="${j.url}" target="_blank">देखें</a>` : '';
+  if (j.state === 'run') return `⏳ ${esc(j.label)}… (${mmss(Date.now() - j.t0)})${link}`;
+  if (j.state === 'ok') return `✅ ${esc(j.label)} — हो गया${j.note ? ' · ' + esc(j.note) : ''}${link}`;
+  if (j.state === 'warn') return `⚠️ ${esc(j.note || '')}${link}`;
+  return `❌ ${esc(j.label)} — नहीं हुआ${j.note ? ': ' + esc(j.note) : ''}${link}`;
+}
+function updateJobs() {
+  for (const k of Object.keys(JOBS)) { const el = $('job-' + k); if (el) el.innerHTML = jobText(k); }
+  const nsk = Object.keys(JOBS).filter(k => k.startsWith('stage-')).pop(); if ($('nsJob')) $('nsJob').innerHTML = nsk ? jobText(nsk) : '';
+  document.querySelectorAll('button[data-job]').forEach(b => {
+    const k = b.dataset.job; b.disabled = jobBusy(k) || (k.startsWith('gen') && (jobBusy('gen-batch') || Object.keys(JOBS).some(x => x.startsWith('gen') && jobBusy(x))));
+  });
+}
+async function startJob(k, label, inputs) {
+  if (jobBusy(k)) { toast('यह काम पहले से चल रहा है ⏳'); return false; }
+  JOBS[k] = { label, t0: Date.now(), state: 'run' }; saveJobs(); updateJobs();
+  if (inputs) {
+    try { await dispatch(JOB_FILE(k), inputs); }
+    catch (e) { JOBS[k] = { ...JOBS[k], state: 'err', note: e.message }; saveJobs(); updateJobs(); return false; }
+  }
+  pollJobs(); return true;
+}
+async function pollJobs() {
+  clearTimeout(JPOLL);
+  const running = Object.keys(JOBS).filter(jobBusy);
+  for (const k of Object.keys(JOBS)) if (!jobBusy(k) && Date.now() - (JOBS[k].end || 0) > 15 * 60000) delete JOBS[k];
+  if (!running.length) { saveJobs(); updateJobs(); return; }
+  let finished = false;
+  for (const k of running) {
+    const j = JOBS[k];
+    try {
+      const r = await api('/actions/workflows/' + JOB_FILE(k) + '/runs?per_page=6');
+      const cands = r.workflow_runs.filter(x => new Date(x.created_at).getTime() >= j.t0 - 20000).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const run = j.runId ? r.workflow_runs.find(x => x.id === j.runId) : cands[0];
+      if (!run) { if (Date.now() - j.t0 > 4 * 60000) { j.state = 'err'; j.note = 'काम शुरू नहीं हुआ — Actions page देखें'; j.end = Date.now(); } continue; }
+      j.runId = run.id; j.url = run.html_url;
+      if (run.status === 'completed') {
+        j.state = run.conclusion === 'success' ? 'ok' : 'err'; j.end = Date.now();
+        if (j.state === 'err') j.note = run.conclusion === 'cancelled' ? 'cancel हो गया' : '“देखें” पर click करके वजह देखिए';
+        if (k === 'gen-batch' && j.state === 'ok') {
+          const lb = await getJSON('episodes/_last_batch.json');
+          if (lb) {
+            const m = lb.made || [];
+            j.note = (m.length ? `${m.length} script बने (भाग ${m[0]}–${m[m.length - 1]})` : '0 script बने') + (lb.stopped ? ' · ' + lb.stopped : '');
+            if (!m.length) j.state = 'warn';
+          }
+        }
+        finished = true;
+      }
+    } catch (e) { /* network hiccup: try again next round */ }
+  }
+  saveJobs(); updateJobs();
+  if (finished) refresh();
+  JPOLL = setTimeout(pollJobs, 8000);
+}
+setInterval(() => { if (Object.keys(JOBS).some(jobBusy)) updateJobs(); }, 1000);
+
+async function resetAll() {
+  const v = prompt('सब कुछ (scripts, audio, videos) हमेशा के लिए हट जाएगा। पक्का करने के लिए RESET लिखें:');
+  if (v !== 'RESET') return toast('Reset नहीं किया');
+  startJob('reset', 'Reset', { confirm: 'RESET' });
+}
+async function dispatchGen(part, idea) {
+  if (Object.keys(JOBS).some(k => k.startsWith('gen') && jobBusy(k))) return toast('Script का काम पहले से चल रहा है ⏳ — पूरा होने दीजिए', 5000);
+  if (part) {
+    const has = k => TREE.has('episodes/' + pad(k) + '/script.json');
+    if (part > 1 && !has(part - 1)) return toast(`पहले भाग ${part - 1} की script बनवाइए — scripts हमेशा क्रम से बनती हैं`, 5000);
+    const d = 'episodes/' + pad(part) + '/';
+    const warn = [];
+    if ([...TREE].some(p => p.startsWith(d + 'audio.'))) warn.push(`भाग ${part} की आवाज़ हट जाएगी — नए script से नई आवाज़ बनानी होगी।`);
+    if (has(part + 1)) warn.push(`भाग ${part + 1} की कहानी इससे जुड़ी है — उसे भी बाद में दोबारा लिखवाएँ।`);
+    if (warn.length && !confirm(warn.join('\n\n') + '\n\nफिर भी दोबारा लिखें?')) return;
+    startJob('gen-' + part, `भाग ${part} की script लिखी जा रही है`, { part: String(part), idea: idea || '', count: '1' });
+  } else {
+    startJob('gen-batch', 'अगले 10 script लिखे जा रहे हैं (हर script ~3 मिनट)', { part: '', idea: '', count: '10' });
+  }
+}
+async function rerender(n) {
+  startJob('render-' + n, `भाग ${n} का video बन रहा है`, { parts: String(n) });
+}
+
+async function uploadAudio(n) {
+  const f = $('aud').files[0]; if (!f) return toast('पहले audio file चुनें');
+  if (f.size > 45 * 1024 * 1024) return toast('File 45 MB से छोटी होनी चाहिए');
+  const ext = (f.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (jobBusy('render-' + n)) return toast('Video पहले से बन रहा है ⏳');
+  const btn = $('upBtn'); btn.disabled = true; btn.textContent = '⏳ Upload हो रहा है…';
+  try {
+    const d = 'episodes/' + pad(n) + '/';
+    for (const p of [...TREE].filter(p => p.startsWith(d + 'audio.') && p !== d + 'audio.' + ext)) await delFile(p, 'पुरानी audio हटाई');
+    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+    JOBS['render-' + n] = { label: `भाग ${n} का video बन रहा है (5–10 मिनट)`, t0: Date.now() - 5000, state: 'run' }; saveJobs();
+    await putFile(d + 'audio.' + ext, b64, `भाग ${n}: आवाज़ upload`);
+    toast('Upload ✓ — video बनना शुरू', 4000);
+    pollJobs(); setTimeout(refresh, 4000);
+  } catch (e) { delete JOBS['render-' + n]; saveJobs(); toast('Upload नहीं हुआ: ' + e.message); btn.disabled = false; }
+  btn.textContent = 'Upload और Video बनाओ'; updateJobs();
+}
+
+async function editFull(n) {
+  const d = 'episodes/' + pad(n) + '/'; const sc = await getJSON(d + 'script.json'); if (!sc) return;
+  const txt = sc.lines.map((l, i) => `${i + 1} [${l.sec}] ${l.text}`).join('\n') + `\n[सवाल] ${sc.cta_question || ''}`;
+  $('editor').innerHTML = `<p class="muted">पूरा script नीचे है — <b>📋 पूरा Copy</b> करके भेजिए, ठीक किया हुआ पूरा यहाँ paste करके <b>💾 Save</b> दबाइए।
+    हर line की शुरुआत का नंबर और [HOOK]/[STORY]… वैसे ही रहने दें।</p>
+    <textarea id="full" class="fullbox">${esc(txt)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="ghost" onclick="navigator.clipboard.writeText($('full').value).then(() => toast('पूरा Copy हो गया ✓'))">📋 पूरा Copy</button>
+    <button onclick="saveFull(${n})">💾 Save</button> <button class="ghost" onclick="$('editor').innerHTML=''">बंद करो</button></div>`;
+  $('editor')._sc = sc; $('editor').scrollIntoView({ behavior: 'smooth' });
+}
+async function saveFull(n) {
+  const sc = $('editor')._sc; const N = sc.lines.length; const got = {}; let q = null; const bad = [];
+  for (const raw of $('full').value.split('\n')) {
+    const line = raw.trim(); if (!line) continue;
+    let m = line.match(/^\[\s*सवाल\s*\]\s*(.*)$/); if (m) { q = m[1].trim(); continue; }
+    m = line.match(/^(\d+)\s*\[\s*([A-Za-z]+)\s*\]\s*(.*)$/);
+    if (!m) { bad.push('यह line समझ नहीं आई: "' + line.slice(0, 40) + '…"'); continue; }
+    const i = +m[1] - 1, sec = m[2].toUpperCase(), text = m[3].trim();
+    if (i < 0 || i >= N) { bad.push(`line नंबर ${m[1]} इस script में नहीं है (कुल ${N} lines)`); continue; }
+    if (sec !== sc.lines[i].sec) bad.push(`line ${i + 1} पर [${sc.lines[i].sec}] होना चाहिए, [${sec}] लिखा है`);
+    if (!text) bad.push(`line ${i + 1} खाली है`);
+    if (got[i] !== undefined) bad.push(`line ${i + 1} दो बार है`);
+    got[i] = text;
+  }
+  for (let i = 0; i < N; i++) if (got[i] === undefined) bad.push(`line ${i + 1} नहीं मिली`);
+  if (bad.length) return alert('Save नहीं किया — ये ठीक कीजिए:\n\n' + bad.slice(0, 8).join('\n'));
+  sc.lines.forEach((l, i) => l.text = got[i]);
+  if (q !== null) sc.cta_question = q;
+  await saveScript(n, sc);
+}
+async function saveScript(n, sc) {
+  const d = 'episodes/' + pad(n) + '/';
+  if (sc.format === 2) {          // v8 script: text change -> scenes must be made again (LESSON L03)
+    const txt = (sc.title ? '[शीर्षक] ' + sc.title + '\n' : '') + sc.lines.map((l, i) => `${i + 1} [${l.sec}] ${l.text}`).join('\n') + `\n[सवाल] ${sc.cta_question || ''}\n`;
+    if ([...TREE].some(p => p.startsWith(d + 'audio.')) && !confirm('text बदलने से पुरानी आवाज़ हट जाएगी — नए text से नई आवाज़ बनानी होगी। Save करें?')) return;
+    try {
+      await putFile(d + 'script_text.txt', textToB64(txt), `भाग ${n}: script edit`);
+      startJob('stage-' + n, `भाग ${n}: दृश्य दोबारा बन रहे हैं + जाँच`, null);
+      toast('Save ✓ — दृश्य अपने-आप दोबारा बन रहे हैं (2–4 मिनट)', 5000); $('editor').innerHTML = ''; setTimeout(refresh, 4000);
+    } catch (e) { toast('Save नहीं हुआ: ' + e.message); }
+    return;
+  }
+  let out = [], prev = null;
+  for (const l of sc.lines) { if (prev !== null && l.sec !== prev) out.push('', '...', ''); out.push(l.text); prev = l.sec; }
+  try {
+    await putFile(d + 'script.json', textToB64(JSON.stringify(sc, null, 1)), `भाग ${n}: script edit`);
+    await putFile(d + 'script_tts.txt', textToB64(out.join('\n') + '\n'), `भाग ${n}: narration edit`);
+    toast('Save ✓ — अब नीचे वाली Narration से आवाज़ बनाइए', 5000); $('editor').innerHTML = ''; refresh();
+  } catch (e) { toast('Save नहीं हुआ: ' + e.message); }
+}
+async function editLines(n) {
+  const d = 'episodes/' + pad(n) + '/'; const sc = await getJSON(d + 'script.json'); if (!sc) return;
+  let h = '<div class="lines">';
+  sc.lines.forEach((l, i) => { h += `<div class="sec">${i + 1}. ${l.sec}</div><textarea data-i="${i}">${esc(l.text)}</textarea>`; });
+  h += `</div><label>Comment वाला सवाल</label><input id="ctaq" value="${esc(sc.cta_question || '')}"><div style="margin-top:8px"><button onclick="saveLines(${n})">💾 Save</button></div>`;
+  $('editor').innerHTML = h; $('editor')._sc = sc;
+}
+async function saveLines(n) {
+  const sc = $('editor')._sc; const d = 'episodes/' + pad(n) + '/';
+  document.querySelectorAll('#editor textarea').forEach(t => sc.lines[+t.dataset.i].text = t.value.trim());
+  sc.cta_question = $('ctaq').value.trim();
+  await saveScript(n, sc);
+}
+
+// ---------------------------------------------------------------- v8: नई script + जाँच
+function newScriptFor(n) { $('nsPart').value = n; $('newCard').scrollIntoView({ behavior: 'smooth' }); $('nsText').focus(); }
+async function saveNewScript() {
+  const n = +$('nsPart').value, txt = $('nsText').value.trim();
+  if (!(n >= 1)) return toast('भाग नंबर डालें');
+  if (!txt) return toast('पहले script डालें');
+  const bad = [], secs = [];
+  for (const raw of txt.split('\n')) {
+    const line = raw.trim(); if (!line || line === '...') continue;
+    if (/^\[\s*(सवाल|शीर्षक)\s*\]/.test(line)) continue;
+    const m = line.match(/^(?:\d+\s*[.)]?\s*)?\[\s*([A-Za-z]+)\s*\]\s*(.+)$/);
+    if (!m) { bad.push('समझ नहीं आई: "' + line.slice(0, 40) + '…"'); continue; }
+    const sec = m[1].toUpperCase();
+    if (!['HOOK', 'INTRO', 'RECAP', 'STORY', 'END', 'NEXT', 'CTA'].includes(sec)) bad.push(`[${m[1]}] गलत section`);
+    secs.push(sec);
+  }
+  for (const need of ['HOOK', 'STORY', 'END', 'CTA']) if (!secs.includes(need)) bad.push(need + ' वाली line नहीं है');
+  if (bad.length) return alert('Save नहीं किया — ये ठीक कीजिए:\n\n' + bad.slice(0, 8).join('\n'));
+  const d = 'episodes/' + pad(n) + '/';
+  const warn = [];
+  if (TREE.has(d + 'script.json')) warn.push(`भाग ${n} की script पहले से है — नई से बदल जाएगी।`);
+  if ([...TREE].some(p => p.startsWith(d + 'audio.'))) warn.push(`भाग ${n} की पुरानी आवाज़ हट जाएगी।`);
+  if (warn.length && !confirm(warn.join('\n') + '\n\nफिर भी Save करें?')) return;
+  if (jobBusy('stage-' + n)) return toast('इस भाग के दृश्य पहले से बन रहे हैं ⏳');
+  const btn = $('nsBtn'); btn.disabled = true; btn.textContent = '⏳ Save हो रहा है…';
+  try {
+    const title = $('nsTitle').value.trim();
+    const story = $('nsStory').value.trim();
+    const body = (story && !/^\[\s*कहानी/m.test(txt) ? '[कहानी] ' + story + '\n' : '') + (title && !/^\[\s*शीर्षक/m.test(txt) ? '[शीर्षक] ' + title + '\n' : '') + txt + '\n';
+    await putFile(d + 'script_text.txt', textToB64(body), `भाग ${n}: नई script`);
+    startJob('stage-' + n, `भाग ${n}: दृश्य बन रहे हैं + जाँच (2–4 मिनट)`, null);
+    toast('Save ✓ — दृश्य बन रहे हैं', 4000); $('nsText').value = ''; $('nsTitle').value = '';
+    SEL = n; setTimeout(refresh, 4000);
+  } catch (e) { toast('Save नहीं हुआ: ' + e.message); }
+  btn.disabled = false; btn.textContent = '💾 Save और दृश्य बनाओ';
+}
+async function checkHtml(n, d) {
+  if (!TREE.has(d + 'check.json')) return '';
+  const [ck, fr] = await Promise.all([getJSON(d + 'check.json'), TREE.has(d + 'frame_check.json') ? getJSON(d + 'frame_check.json') : null]);
+  if (!ck) return '';
+  const items = (ck.items || []).concat(fr ? fr.items || [] : []);
+  const errs = items.filter(x => x.level === 'error'), warns = items.filter(x => x.level === 'warn');
+  const li = x => `<li>${x.line ? 'line ' + x.line + ': ' : ''}${esc(x.msg)}</li>`;
+  let h = '';
+  const ready = ck.status === 'ready' && !(fr && fr.status !== 'ok');
+  if (ready) h += `<div class="chk ok">✅ <b>जाँच पास</b> — हर line में जो बोला वो दिखेगा। आवाज़ डालिए, video अपने-आप बनेगी।</div>`;
+  if (errs.length) h += `<div class="chk bad">❌ <b>गलती</b> (ठीक करें या 🎬 दृश्य दोबारा बनाओ):<ul>${errs.map(li).join('')}</ul></div>`;
+  const needs = [];
+  for (const [kind, dd] of Object.entries(ck.needs || {})) for (const [key, v] of Object.entries(dd))
+    needs.push(`- ${kind}: ${key} — ${v.hi}${(v.lines || []).filter(Boolean).length ? ' (line ' + v.lines.filter(Boolean).join(', ') + ')' : ''}`);
+  if (needs.length) h += `<div class="chk need">⚠️ <b>Library में कमी</b> — नीचे की list copy करके Claude को दें, वो सिर्फ़ यही चीज़ें जोड़ेगा:` +
+    copyBox('कमी की list', `भाग ${n} के लिए library में ये बनाना है:\n` + needs.join('\n')) + `</div>`;
+  if (warns.length) h += `<details class="chk need"><summary>⚠️ ${warns.length} चेतावनी (video नहीं रुकेगी)</summary><ul>${warns.map(li).join('')}</ul></details>`;
+  h += `<div class="row" style="margin-top:6px">
+     <button class="ghost" data-job="stage-${n}" ${jobBusy('stage-' + n) ? 'disabled' : ''} onclick="restage(${n})">🎬 दृश्य दोबारा बनाओ</button>
+     ${!ready && [...TREE].some(p => p.startsWith(d + 'audio.')) ? `<button class="ghost" data-job="render-${n}" ${jobBusy('render-' + n) ? 'disabled' : ''} onclick="forceRender(${n})">⚠️ फिर भी video बनाओ</button>` : ''}
+     ${TREE.has(d + 'check_frames.jpg') ? `<button class="ghost" onclick="showSheet(${n})">🖼️ हर line का दृश्य देखो</button>` : ''}</div>
+     ${jobDiv('stage-' + n)}<div id="sheet-${n}"></div>`;
+  return h;
+}
+async function showSheet(n) {
+  try { const j = await api('/contents/episodes/' + pad(n) + '/check_frames.jpg?ref=' + CFG.branch);
+    $('sheet-' + n).innerHTML = `<img class="sheet" src="data:image/jpeg;base64,${j.content.replace(/\n/g, '')}"><p class="muted">नंबर = line नंबर।</p>`;
+  } catch (e) { toast('तस्वीर नहीं खुली: ' + e.message); }
+}
+function restage(n) { startJob('stage-' + n, `भाग ${n}: दृश्य दोबारा बन रहे हैं + जाँच`, { parts: String(n), restage: '1' }); }
+function forceRender(n) {
+  if (!confirm('जाँच में कमी है — फिर भी video बनाएँ? (जो चीज़ library में नहीं, वो video में नहीं दिखेगी)')) return;
+  startJob('render-' + n, `भाग ${n} का video बन रहा है (बिना जाँच)`, { parts: String(n), force: '1' });
+}
+
+async function compileLong() {
+  const a = +$('cFrom').value, b = +$('cTo').value;
+  if (!(a >= 1 && b >= a)) return toast('भाग नंबर सही डालें');
+  const missing = []; for (let n = a; n <= b; n++) if (state(n)[0] !== 'done') missing.push(n);
+  if (missing.length) return toast('इन भागों की video अभी नहीं बनी: ' + missing.join(', '));
+  startJob('compile', `लंबी video (भाग ${a}–${b}) बन रही है, 10–40 मिनट`, { from: String(a), to: String(b), mode: $('cMode').value });
+}
+
+async function loadLongs() {
+  try {
+    const rel = await api('/releases?per_page=100');
+    const longs = rel.filter(r => r.tag_name.startsWith('lambi-'));
+    $('longs').innerHTML = longs.length ? longs.map(r => `<div style="margin:8px 0"><b>${esc(r.name)}</b><div class="row">` +
+      r.assets.map(a => `<a class="btn ${a.name.endsWith('.mp4') ? '' : 'ghost'}" href="${esc(a.browser_download_url)}" target="_blank">${a.name.endsWith('.mp4') ? '🎬 Video' : a.name.endsWith('.jpg') ? '🖼️ Thumbnail' : '📋 Title/Description'}</a>`).join('') +
+      `</div></div>`).join('') : 'अभी कोई नहीं।';
+    const done = MAP.filter(p => state(p.part)[0] === 'done').map(p => p.part);
+    if (done.length) { const lastComp = Math.max(0, ...longs.map(r => +r.tag_name.split('-')[2] || 0)); $('cFrom').value = lastComp + 1; $('cTo').value = Math.min(lastComp + 10, Math.max(...done)); }
+  } catch (e) { $('longs').textContent = '—'; }
+}
+
+async function loadRuns() {
+  try {
+    const r = await api('/actions/runs?per_page=8');
+    const active = r.workflow_runs.some(x => x.status !== 'completed');
+    $('runs').innerHTML = r.workflow_runs.map(x => {
+      const icon = x.status !== 'completed' ? '⏳' : x.conclusion === 'success' ? '✅' : '❌';
+      return `<div>${icon} ${esc(x.name)} — <span class="muted">${esc(x.display_title)}</span> · ${new Date(x.created_at).toLocaleString('hi-IN')} · <a href="${x.html_url}" target="_blank">देखें</a></div>`;
+    }).join('') || 'कुछ नहीं';
+    clearTimeout(POLL); if (active) POLL = setTimeout(refresh, 20000);
+  } catch (e) { $('runs').textContent = '—'; }
+}
+
+loadCfgForm(); refresh(); pollJobs();
+</script>
+</body>
+</html>
