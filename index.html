@@ -226,7 +226,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 27;
+const SITE_V = 28;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -692,7 +692,12 @@ function stat(prefix, running) {
 }
 const pill = x => `<span class="st ${x[0]}">${x[1]}</span>`;
 function partStat(n) { return stat('episodes/' + pad(n) + '/', jobBusy('render-' + n) || jobBusy('voice-' + n)); }
-function fullStat(slug) { return stat('full/' + slug + '/', jobBusy('full-' + slug) || jobBusy('full-v-' + slug)); }
+function fullStat(slug) {                         // v28 L131: दृश्य बनते समय video "बन रही" नहीं — रुकी है
+  const stg = jobBusy('full-' + slug) && JOBS['full-' + slug].what === 'stage';
+  const r = stat('full/' + slug + '/', (jobBusy('full-' + slug) && !stg) || jobBusy('full-v-' + slug));
+  if (stg) { r.s = ['run', '⏳ दृश्य बन रहे']; if (!r.audio) r.v = ['no', '⏸️ रुकी — पहले दृश्य, फिर आवाज़']; }
+  return r;
+}
 function extraParts() { return [...new Set([...TREE].map(x => (x.match(/^episodes\/(\d{3})\//) || [])[1]).filter(Boolean).map(Number))].filter(n => n > MAP.length).sort((a, b) => a - b); }
 
 function renderHome() {
@@ -805,7 +810,7 @@ function renderFullList() { renderFolder(); }
 // ---- the detail page: 1 status · 2 download · 3 upload texts · 4 voice · 5 check · 6 change
 function statusBlock(st, extra) {
   const why = { s: { ok: 'scene (पात्र, जगह, actions) बन चुके हैं', run: 'Gemini दृश्य बना रहा है (2–10 मिनट)', no: 'अभी script नहीं है' },
-                a: { ok: extra.voiceBy || 'आवाज़ की file डल चुकी है', no: 'नीचे "4. आवाज़" में डालिए' },
+                a: { ok: extra.voiceBy || 'आवाज़ की file डल चुकी है', no: 'दृश्य बनते ही नीचे "4. आवाज़" में file डालिए' },
                 v: { ok: 'नीचे Download करें', run: 'video बन रही है (5–20 मिनट) — page अपने-आप refresh होगा', err: extra.err || 'नीचे वजह देखें', no: 'आवाज़ डालते ही अपने-आप बनेगी' } };
   const box = (lab, x, k) => `<div class="sbox ${x[0]}"><div class="slab">${lab}</div><div class="sval">${x[1]}</div><div class="swhy">${esc(why[k][x[0]] || '')}</div></div>`;
   return `<div class="sgrid">${box('1. Script', st.s, 's')}${box('2. आवाज़', st.a, 'a')}${box('3. Video', st.v, 'v')}</div>`;
