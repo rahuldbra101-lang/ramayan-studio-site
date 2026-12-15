@@ -228,7 +228,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 35;
+const SITE_V = 36;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -840,7 +840,7 @@ function statusBlock(st, extra) {
 function downloadBlock(out) {
   if (!out) return `<div class="blk"><h3>⬇️ Download</h3><p class="muted">Video बनते ही यहाँ Video और Thumbnail के button आएँगे।</p></div>`;
   let h = `<div class="blk"><h3>⬇️ Download</h3><div class="row">`;
-  for (const [name, url] of Object.entries(out.assets || {})) h += `<a class="btn" href="${esc(url)}" target="_blank">${name.endsWith('.mp4') ? '🎬 Video' : name.endsWith('.jpg') ? '🖼️ Thumbnail' : esc(name)}</a>`;
+  for (const [name, url] of Object.entries(out.assets || {})) h += `<a class="btn" href="${esc(url)}" target="_blank">${name.endsWith('.mp4') ? '🎬 Video' : name.endsWith('.jpg') ? '🖼️ Thumbnail ' + ((name.match(/_thumb(\d)\.jpg$/) || [0, '1'])[1]) : esc(name)}</a>`;
   return h + `</div><p class="muted">Private repo: download के लिए इसी browser में GitHub पर login होना चाहिए।</p></div>`;
 }
 function textsBlock(sc) {
