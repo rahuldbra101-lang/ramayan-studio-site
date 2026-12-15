@@ -228,7 +228,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 30;
+const SITE_V = 31;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -915,6 +915,8 @@ async function openFull(slug, silent) {
     for (const [kind, dd] of Object.entries(ck.needs || {})) for (const [key, v] of Object.entries(dd)) needs.push(`- ${kind}: ${key} — ${v.hi}`);
     if (needs.length) h += `<div class="chk need">⚠️ <b>Library में कमी</b> — copy करके Claude को दें:` + copyBox('कमी की list', `पूरी कहानी "${slug}" के लिए:\n` + needs.join('\n')) + `</div>`;
     if (warns.length) h += `<details class="chk need"><summary>⚠️ ${warns.length} चेतावनी</summary><ul>${warns.map(li).join('')}</ul></details>`;
+    const aiFix = items.filter(x => x.rule === 'AI' && x.level === 'ok');   // v31 L171
+    if (aiFix.length) h += `<details class="chk ok"><summary>🤖 ${aiFix.length} गलतियाँ AI ने पकड़ीं — engine ने खुद ठीक कीं</summary><ul>${aiFix.map(li).join('')}</ul></details>`;
   } else h += `<p class="muted">दृश्य बन रहे हैं — पूरा होने पर जाँच यहाँ दिखेगी।</p>`;
   h += `<div class="row" style="margin-top:6px">${TREE.has(d + 'check_frames.jpg') ? `<button class="ghost" onclick="fullSheet('${slug}')">🖼️ हर line का दृश्य देखो</button>` : ''}</div><div id="fsheet"></div></div></div>`;
   h += `<div class="card"><div class="blk"><h3>✏️ 6. बदलाव</h3><div class="row">
