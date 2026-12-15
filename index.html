@@ -228,7 +228,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 36;
+const SITE_V = 37;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
