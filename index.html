@@ -228,7 +228,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 34;
+const SITE_V = 35;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -326,6 +326,10 @@ async function pollJobs() {
       const run = j.runId ? r.workflow_runs.find(x => x.id === j.runId) : cands[0];
       if (!run) { if (Date.now() - j.t0 > 4 * 60000) { j.state = 'err'; j.note = 'काम शुरू नहीं हुआ — Actions page देखें'; j.end = Date.now(); } continue; }
       j.runId = run.id; j.url = run.html_url;
+      if (run.status === 'completed' && /^full-/.test(k)) {   // v35 L187: आवाज़ और कहानी साथ गईं -> दो run; पहला जल्दी खत्म, असली काम अगले में
+        const later = cands.find(x => x.id !== run.id && new Date(x.created_at) > new Date(run.created_at) && x.status !== 'completed');
+        if (later) { j.runId = later.id; j.url = later.html_url; j.note = 'दृश्य बन रहे हैं…'; continue; }
+      }
       if (run.status === 'completed') {
         j.state = run.conclusion === 'success' ? 'ok' : 'err'; j.end = Date.now();
         if (j.state === 'err') j.note = run.conclusion === 'cancelled' ? 'cancel हो गया' : '“देखें” पर click करके वजह देखिए';
@@ -364,7 +368,9 @@ async function verifyJobs() {
     const audio = [...TREE].some(p => p.startsWith(d + 'audio.'));
     if (wantScene) {
       const ck = TREE.has(d + 'check.json') ? await getJSON(d + 'check.json') : null;
-      if (!ck) { j.state = 'err'; j.note = 'दृश्य नहीं बने'; }
+      const st0 = !ck && TREE.has(d + 'status.json') ? await getJSON(d + 'status.json') : null;
+      if (!ck && !err && st0 && /^(waiting_scenes|staging|checking)$/.test(st0.state || '')) { j.state = 'warn'; j.note = 'दृश्य अभी बन रहे हैं — Actions में अगला run चल रहा है (v35 L187)'; }
+      else if (!ck) { j.state = 'err'; j.note = 'दृश्य नहीं बने'; }
       else if (ck.status !== 'ready') { j.state = 'warn'; j.note = 'दृश्य बने, पर जाँच में कमी है — नीचे "5. जाँच" देखें'; }
       else {
         j.note = audio ? (TREE.has(d + 'output.json') ? 'जाँच पास • video तैयार' : 'जाँच पास • नई video बन रही है') : 'जाँच पास • अब आवाज़ डालिए';
