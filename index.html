@@ -163,7 +163,9 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
     <label>आखिर का सवाल (Follow/Like/Comment के साथ दिखेगा, optional)</label><input id="fQ">
     <label>पूरी कहानी (हर वाक्य नई line पर)</label>
     <textarea id="fText" class="fullbox"></textarea>
-    <div class="row" style="margin-top:8px"><button data-job="full-new" onclick="saveFullStory()">💾 Save करके दृश्य बनाओ</button></div>
+    <label>🎙️ आवाज़ की file (optional — अभी डाल दें तो दृश्य बनते ही video अपने-आप बनेगी, दोबारा आना नहीं पड़ेगा)</label>
+    <input type="file" id="fAud" accept="audio/*,video/mp4">
+    <div class="row" style="margin-top:8px"><button data-job="full-new" onclick="saveFullStory()">💾 Save करके दृश्य + video बनाओ</button></div>
     <div class="job" id="job-full-new"></div>
   </div>
 
@@ -226,7 +228,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 28;
+const SITE_V = 30;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -437,10 +439,22 @@ async function saveFullStory() {
   const head = (title ? `[शीर्षक] ${title}\n` : '') + ($('fStory').value.trim() ? `[कहानी] ${$('fStory').value.trim()}\n` : '') +
                `[आकार] ${$('fOrient').value}\n` + ($('fQ').value.trim() ? `[सवाल] ${$('fQ').value.trim()}\n` : '');
   const btn = event && event.target; if (btn) btn.disabled = true;
+  const af = $('fAud') && $('fAud').files[0];
+  if (af && af.size > 95 * 1024 * 1024) { if (btn) btn.disabled = false; return toast('आवाज़ की file 95 MB से छोटी हो (mp3 चलेगा)', 5000); }
   try {
-    await putFile('full/' + slug + '/script_text.txt', textToB64(head + text + '\n'), `पूरी कहानी: ${title || slug}`);
-    JOBS['full-' + slug] = { label: `"${title || slug}": दृश्य बन रहे हैं + जाँच (लंबी कहानी में 5–15 मिनट)`, t0: Date.now() - 5000, state: 'run', what: 'stage' }; saveJobs();
-    toast('Save ✓ — दृश्य बनना शुरू', 4000);
+    const d = 'full/' + slug + '/', body = head + text + '\n';
+    if (af) {                                       // v29 L150: एक ही बार में — पहले आवाज़ (चुपचाप), फिर कहानी; दृश्य बनते ही video
+      const ext = (af.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+      toast('⏳ आवाज़ upload हो रही है…', 15000);
+      for (const p of [...TREE].filter(p => p.startsWith(d + 'audio.') && p !== d + 'audio.' + ext)) await delFile(p, 'पुरानी आवाज़ हटाई');
+      await putFile(d + 'audio_for.txt', textToB64(body), `पूरी कहानी ${slug}: आवाज़ किस कहानी की`);
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(af); });
+      await putFile(d + 'audio.' + ext, b64, `पूरी कहानी ${slug}: आवाज़`);
+      TREE.add(d + 'audio.' + ext);
+    }
+    await putFile(d + 'script_text.txt', textToB64(body), `पूरी कहानी: ${title || slug}`);
+    JOBS['full-' + slug] = { label: `"${title || slug}": दृश्य बन रहे हैं + जाँच${af ? ', फिर अपने-आप video' : ''} (लंबी कहानी में 1 घंटा तक)`, t0: Date.now() - 5000, state: 'run', what: af ? 'stage_render' : 'stage' }; saveJobs();
+    toast(af ? 'Save ✓ — अब कुछ नहीं करना, दृश्य के बाद video अपने-आप बनेगी' : 'Save ✓ — दृश्य बनना शुरू', 6000);
     TREE.add('full/' + slug + '/script_text.txt'); FSEL = slug; renderFullList(); openFull(slug); pollJobs();
   } catch (e) { toast('Save नहीं हुआ: ' + e.message, 6000); }
   if (btn) btn.disabled = false;
@@ -695,6 +709,8 @@ function partStat(n) { return stat('episodes/' + pad(n) + '/', jobBusy('render-'
 function fullStat(slug) {                         // v28 L131: दृश्य बनते समय video "बन रही" नहीं — रुकी है
   const stg = jobBusy('full-' + slug) && JOBS['full-' + slug].what === 'stage';
   const r = stat('full/' + slug + '/', (jobBusy('full-' + slug) && !stg) || jobBusy('full-v-' + slug));
+  const stg2 = jobBusy('full-' + slug) && JOBS['full-' + slug].what === 'stage_render';
+  if (stg2) { r.s = ['run', '⏳ दृश्य बन रहे']; r.v = ['run', '⏳ दृश्य के बाद अपने-आप']; }
   if (stg) { r.s = ['run', '⏳ दृश्य बन रहे']; if (!r.audio) r.v = ['no', '⏸️ रुकी — पहले दृश्य, फिर आवाज़']; }
   return r;
 }
