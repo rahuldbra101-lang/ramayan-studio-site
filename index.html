@@ -161,8 +161,12 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
       <div><label>अंदर का नाम (अंग्रेज़ी, optional — खाली = अपने-आप)</label><input id="fSlug" placeholder="जैसे: angoor-khatte-nahi"></div>
     </div>
     <label>आखिर का सवाल (Follow/Like/Comment के साथ दिखेगा, optional)</label><input id="fQ">
-    <label>पूरी कहानी (हर वाक्य नई line पर)</label>
-    <textarea id="fText" class="fullbox"></textarea>
+    <label>📖 1. Story script — पूरी कहानी (हर वाक्य नई line पर; यही बोला जाएगा)</label>
+    <textarea id="fText" class="fullbox" oninput="dirLive()"></textarea>
+    <label>🎬 2. Director script (optional — खाली छोड़ें तो Gemini बनाएगा; हर story line = एक दृश्य line)</label>
+    <textarea id="fDir" class="fullbox" placeholder="[कलाकार]&#10;चीकू | खरगोश | और नाम: चीकू खरगोश&#10;कच्छप काका | बूढ़ा कछुआ | और नाम: काका&#10;&#10;[दृश्य]&#10;1 | बोले: नरेटर | दिखें: चीकू(सोया), काका(चल) | जगह: मैदान | समय: दिन | कैमरा: पूरा&#10;2 | बोले: चीकू | दिखें: चीकू(बोल, खुश) | हरकत: चीकू फुदक@दिखावा" oninput="dirLive()"></textarea>
+    <div class="row"><button class="ghost" onclick="dirCheck()">🔍 Director script जाँचो</button><button class="ghost" onclick="dirPrompt()">📋 Director script बनाने का prompt copy (Gemini/ChatGPT के लिए)</button></div>
+    <div id="dirOut" class="muted"></div>
     <label>🎙️ आवाज़ की file (optional — अभी डाल दें तो दृश्य बनते ही video अपने-आप बनेगी, दोबारा आना नहीं पड़ेगा)</label>
     <input type="file" id="fAud" accept="audio/*,video/mp4">
     <div class="row" style="margin-top:8px"><button data-job="full-new" onclick="saveFullStory()">💾 Save करके दृश्य + video बनाओ</button></div>
@@ -228,7 +232,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 64;
+const SITE_V = 65;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -460,6 +464,9 @@ async function saveFullStory() {
       await putFile(d + 'audio.' + ext, b64, `पूरी कहानी ${slug}: आवाज़`);
       TREE.add(d + 'audio.' + ext);
     }
+    const dtx = ($('fDir') && $('fDir').value.trim()) || '';          // v65 L347: Director script पहले (फिर कहानी — stage उसी को पढ़े)
+    if (dtx) await putFile(d + 'director.txt', textToB64(dtx + '\n'), `पूरी कहानी ${slug}: Director script`);
+    else if (TREE.has(d + 'director.txt') && $('fDirKeep') && !$('fDirKeep').checked) await delFile(d + 'director.txt', 'Director script हटाई (Gemini नई बनाएगा)');
     await putFile(d + 'script_text.txt', textToB64(body), `पूरी कहानी: ${title || slug}`);
     JOBS['full-' + slug] = { label: `"${title || slug}": दृश्य बन रहे हैं + जाँच${af ? ', फिर अपने-आप video' : ''} (लंबी कहानी में 1 घंटा तक)`, t0: Date.now() - 5000, state: 'run', what: af ? 'stage_render' : 'stage' }; saveJobs();
     toast(af ? 'Save ✓ — अब कुछ नहीं करना, दृश्य के बाद video अपने-आप बनेगी' : 'Save ✓ — दृश्य बनना शुरू', 6000);
@@ -467,6 +474,80 @@ async function saveFullStory() {
   } catch (e) { toast('Save नहीं हुआ: ' + e.message, 6000); }
   if (btn) btn.disabled = false;
 }
+// ---------------------------------------------------------------- v65 L347: Director script (दूसरी script)
+function storyLinesOf(t) { return t.split('\n').map(x => x.trim()).filter(x => x && !/^\[\s*(शीर्षक|title|कहानी|story|आकार|size|सवाल|question)\s*\]/i.test(x)); }
+function parseDir(t) {
+  const cast = [], rows = {}, bad = []; let mode = null;
+  for (let raw of t.split('\n')) {
+    const s = raw.trim(); if (!s || s.startsWith('#')) continue;
+    const m = s.match(/^\[\s*(.+?)\s*\]$/);
+    if (m) { mode = /कलाकार|पात्र|cast|किरदार/i.test(m[1]) ? 'c' : /दृश्य|scene|line/i.test(m[1]) ? 'r' : null; continue; }
+    if (mode === 'c') { const p = s.split('|').map(x => x.trim()); const al = (p.find(x => /^(और नाम|नाम)\s*:/.test(x)) || '').replace(/^[^:]*:/, '').split(/[,،\/]/).map(x => x.trim()).filter(Boolean); cast.push({ name: p[0], kind: p[1] || '', names: [p[0]].concat(al) }); }
+    else if (mode === 'r') { const r = s.match(/^(\d+)\s*[.)|:]?\s*(.*)$/); if (!r) { bad.push('नंबर के बिना: ' + s.slice(0, 40)); continue; } const row = {}; r[2].split('|').forEach(p => { const q = p.match(/^([^:：]{1,12})\s*[:：]\s*(.*)$/); if (q) row[q[1].trim()] = q[2].trim(); }); rows[+r[1]] = row; }
+  }
+  return { cast, rows, bad };
+}
+function dirIssues(storyTxt, dirTxt) {
+  const L = storyLinesOf(storyTxt), D = parseDir(dirTxt), out = [];
+  if (!D.cast.length) out.push('❌ [कलाकार] वाला हिस्सा नहीं मिला');
+  const nums = Object.keys(D.rows).map(Number); if (!nums.length) out.push('❌ [दृश्य] वाली lines नहीं मिलीं');
+  const mx = nums.length ? Math.max(...nums) : 0;
+  if (mx && mx !== L.length) out.push(`⚠️ कहानी में ${L.length} lines, Director में आख़िरी नंबर ${mx} — बाकी lines पिछली जैसी बनेंगी`);
+  const all = D.cast.flatMap(c => c.names).sort((a, b) => b.length - a.length);
+  const known = w => { w = w.trim(); return !w || /^(नरेटर|narrator|कथावाचक|कोई नहीं|खाली|-|—)$/.test(w) || all.some(n => w === n || w.startsWith(n)); };
+  for (const [n, r] of Object.entries(D.rows)) {
+    if (r['बोले'] && !known(r['बोले'])) out.push(`⚠️ line ${n}: बोलने वाला "${r['बोले']}" कलाकार list में नहीं`);
+    if (r['दिखें']) r['दिखें'].replace(/\([^)]*\)/g, '').split(/[,،]/).forEach(x => { if (!known(x)) out.push(`⚠️ line ${n}: "${x.trim()}" कलाकार list में नहीं`); });
+  }
+  D.bad.forEach(b => out.push('⚠️ ' + b));
+  return { out, L, D };
+}
+function dirLive() { const o = $('dirOut'); if (!o) return; const t = $('fDir').value.trim(); o.textContent = t ? `कहानी ${storyLinesOf($('fText').value).length} lines • Director ${Object.keys(parseDir(t).rows).length} lines` : `कहानी ${storyLinesOf($('fText').value).length} lines • Director खाली (Gemini बनाएगा)`; }
+function dirCheck() {
+  const t = $('fDir').value.trim(); if (!t) return toast('Director script खाली है — Gemini बनाएगा');
+  const r = dirIssues($('fText').value, t);
+  $('dirOut').innerHTML = r.out.length ? '<ul>' + r.out.slice(0, 40).map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : `✅ सब ठीक — ${r.D.cast.length} कलाकार, ${Object.keys(r.D.rows).length} दृश्य-lines`;
+}
+function dirPrompt() {
+  const L = storyLinesOf($('fText').value);
+  if (!L.length) return toast('पहले कहानी डालें');
+  const p = `तुम 2D cartoon film के director हो। नीचे कहानी की हर numbered line के लिए Director script लिखो, बिल्कुल इसी format में (कोई और बात नहीं):
+
+[कलाकार]
+नाम | जाति/रूप (जानवर हो तो जानवर: खरगोश, बूढ़ा कछुआ, छोटा कछुआ, लोमड़ी…; इंसान हो तो आदमी/औरत/बच्चा/बूढ़ा) | और नाम: कहानी में उसके दूसरे नाम
+
+[दृश्य]
+नंबर | बोले: नरेटर या पात्र का नाम | दिखें: नाम(pose, भाव), नाम(pose, भाव) | जगह: जंगल/नदी/मैदान/गुफा/गाँव/घर/आँगन/मेला/तालाब/पहाड़… | समय: दिन/सुबह/शाम/रात | कैमरा: पूरा / पास:नाम / धीरे पास / धीरे दूर | हरकत: नाम क्रिया@उसी line का शब्द ; नाम दे>किसको@शब्द | चीज़ें: झाड़ी, पेड़, अंडे… | असर: हवा, बारिश, किरण… | मूड: खुश/दुख/तनाव/प्यार/शांत
+
+नियम: "काका/दादा/पोता" जैसे रिश्ते से जानवर इंसान नहीं बनता — जाति कहानी से पहचानो। " " के अंदर की बात जिस पात्र की है वही "बोले"। "दिखें" में सिर्फ़ वो जो उस पल सच में वहाँ हैं (सिर्फ़ ज़िक्र/याद वाले नहीं), 1–4 पात्र, बोलने वाला हमेशा। pose: खड़ा/बैठा/सोया/लेटा/दौड़/चल/उड़/कूद/फुदक/डाल पर/लटका/छिपा; भाव: खुश/दुखी/गुस्सा/हैरान/डर/शांत/मुस्कान/हँस/रोता/सोच/दृढ़/घमंड/प्यार। हर line लिखो, नंबर वही।
+
+कहानी:
+` + L.map((x, i) => `${i + 1}. ${x}`).join('\n');
+  navigator.clipboard.writeText(p).then(() => toast('Prompt copy ✓ — Gemini/ChatGPT में डालें, जवाब "Director script" खाने में paste करें', 6000));
+}
+async function dirBlock(slug) {
+  const d = 'full/' + slug + '/';
+  if (!TREE.has(d + 'director.txt')) return `<div class="card"><div class="blk"><h3>🎬 Director script</h3><p class="muted">अभी नहीं है — "🎬 दृश्य दोबारा बनाओ" दबाने पर Gemini बनाएगा (या ✏️ Script बदलो में खुद डालें)।</p></div></div>`;
+  let t = ''; try { t = (await getText(d + 'director.txt')).text; } catch (e) { }
+  const D = parseDir(t);
+  return `<div class="card"><div class="blk"><h3>🎬 Director script</h3><p class="muted">${D.cast.length} कलाकार • ${Object.keys(D.rows).length} दृश्य-lines — कलाकार/दृश्य बदलकर Save, फिर दृश्य अपने-आप दोबारा बनेंगे।</p>
+    <details><summary>देखो / बदलो</summary><textarea id="dEdit" class="fullbox">${esc(t)}</textarea>
+    <div class="row"><button data-job="full-${slug}" onclick="saveDir('${slug}')">💾 Save + 🎬 दृश्य दोबारा बनाओ</button></div></details></div></div>`;
+}
+async function saveDir(slug) {
+  const t = $('dEdit').value.trim(); if (!t) return toast('खाली Director script save नहीं होगी');
+  try {
+    await putFile('full/' + slug + '/director.txt', textToB64(t + '\n'), `पूरी कहानी ${slug}: Director script बदली`);
+    fullJob(slug, 'stage');
+    toast('Save ✓ — दृश्य दोबारा बन रहे हैं', 5000);
+  } catch (e) { toast('Save नहीं हुआ: ' + e.message, 6000); }
+}
+function hookBlock(ck) {                     // v65 L352: हुक जाँच
+  const h = ck && ck.hook; if (!h) return '';
+  const cls = h.score >= 70 ? 'ok' : h.score >= 55 ? 'need' : 'bad';
+  return `<div class="chk ${cls}">🎣 <b>हुक: ${h.score}/100</b> ${Object.entries(h.parts || {}).map(([k, v]) => `• ${esc(k)} ${v}`).join(' ')}${(h.tips || []).length ? '<ul>' + h.tips.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}</div>`;
+}
+
 function fullJob(slug, what, force) {
   const lab = { stage: 'दृश्य बन रहे हैं + जाँच', voice: 'AI आवाज़ बन रही है (फिर video)', render: 'video बन रही है' }[what];
   const key = what === 'voice' ? 'full-v-' + slug : 'full-' + slug;
@@ -943,7 +1024,8 @@ async function openFull(slug, silent) {
       `${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है। बदलनी हो तो नई file डालें:</p>` : `<p><button data-job="full-v-${slug}" onclick="fullJob('${slug}','voice')">🎙️ AI से पूरी आवाज़ बनाओ (फिर video)</button></p>${jobDiv('full-v-' + slug)}`}
       <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button onclick="uploadFullAudio('${slug}')">⬆️ Upload और Video बनाओ</button></div></div></div>`;
   }
-  h += `<div class="card"><div class="blk"><h3>🔍 5. जाँच</h3>`;
+  h += await dirBlock(slug);
+  h += `<div class="card"><div class="blk"><h3>🔍 5. जाँच</h3>` + hookBlock(ck);
   if (ck) {
     const items = (ck.items || []).concat(fr ? fr.items || [] : []);
     const errs = items.filter(x => x.level === 'error'), warns = items.filter(x => x.level === 'warn');
@@ -973,6 +1055,8 @@ async function editFullStory(slug) {
     $('fTitle').value = get('शीर्षक'); $('fStory').value = get('कहानी'); $('fQ').value = get('सवाल');
     $('fOrient').value = /आड़ी|आडी/.test(get('आकार')) ? 'आड़ी' : 'खड़ी'; $('fSlug').value = slug;
     $('fText').value = t.split('\n').filter(x => !/^\s*\[/.test(x)).join('\n').trim();
+    $('fDir').value = TREE.has('full/' + slug + '/director.txt') ? (await getText('full/' + slug + '/director.txt')).text.trim() : '';
+    dirLive();
     toast('Script खुल गई — बदलकर Save करें');
   } catch (e) { toast('नहीं खुली: ' + e.message); }
 }
