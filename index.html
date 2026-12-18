@@ -232,7 +232,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 66;
+const SITE_V = 68;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -476,16 +476,16 @@ async function saveFullStory() {
 }
 // ---------------------------------------------------------------- v65 L347: Director script (दूसरी script)
 function storyLinesOf(t) { return t.split('\n').map(x => x.trim()).filter(x => x && !/^\[\s*(शीर्षक|title|कहानी|story|आकार|size|सवाल|question)\s*\]/i.test(x)); }
-function parseDir(t) {
-  const cast = [], rows = {}, bad = []; let mode = null;
+function parseDir(t) {                       // v67: 12a, 12b… = एक line के कई हिस्से (beats)
+  const cast = [], rows = {}, bad = [], beats = []; let mode = null;
   for (let raw of t.split('\n')) {
     const s = raw.trim(); if (!s || s.startsWith('#')) continue;
     const m = s.match(/^\[\s*(.+?)\s*\]$/);
     if (m) { mode = /कलाकार|पात्र|cast|किरदार/i.test(m[1]) ? 'c' : /दृश्य|scene|line/i.test(m[1]) ? 'r' : null; continue; }
     if (mode === 'c') { const p = s.split('|').map(x => x.trim()); const al = (p.find(x => /^(और नाम|नाम)\s*:/.test(x)) || '').replace(/^[^:]*:/, '').split(/[,،\/]/).map(x => x.trim()).filter(Boolean); cast.push({ name: p[0], kind: p[1] || '', names: [p[0]].concat(al) }); }
-    else if (mode === 'r') { const r = s.match(/^(\d+)\s*[.)|:]?\s*(.*)$/); if (!r) { bad.push('नंबर के बिना: ' + s.slice(0, 40)); continue; } const row = {}; r[2].split('|').forEach(p => { const q = p.match(/^([^:：]{1,12})\s*[:：]\s*(.*)$/); if (q) row[q[1].trim()] = q[2].trim(); }); rows[+r[1]] = row; }
+    else if (mode === 'r') { const r = s.match(/^(\d+)\s*([a-zA-Zक-ह])?\s*[.)|:]?\s*(.*)$/); if (!r) { bad.push('नंबर के बिना: ' + s.slice(0, 40)); continue; } const row = {}; r[3].split('|').forEach(p => { const q = p.match(/^([^:：]{1,12})\s*[:：]\s*(.*)$/); if (q) row[q[1].trim()] = q[2].trim(); }); if (!rows[+r[1]]) rows[+r[1]] = row; beats.push([r[1] + (r[2] || ''), row]); }
   }
-  return { cast, rows, bad };
+  return { cast, rows, bad, beats };
 }
 function dirIssues(storyTxt, dirTxt) {
   const L = storyLinesOf(storyTxt), D = parseDir(dirTxt), out = [];
@@ -495,31 +495,78 @@ function dirIssues(storyTxt, dirTxt) {
   if (mx && mx !== L.length) out.push(`⚠️ कहानी में ${L.length} lines, Director में आख़िरी नंबर ${mx} — बाकी lines पिछली जैसी बनेंगी`);
   const all = D.cast.flatMap(c => c.names).sort((a, b) => b.length - a.length);
   const known = w => { w = w.trim(); return !w || /^(नरेटर|narrator|कथावाचक|कोई नहीं|खाली|-|—)$/.test(w) || all.some(n => w === n || w.startsWith(n)); };
-  for (const [n, r] of Object.entries(D.rows)) {
+  for (const [n, r] of D.beats) {
     if (r['बोले'] && !known(r['बोले'])) out.push(`⚠️ line ${n}: बोलने वाला "${r['बोले']}" कलाकार list में नहीं`);
-    if (r['दिखें']) r['दिखें'].replace(/\([^)]*\)/g, '').split(/[,،]/).forEach(x => { if (!known(x)) out.push(`⚠️ line ${n}: "${x.trim()}" कलाकार list में नहीं`); });
+    for (const k of ['दिखें', 'टोली']) if (r[k]) r[k].replace(/\([^)]*\)/g, '').split(/[,،]/).forEach(x => { if (!known(x)) out.push(`⚠️ line ${n}: "${x.trim()}" कलाकार list में नहीं`); });
+    if (r['पीछा']) r['पीछा'].split(',')[0].split('>').forEach(x => { if (!known(x)) out.push(`⚠️ line ${n}: पीछा — "${x.trim()}" कलाकार list में नहीं`); });
+    if (/[a-zA-Zक-ह]$/.test(n) && !/[aअ]$/.test(n) && !r['शब्द']) out.push(`⚠️ line ${n}: "शब्द:" नहीं — हिस्सा कहाँ से शुरू हो?`);
   }
   D.bad.forEach(b => out.push('⚠️ ' + b));
   return { out, L, D };
 }
-function dirLive() { const o = $('dirOut'); if (!o) return; const t = $('fDir').value.trim(); o.textContent = t ? `कहानी ${storyLinesOf($('fText').value).length} lines • Director ${Object.keys(parseDir(t).rows).length} lines` : `कहानी ${storyLinesOf($('fText').value).length} lines • Director खाली (Gemini बनाएगा)`; }
+function dirLive() { const o = $('dirOut'); if (!o) return; const t = $('fDir').value.trim(); o.textContent = t ? `कहानी ${storyLinesOf($('fText').value).length} lines • Director ${Object.keys(parseDir(t).rows).length} lines (${parseDir(t).beats.length} हिस्से)` : `कहानी ${storyLinesOf($('fText').value).length} lines • Director खाली (Gemini बनाएगा)`; }
 function dirCheck() {
   const t = $('fDir').value.trim(); if (!t) return toast('Director script खाली है — Gemini बनाएगा');
   const r = dirIssues($('fText').value, t);
-  $('dirOut').innerHTML = r.out.length ? '<ul>' + r.out.slice(0, 40).map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : `✅ सब ठीक — ${r.D.cast.length} कलाकार, ${Object.keys(r.D.rows).length} दृश्य-lines`;
+  $('dirOut').innerHTML = r.out.length ? '<ul>' + r.out.slice(0, 40).map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : `✅ सब ठीक — ${r.D.cast.length} कलाकार, ${Object.keys(r.D.rows).length} दृश्य-lines, ${r.D.beats.length} हिस्से`;
 }
-function dirPrompt() {
+function dirPrompt() {                       // v67 L365: बारीक Director script (engine/director_script.py RULES जैसा ही)
   const L = storyLinesOf($('fText').value);
   if (!L.length) return toast('पहले कहानी डालें');
-  const p = `तुम 2D cartoon film के director हो। नीचे कहानी की हर numbered line के लिए Director script लिखो, बिल्कुल इसी format में (कोई और बात नहीं):
+  const p = `तुम 2D cartoon film के director हो। कहानी की हर line को पर्दे पर उतारना है — इतना बारीक कि animator को कुछ सोचना न पड़े।
+पहले पूरी कहानी पढ़ो: कौन-कौन पात्र हैं, कहाँ रहते हैं, कहानी किस जगह और किस समय की है।
 
+हर story line के 1 से 6 हिस्से लिखो (12a, 12b, 12c…) — line में जितने अलग पल/काम हैं उतने हिस्से।
+दूसरे हिस्से से "शब्द:" ज़रूरी = line के वो 1–3 शब्द जहाँ से वो हिस्सा शुरू होता है (line से हूबहू)।
+
+हर हिस्से के खाने:
+- बोले: नरेटर या पात्र का नाम (" " के अंदर की बात जिसकी है वही)
+- जगह: जंगल / नदी / मैदान / तालाब / गुफा / गाँव / घर / आँगन / खेत / बाज़ार / मेला / पहाड़ … (बदले तभी)
+- समय: दिन / सुबह / शाम / रात
+- दिखें: हर पात्र = नाम(जगह, pose, भाव, मुँह, चीज़)
+    जगह: बाएँ-किनारा, बाएँ, बीच-बाएँ, बीच, बीच-दाएँ, दाएँ, दाएँ-किनारा ; दूर वाले के आगे "पीछे-" (पीछे-बाएँ = दूर, छोटा)
+    चलना/भागना: "बाएँ-बाहर→बीच धीरे" या "बीच→दाएँ-बाहर तेज़" (बाहर = पर्दे के बाहर)
+    मुँह: "मुँह→" (दाईं ओर) या "←मुँह" (बाईं ओर) — बात करने वाले आमने-सामने; जिधर चले उधर ही मुँह
+    किस पर: डाल पर / पानी में / पीठ पर:नाम / सिर पर:नाम / छिपा
+    चीज़: हाथ में:टोकरी / मुँह में:टोकरी / हाथ में:अंडा ; हालत: कीचड़ से सना
+    pose: खड़ा, बैठा, सोया, लेटा, चल, दौड़, कूद, फुदक, उड़, बोल
+    भाव: खुश, दुखी, गुस्सा, हैरान, डर, शांत, मुस्कान, हँस, रोता, सोच, दृढ़, शर्म, थका, प्यार, गंभीर
+- टोली: साथ वाले (लोमड़ी और उसके दो चमचे) = नाम(...), नाम(...) — पास-पास, एक तरफ़, एक दिशा में मुँह
+- पीछा: पीछा करने वाला>आगे वाला   (", दूरी बराबर" भी लिख सकते हो) — पीछे वाला कभी आगे नहीं निकलता
+- आँखें: कौन>किसे देखे   (सब>गोलू ; हिरण, भालू>शेरा ; गोलू>पानी)
+- हरकत: नाम क्रिया@शब्द ; नाम दे>किसको@शब्द ; नाम रख@शब्द (नीचे रखना)
+    क्रिया: चौंक, काँप, सवाल, पसीना, तरकीब, हँस, रो, मुस्कुरा, सिर झुका, ताली, इशारा, गले, नाच, कूद, दौड़, गिर,
+           जम्हाई, लपेट (अंडा सूखी घास में), कीचड़ में गिर
+- चीज़ें: नाम(जगह) — पेड़, झाड़ी, पत्थर, लट्ठा, टोकरी, गाजर की टोकरी, अंडे, सूखी घास, घोंसला, पुल, नाव, कुआँ…
+- असर: हवा, बारिश, किरण, पत्ते, फूल, छींटे, कोहरा, बिजली, जुगनू (दौड़ते पैरों की धूल अपने-आप उड़ती है)
+- कैमरा: पूरा / पास:नाम / आँखें:नाम / धीरे पास / धीरे दूर
+- मूड: खुश / दुख / तनाव / प्यार / शांत / रहस्य / भावुक
+- और आख़िर में "सिर्फ़ ये" = इस हिस्से में इसके अलावा कोई पात्र या चीज़ नहीं
+
+ज़रूरी नियम:
+1. जो चीज़ line में बोली गई वो पर्दे पर दिखे (टोकरी, लट्ठा, बोझ, केला); जो नहीं बोली, वो नहीं।
+2. "बहुत से / सारे जानवर" = हर जानवर नाम से अलग लिखो (हिरण, भालू, बंदर, कौआ, लोमड़ी, कुत्ता…) — अलग जाति, सही जगह
+   (बंदर/कौआ डाल पर, बाकी ज़मीन पर), अपना भाव, सबकी आँखें खेल पर; खेल के साथ हों तो वो "पीछे-" (दूर, छोटे)।
+3. एक हिस्से में आगे 1–5 पात्र (बाकी "पीछे-")। कोई पात्र एक समय में दो जगह नहीं (पीठ पर बैठा ज़मीन पर अलग नहीं)।
+4. पिछले हिस्से से मेल: मुँह/हाथ की चीज़ तब तक रहे जब तक रखी न जाए; जो पर्दे से बाहर गया वो अगले हिस्से में नहीं
+   (जब तक वापस न आए); जो उस पार गया वो उस पार ही ("पीछे-दाएँ")।
+5. "काका / दादा / पोता" जैसे रिश्ते से जानवर इंसान नहीं बनता — जाति कहानी से पहचानो। नाम हमेशा कहानी वाला (गोलू), जाति वाला नहीं।
+6. पानी वाली जगह पर ज़मीन के जानवर किनारे पर; मछली/बत्तख "पानी में"।
+7. हर story line लिखो, नंबर वही। 200 lines की कहानी के 400–600 हिस्से होना ठीक है — छोटा मत करो।
+
+उदाहरण:
+कहानी: 4. शेर खरगोश को खाने के लिए दौड़ा, और सारे जानवर ये देख रहे थे।
+4a | बोले: नरेटर | जगह: जंगल | दिखें: गोलू(दौड़, डर), शेरा(दौड़, गुस्सा) | पीछा: शेरा>गोलू | कैमरा: पूरा | मूड: तनाव | सिर्फ़ ये
+4b | शब्द: और सारे | दिखें: हिरण(बाएँ, खड़ा, डर, मुँह→), भालू(बीच-बाएँ, खड़ा, हैरान, मुँह→), बंदर(डाल पर, दाएँ, हँस, ←मुँह), कुत्ता(बीच-दाएँ, खड़ा, डर, मुँह→) | चीज़ें: पेड़(दाएँ) | आँखें: सब>दाएँ | सिर्फ़ ये
+
+जवाब सिर्फ़ इसी format में (कोई और बात नहीं):
 [कलाकार]
-नाम | जाति/रूप (जानवर हो तो जानवर: खरगोश, बूढ़ा कछुआ, छोटा कछुआ, लोमड़ी…; इंसान हो तो आदमी/औरत/बच्चा/बूढ़ा) | और नाम: कहानी में उसके दूसरे नाम
+नाम | जाति/रूप | और नाम: कहानी में उसके दूसरे नाम
 
 [दृश्य]
-नंबर | बोले: नरेटर या पात्र का नाम | दिखें: नाम(pose, भाव), नाम(pose, भाव) | जगह: जंगल/नदी/मैदान/गुफा/गाँव/घर/आँगन/मेला/तालाब/पहाड़… | समय: दिन/सुबह/शाम/रात | कैमरा: पूरा / पास:नाम / धीरे पास / धीरे दूर | हरकत: नाम क्रिया@उसी line का शब्द ; नाम दे>किसको@शब्द | चीज़ें: झाड़ी, पेड़, अंडे… | असर: हवा, बारिश, किरण… | मूड: खुश/दुख/तनाव/प्यार/शांत
-
-नियम: "काका/दादा/पोता" जैसे रिश्ते से जानवर इंसान नहीं बनता — जाति कहानी से पहचानो। " " के अंदर की बात जिस पात्र की है वही "बोले"। "दिखें" में सिर्फ़ वो जो उस पल सच में वहाँ हैं (सिर्फ़ ज़िक्र/याद वाले नहीं), 1–4 पात्र, बोलने वाला हमेशा। pose: खड़ा/बैठा/सोया/लेटा/दौड़/चल/उड़/कूद/फुदक/डाल पर/लटका/छिपा; भाव: खुश/दुखी/गुस्सा/हैरान/डर/शांत/मुस्कान/हँस/रोता/सोच/दृढ़/घमंड/प्यार। हर line लिखो, नंबर वही।
+1a | बोले: … | जगह: … | समय: … | दिखें: … | … | सिर्फ़ ये
+1b | शब्द: … | दिखें: … | सिर्फ़ ये
+2 | …
 
 कहानी:
 ` + L.map((x, i) => `${i + 1}. ${x}`).join('\n');
@@ -530,7 +577,7 @@ async function dirBlock(slug) {
   if (!TREE.has(d + 'director.txt')) return `<div class="card"><div class="blk"><h3>🎬 Director script</h3><p class="muted">अभी नहीं है — "🎬 दृश्य दोबारा बनाओ" दबाने पर Gemini बनाएगा (या ✏️ Script बदलो में खुद डालें)।</p></div></div>`;
   let t = ''; try { t = (await getText(d + 'director.txt')).text; } catch (e) { }
   const D = parseDir(t);
-  return `<div class="card"><div class="blk"><h3>🎬 Director script</h3><p class="muted">${D.cast.length} कलाकार • ${Object.keys(D.rows).length} दृश्य-lines — कलाकार/दृश्य बदलकर Save, फिर दृश्य अपने-आप दोबारा बनेंगे।</p>
+  return `<div class="card"><div class="blk"><h3>🎬 Director script</h3><p class="muted">${D.cast.length} कलाकार • ${Object.keys(D.rows).length} दृश्य-lines • ${D.beats.length} हिस्से — कलाकार/दृश्य बदलकर Save, फिर दृश्य अपने-आप दोबारा बनेंगे।</p>
     <details><summary>देखो / बदलो</summary><textarea id="dEdit" class="fullbox">${esc(t)}</textarea>
     <div class="row"><button data-job="full-${slug}" onclick="saveDir('${slug}')">💾 Save + 🎬 दृश्य दोबारा बनाओ</button></div></details></div></div>`;
 }
