@@ -261,7 +261,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 85;
+const SITE_V = 86;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -290,6 +290,12 @@ async function shaOf(path) { try { return (await api('/contents/' + path + '?ref
 async function putFile(path, b64, msg) {
   const sha = await shaOf(path);
   return api('/contents/' + path, { method: 'PUT', body: JSON.stringify({ message: msg, content: b64, branch: CFG.branch, ...(sha ? { sha } : {}) }) });
+}
+async function imgURL(path) {           // v86 L421: 1 MB से बड़ी तस्वीर भी (contents API बड़ी file का content खाली देता है)
+  const r = await fetch('https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + path + '?ref=' + CFG.branch,
+    { headers: { 'Authorization': 'Bearer ' + CFG.token, 'Accept': 'application/vnd.github.raw' } });
+  if (!r.ok) throw new Error(r.status);
+  return URL.createObjectURL(await r.blob());
 }
 async function delFile(path, msg) { const sha = await shaOf(path); if (sha) await api('/contents/' + path, { method: 'DELETE', body: JSON.stringify({ message: msg, sha, branch: CFG.branch }) }); }
 async function dispatch(file, inputs) { await api('/actions/workflows/' + file + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: CFG.branch, inputs }) }); }
@@ -680,13 +686,13 @@ function fullJob(slug, what, force) {
 }
 async function fullSheet(slug) {          // v85 L419: तस्वीर पर click -> उसी line का सुधार
   try {
-    const [j, sc, lg] = await Promise.all([api('/contents/full/' + slug + '/check_frames.jpg?ref=' + CFG.branch), getJSON('full/' + slug + '/script.json'),
+    const [src, sc, lg] = await Promise.all([imgURL('full/' + slug + '/check_frames.jpg'), getJSON('full/' + slug + '/script.json'),
       TREE.has('full/' + slug + '/fix_log.json') ? getJSON('full/' + slug + '/fix_log.json') : null]);
     FIXSC = sc; SHEET_OF = slug;
     const pend = [...TREE].filter(p => p.startsWith('full/' + slug + '/_fix/')).map(p => +(p.match(/-(\d+)\.txt$/) || [])[1]).filter(Boolean);
     const recent = (lg || []).slice(-12).reverse().map(r => `<div class="${r.ok ? '' : 'muted'}">line ${r.line}: "${esc(String(r.ask).slice(0, 60))}" → ${r.ok ? '✅ ' + esc(r.note || 'ठीक हुई') : '❌ ' + esc(r.note || '')}${(r.missing || []).length ? ' <span class="muted">(library में नहीं: ' + esc(r.missing.join(', ')) + ')</span>' : ''}</div>`).join('');
     $('fsheet').innerHTML = `<p class="muted"><b>किसी भी तस्वीर पर click करें</b> → लिखें क्या बदलना है → सिर्फ़ वही line बदलेगी (2–3 मिनट)। कई एक साथ जोड़कर "🔧 सब सुधार भेजो"। नंबर = line नंबर।</p>
-      <img class="sheet" id="fsImg" style="cursor:crosshair" src="data:image/jpeg;base64,${j.content.replace(/\n/g, '')}" onclick="sheetClick(event,'${slug}')">
+      <img class="sheet" id="fsImg" style="cursor:crosshair" src="${src}" onclick="sheetClick(event,'${slug}')">
       <div id="fixList"></div>${pend.length ? `<p class="muted">⏳ भेजे गए, बन रहे: line ${[...new Set(pend)].join(', ')} (Google limit खत्म हो तो 2 घंटे बाद अपने-आप)</p>` : ''}
       ${recent ? '<div style="margin-top:6px"><b>पिछले सुधार:</b>' + recent + '</div>' : ''}`;
     renderFixList(slug);
@@ -908,8 +914,8 @@ async function showNotes(where, id) {
   } catch (e) { $(id + '_list').innerHTML = '<p class="muted">अभी कोई गलती दर्ज नहीं।</p>'; }
 }
 async function showSheet(n) {
-  try { const j = await api('/contents/episodes/' + pad(n) + '/check_frames.jpg?ref=' + CFG.branch);
-    $('sheet-' + n).innerHTML = `<img class="sheet" src="data:image/jpeg;base64,${j.content.replace(/\n/g, '')}"><p class="muted">नंबर = line नंबर।</p>`;
+  try { const src = await imgURL('episodes/' + pad(n) + '/check_frames.jpg');
+    $('sheet-' + n).innerHTML = `<img class="sheet" src="${src}"><p class="muted">नंबर = line नंबर।</p>`;
   } catch (e) { toast('तस्वीर नहीं खुली: ' + e.message); }
 }
 function restage(n) { startJob('stage-' + n, `भाग ${n}: दृश्य दोबारा बन रहे हैं + जाँच`, { parts: String(n), restage: '1' }); }
