@@ -14,7 +14,7 @@
   header h1 { margin:0; font-size:22px; color:var(--gold); letter-spacing:.3px; }
   header .om { font-size:28px; }
   header button { margin-left:auto; }
-  main { max-width:1320px; margin:0 auto; padding:0 12px 80px; }
+  main { max-width:1680px; margin:0 auto; padding:0 12px 80px; }
   .card { background:var(--card); border:1px solid #4a2a20; border-radius:16px; padding:16px; margin:12px 0; box-shadow:0 6px 20px #0005; }
   .card h2 { margin:0 0 10px; font-size:18px; color:var(--gold); }
   .card h3 { margin:14px 0 6px; font-size:15px; color:var(--saf); }
@@ -58,8 +58,11 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 
 /* ---- v18 Sapnalok Studio */
 #vDetail,#vTools,#setup{max-width:900px;margin-left:auto;margin-right:auto}
-.c-a{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-start;align-items:center}.dl{display:flex;gap:5px;width:205px;flex:0 0 205px}
-.qa{font-size:12px;padding:5px 8px;border-radius:8px;font-weight:700;white-space:nowrap;line-height:1.2}
+.c-a{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;align-items:center}.dl{display:flex;gap:4px;width:auto;flex:0 0 auto}
+.qa{font-size:12px;padding:4px 7px;border-radius:7px;font-weight:700;white-space:nowrap;line-height:1.2;min-width:28px;text-align:center}
+.qa.q{border-color:#3d7a4f;color:#8fe3a8}.qa.qrun{background:#1d3a5a;color:#9cc9ff;border:1px solid #2f5f92}.qa.qwait{background:#2a2a18;color:#e6d77a;border:1px solid #6b6230}.qa.del{border-color:#7a2e2e;color:#ff8f8f}
+.sep{width:1px;height:18px;background:#4a2a20;margin:0 2px}
+#qbox{margin-top:8px;padding:8px 10px;border:1px solid #3a2119;border-radius:10px;background:#1b0f0b;font-size:13px}#qbox b{color:var(--gold)}#qbox .qi{display:inline-flex;gap:4px;align-items:center;margin:2px 6px 2px 0;padding:2px 6px;border-radius:6px;background:#26150f}
 a.qa{background:linear-gradient(180deg,#f9a73e,#e07a12);color:#2a1206;text-decoration:none}
 button.qa{background:transparent;color:var(--gold);border:1px solid #6b3e2c}
 .boxed{margin-left:8px;display:inline-flex;gap:4px;vertical-align:middle}.boxed .qa{padding:2px 6px}
@@ -83,8 +86,8 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 .ficon{font-size:34px}.fbody{flex:1}.fbody b{font-size:17px;color:var(--gold)}
 .bar{height:6px;background:#3a2119;border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .toolbar>*{flex:1 1 auto}
-.tablecard{padding:0;overflow:hidden}
-.trow{display:grid;grid-template-columns:44px minmax(220px,1fr) 92px 92px 108px 650px;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid #3a2119;cursor:pointer}
+.tablecard{padding:0;overflow-x:auto}
+.trow{display:grid;grid-template-columns:34px minmax(200px,1fr) 78px 78px 92px minmax(330px,auto);gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid #3a2119;cursor:pointer}
 .trow:hover{background:var(--card2)}
 .thead{cursor:default;background:#21120e;color:var(--mut);font-size:13px;font-weight:700;position:sticky;top:0}
 .c-n{color:var(--gold);font-weight:700}.c-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-s{text-align:center}
@@ -134,9 +137,11 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
         <option value="all">सब</option><option value="novoice">आवाज़ बाकी</option><option value="making">video बन रही / बाकी</option>
         <option value="done">video तैयार</option><option value="err">गलती</option></select>
       <button class="ghost" id="addBtn" onclick="toggleAdd()">➕ नया</button>
+      <button class="ghost" id="qAllBtn" onclick="queueAll()" title="इस box की जिनकी video नहीं बनी, सब line में — एक के बाद एक अपने-आप बनेंगी">📥 सब बाकी line में</button>
       <button class="ghost" onclick="refresh()">🔄</button>
     </div>
     <div id="counts" class="muted"></div>
+    <div id="qbox" class="hide"></div>
   </div>
 
   <div class="card hide" id="newCard">
@@ -192,7 +197,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
   </div>
 
   <div class="card tablecard">
-    <div class="trow thead"><span class="c-n">#</span><span class="c-t">नाम</span><span class="c-s">Script</span><span class="c-s">आवाज़</span><span class="c-s">Video</span><span class="c-a">⬇️ Download • 📋 Copy (सीधे यहीं से)</span></div>
+    <div class="trow thead"><span class="c-n">#</span><span class="c-t">नाम</span><span class="c-s">Script</span><span class="c-s">आवाज़</span><span class="c-s">Video</span><span class="c-a">Line • ⬇️ • 📋 Copy • ✏️</span></div>
     <div id="rows"></div>
   </div>
 </section>
@@ -256,7 +261,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 82;
+const SITE_V = 84;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -1108,6 +1113,7 @@ function renderFolder() {
           <span class="c-s" data-l="Script">${pill(it.st.s)}</span><span class="c-s" data-l="आवाज़">${pill(it.st.a)}</span><span class="c-s" data-l="Video">${pill(it.st.v)}</span>${quickBtns(it)}</div>`;
   }
   $('rows').innerHTML = h || '<p class="muted" style="padding:12px">कुछ नहीं मिला।</p>';
+  $('qAllBtn').classList.toggle('hide', !isSec(FOLDER)); renderQBox();
   prefetchRows(shown);
 }
 function shortT(t) { t = String(t || ''); return t.length > 80 ? t.slice(0, 78) + '…' : t; }   // v38 L205: लंबा नाम row न फैलाए
@@ -1130,19 +1136,81 @@ async function loadQC(pre, what) {
 }
 function quickBtns(it) {
   const pre = it.pre, c = QC[pre] || {}, st = it.st; let h = '';
+  if (it.slug) h += qBtn(it.slug, st) + '<span class="sep"></span>';                       // v83 L417: line (queue)
   h += '<span class="dl">';
   if (st.v[0] === 'ok') {
     const a = c.out && c.out.assets || {}, v = Object.entries(a).find(([n]) => n.endsWith('.mp4')), t = Object.entries(a).find(([n]) => n.endsWith('.jpg'));
-    h += v ? `<a class="qa" href="${esc(v[1])}" target="_blank">🎬 Video</a>` : `<span class="qa wait">🎬 …</span>`;
-    h += t ? `<a class="qa" href="${esc(t[1])}" target="_blank">🖼️ Thumbnail</a>` : (c.out ? '' : `<span class="qa wait">🖼️ …</span>`);
+    h += v ? `<a class="qa" href="${esc(v[1])}" target="_blank" title="Video download">🎬</a>` : `<span class="qa wait" title="Video">🎬…</span>`;
+    h += t ? `<a class="qa" href="${esc(t[1])}" target="_blank" title="Thumbnail download">🖼️</a>` : (c.out ? '' : `<span class="qa wait">🖼️…</span>`);
   }
   h += '</span>';
   if (st.s[0] === 'ok') {
-    const b = (k, lab) => `<button class="qa" onclick="quickCopy(event,'${pre}','${k}')">📋 ${lab}</button>`;
-    h += b('title', 'Title') + b('desc', 'Description') + b('tags', 'Tags') + b('ig', 'Insta Caption') + b('tts', 'Text');
+    const b = (k, lab, tip) => `<button class="qa" title="${tip} copy" onclick="quickCopy(event,'${pre}','${k}')">${lab}</button>`;
+    h += b('title', 'T', 'Title') + b('desc', 'D', 'Description') + b('tags', '#', 'Tags') + b('ig', 'IG', 'Insta Caption') + b('tts', '📝', 'Text');
   }
-  if (it.slug) h += `<button class="qa" title="नाम बदलो" onclick="renameStory(event,'${it.slug}')">✏️</button><button class="qa" title="box बदलो" onclick="moveStory(event,'${it.slug}')">📦</button><button class="qa" title="पूरी हटाओ" onclick="delStory(event,'${it.slug}')">🗑️</button>`;
+  if (it.slug) h += `<span class="sep"></span><button class="qa" title="नाम बदलो" onclick="renameStory(event,'${it.slug}')">✏️</button><button class="qa" title="box बदलो" onclick="moveStory(event,'${it.slug}')">📦</button><button class="qa del" title="पूरी हटाओ" onclick="delStory(event,'${it.slug}')">🗑️</button>`;
   return `<span class="c-a" onclick="event.stopPropagation()">${h}</span>`;
+}
+// ---- v83 L417: कहानियों की line (queue) — GitHub पर एक के बाद एक, website बंद हो तब भी
+let QS = { q: [], failed: [], done: [] }, QPEND = {};
+function qPending() {                     // website से भेजी पर अभी GitHub ने line में नहीं ली
+  const p = {};
+  for (const f of TREE) { const m = f.match(/^full\/_qin\/\d+-(add|del|clear|go)-(.+)$/); if (m) p[m[2]] = m[1]; }
+  return Object.assign(p, QPEND);
+}
+async function loadQueue() {
+  QS = (TREE.has('full/_queue.json') && await getJSON('full/_queue.json')) || { q: [], failed: [], done: [] };
+  QS.q = QS.q || []; QS.failed = QS.failed || []; QS.done = QS.done || [];
+}
+function qBtn(slug, st) {
+  const pend = qPending()[slug], cur = QS.cur && QS.cur.slug === slug, pos = QS.q.indexOf(slug), bad = QS.failed.find(x => x.slug === slug);
+  if (cur && !QS.cur.limit) return `<span class="qa qrun" title="अभी बन रही (${esc(QS.cur.do)})">▶ अभी</span><button class="qa del" title="line से हटाओ" onclick="qDel(event,'${slug}')">✖</button>`;
+  if (pos >= 0 && pend !== 'del') return `<span class="qa qwait" title="line में ${pos + 1} नंबर पर">⏳ #${pos + 1}</span><button class="qa del" title="line से हटाओ" onclick="qDel(event,'${slug}')">✖</button>`;
+  if (pend === 'add') return `<span class="qa qwait" title="line में जा रही (1-2 मिनट)">⏳ …</span>`;
+  if (st.v[0] === 'ok') return '';
+  return `<button class="qa q" title="${bad ? 'पिछली बार नहीं बनी: ' + esc(bad.why) + ' — फिर line में डालो' : 'line में डालो — बारी आने पर आवाज़ + video अपने-आप'}" onclick="qAdd(event,'${slug}')">${bad ? '↻' : '➕'} Line</button>`;
+}
+async function qReq(op, slug) {
+  await putFile('full/_qin/' + Date.now() + '-' + op + '-' + slug, textToB64('1'), 'line: ' + op + ' ' + slug);
+}
+async function qKick() { try { await dispatch('queue.yml', { from_run: '' }); } catch (e) { toast('line चालू नहीं हुई: ' + e.message, 6000); } }
+async function qAdd(ev, slug) {
+  ev && ev.stopPropagation();
+  try { await qReq('add', slug); QPEND[slug] = 'add'; renderFolder(); await qKick(); toast('line में डाल दी ✓ — बारी आने पर अपने-आप बनेगी'); setTimeout(refresh, 90000); }
+  catch (e) { toast('line में नहीं गई: ' + e.message, 6000); }
+}
+async function qDel(ev, slug) {
+  ev && ev.stopPropagation();
+  if (!confirm('"' + titleOf(slug) + '" को line से हटाएँ? (जो अभी बन रहा है वो run पूरा होगा, आगे नहीं)')) return;
+  try { await qReq('del', slug); QPEND[slug] = 'del'; await qKick(); toast('line से हटाई ✓'); renderFolder(); }
+  catch (e) { toast('नहीं हटी: ' + e.message, 6000); }
+}
+async function queueAll() {
+  const sl = fullSlugs().filter(x => secOf(x) === FOLDER && fullStat(x).v[0] !== 'ok' && fullStat(x).s[0] === 'ok' && !QS.q.includes(x) && !(QS.cur && QS.cur.slug === x));
+  if (!sl.length) return toast('line में डालने को कोई बाकी कहानी नहीं');
+  if (!confirm(sl.length + ' कहानियाँ line में डालें? एक के बाद एक अपने-आप बनेंगी (website बंद कर सकते हैं)')) return;
+  $('qAllBtn').disabled = true;
+  try { for (const x of sl) { await qReq('add', x); QPEND[x] = 'add'; } await qKick(); toast(sl.length + ' कहानियाँ line में ✓'); renderFolder(); setTimeout(refresh, 90000); }
+  catch (e) { toast('कुछ नहीं गईं: ' + e.message, 6000); }
+  $('qAllBtn').disabled = false;
+}
+async function qGo() { try { await qReq('go', 'all'); await qKick(); toast('रुकावट हटाई — line फिर चालू ✓'); } catch (e) { toast(e.message); } }
+function renderQBox() {
+  const el = $('qbox'); if (!el) return;
+  const pend = Object.entries(qPending()).filter(([, o]) => o === 'add').map(([x]) => x).filter(x => !QS.q.includes(x));
+  if (!QS.q.length && !QS.cur && !QS.failed.length && !pend.length) { el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  const nm = x => esc(shortT(titleOf(x)).slice(0, 34));
+  const when = ts => ts ? new Date(ts * 1000).toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }) : '';
+  let h = '<b>📋 Line (एक के बाद एक):</b> ';
+  if (QS.cur) h += QS.cur.limit ? `⏸️ <b>रुकी</b> — Google limit, ${when(QS.pause_until)} पर फिर (${nm(QS.cur.slug)}) <button class="qa" onclick="qGo()">▶ अभी कोशिश</button> `
+                                 : `▶ <b>अभी:</b> ${nm(QS.cur.slug)} (${QS.cur.do === 'voice' ? 'आवाज़' : QS.cur.do === 'render' ? 'video' : 'दृश्य'}) `;
+  const rest = QS.q.filter(x => !(QS.cur && QS.cur.slug === x));
+  if (rest.length || pend.length) h += '<br>⏳ <b>आगे:</b> ' + rest.map((x, k) => `<span class="qi">${k + 1}. ${nm(x)} <button class="qa del" onclick="qDel(event,'${x}')">✖</button></span>`).join('') +
+                                     pend.map(x => `<span class="qi">… ${nm(x)}</span>`).join('');
+  if (QS.failed.length) h += '<br>❌ <b>नहीं बनी:</b> ' + QS.failed.slice(-8).map(x => `<span class="qi">${nm(x.slug)} — ${esc(x.why)} <button class="qa q" onclick="qAdd(event,'${x.slug}')">↻</button></span>`).join('');
+  if (QS.note) h += `<br><span class="muted">${esc(QS.note)}</span>`;
+  el.innerHTML = h;
 }
 async function quickCopy(ev, pre, k) {
   const btn = ev.currentTarget; ev.stopPropagation();
@@ -1312,6 +1380,7 @@ async function refresh() {
     const [map, tree] = await Promise.all([getJSON('story/story_map.json'), api('/git/trees/' + CFG.branch + '?recursive=1')]);
     MAP = map || []; TREE = new Set(tree.tree.map(x => x.path));
     if (TREE.has('full/_made.json')) FMADE = (await getJSON('full/_made.json')) || {};
+    QPEND = {}; await loadQueue().catch(() => {});
     if (TREE.has('sections.json')) { const sj = await getJSON('sections.json'); if (sj && sj.sections) SECS = { items: {}, titles: {}, ...sj }; }
   } catch (e) { $('folders').innerHTML = `<p class="muted">Repo नहीं खुला: ${esc(e.message)} — Settings जाँचें।</p>`; return; }
   getText('engine/version.txt').then(r => $('ver').textContent = 'v' + SITE_V + ' • Engine v' + r.text.trim())
