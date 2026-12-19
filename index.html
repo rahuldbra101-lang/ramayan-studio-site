@@ -62,6 +62,7 @@ button[disabled]{opacity:.55;cursor:not-allowed}
 .qa{font-size:12px;padding:5px 8px;border-radius:8px;font-weight:700;white-space:nowrap;line-height:1.2}
 a.qa{background:linear-gradient(180deg,#f9a73e,#e07a12);color:#2a1206;text-decoration:none}
 button.qa{background:transparent;color:var(--gold);border:1px solid #6b3e2c}
+.boxed{margin-left:8px;display:inline-flex;gap:4px;vertical-align:middle}.boxed .qa{padding:2px 6px}
 button.qa.done{border-color:var(--ok);color:var(--ok)}
 .qa.wait{opacity:.5}
 
@@ -157,6 +158,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
       <div><label>कहानी-संसार (एक जैसे पात्र, optional)</label><input id="fStory" placeholder="जैसे: पंचतंत्र"></div>
     </div>
     <div class="row">
+      <div><label>📦 किस box में</label><select id="fBox" onchange="boxOrient()"></select></div>
       <div><label>आकार</label><select id="fOrient"><option value="खड़ी">खड़ी 9:16 (Reels/Shorts)</option><option value="आड़ी">आड़ी 16:9 (YouTube)</option></select></div>
       <div><label>अंदर का नाम (अंग्रेज़ी, optional — खाली = अपने-आप)</label><input id="fSlug" placeholder="जैसे: angoor-khatte-nahi"></div>
     </div>
@@ -171,6 +173,19 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
     <input type="file" id="fAud" accept="audio/*,video/mp4">
     <div class="row" style="margin-top:8px"><button data-job="full-new" onclick="saveFullStory()">💾 Save करके दृश्य + video बनाओ</button></div>
     <div class="job" id="job-full-new"></div>
+  </div>
+
+  <div class="card hide" id="vidForm">
+    <h2>📹 वीडियो से नई कहानी</h2>
+    <p class="muted">Instagram/YouTube की video (या आवाज़) डालें। Engine उसके बोले गए शब्द निकालेगा, फिर Gemini उसी idea पर <b>अपनी नई</b> कहानी लिखेगा (अपने शब्द, नया twist, तेज़ hook) — फिर दृश्य, Director script सब अपने-आप। आवाज़ हमारी AI आवाज़ ही होगी, किसी की नकल नहीं।</p>
+    <div class="row">
+      <div><label>📦 नई कहानी किस box में जाए</label><select id="vBox"></select></div>
+      <div><label>Video / आवाज़ की file (95 MB तक)</label><input type="file" id="vFile" accept="video/*,audio/*"></div>
+    </div>
+    <label>आपका निर्देश (optional) — जैसे: "इसे पंचतंत्र के जानवरों से बनाओ", "comedy रखो"</label>
+    <input id="vNote" placeholder="खाली छोड़ सकते हैं">
+    <div class="row" style="margin-top:8px"><button data-job="full-vidnew" onclick="saveVidStory()">🚀 कहानी बनाओ</button></div>
+    <div class="job" id="job-full-vidnew"></div>
   </div>
 
   <div class="card tablecard">
@@ -219,6 +234,12 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
     <div id="longs" class="muted">—</div>
   </div>
   <div class="card">
+    <h2>🧹 बनी हुई videos हटाओ</h2>
+    <p class="muted">जो video post हो चुकी, उसे यहाँ से हटा दें (GitHub की video, thumbnail, title वाली file). कहानी/आवाज़ की files नहीं हटतीं। YouTube पर कुछ नहीं बदलता।</p>
+    <button class="ghost" onclick="loadRels()">📋 सूची दिखाओ</button>
+    <div id="rels" class="muted"></div>
+  </div>
+  <div class="card">
     <h2>🗑️ सब Reset करो</h2>
     <p class="muted">सारे scripts, audio और videos हमेशा के लिए हट जाएँगे। Code, story map, logo नहीं हटेंगे।</p>
     <button class="ghost" style="border-color:var(--err);color:var(--err)" data-job="reset" onclick="resetAll()">🗑️ सब Reset करो</button>
@@ -232,7 +253,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 72;
+const SITE_V = 74;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -431,7 +452,11 @@ function voicePart(n) { startJob('voice-' + n, `भाग ${n} की AI आव�
 
 // ---------------------------------------------------------------- v17 पूरी कहानी video
 let FSEL = null;
-function fullSlugs() { return [...new Set([...TREE].map(p => (p.match(/^full\/([^/]+)\/script_text\.txt$/) || [])[1]).filter(Boolean))].sort(); }
+let FMADE = {};                                        // v73 L387: पूरी कहानी — नई ऊपर, पुरानी नीचे (full/_made.json: slug -> कब आई)
+function fullSlugs() {
+  const a = [...new Set([...TREE].map(p => (p.match(/^full\/([^/]+)\/script_text\.txt$/) || [])[1]).filter(Boolean))].sort();
+  return a.sort((x, y) => (FMADE[y] || '').localeCompare(FMADE[x] || ''));
+}
 function fState(slug) {
   const d = 'full/' + slug + '/';
   if (TREE.has(d + 'output.json')) return ['done', 'video तैयार ✓'];
@@ -468,6 +493,8 @@ async function saveFullStory() {
     if (dtx) await putFile(d + 'director.txt', textToB64(dtx + '\n'), `पूरी कहानी ${slug}: Director script`);
     else if (TREE.has(d + 'director.txt') && $('fDirKeep') && !$('fDirKeep').checked) await delFile(d + 'director.txt', 'Director script हटाई (Gemini नई बनाएगा)');
     await putFile(d + 'script_text.txt', textToB64(body), `पूरी कहानी: ${title || slug}`);
+    const box_ = ($('fBox') && $('fBox').value) || (isSec(FOLDER) ? FOLDER : 'full');      // v74 L389
+    if (secOf(slug) !== box_) await saveSecs(c => { c.items[slug] = box_; }, 'box: ' + slug).catch(() => {});
     JOBS['full-' + slug] = { label: `"${title || slug}": दृश्य बन रहे हैं + जाँच${af ? ', फिर अपने-आप video' : ''} (लंबी कहानी में 1 घंटा तक)`, t0: Date.now() - 5000, state: 'run', what: af ? 'stage_render' : 'stage' }; saveJobs();
     toast(af ? 'Save ✓ — अब कुछ नहीं करना, दृश्य के बाद video अपने-आप बनेगी' : 'Save ✓ — दृश्य बनना शुरू', 6000);
     TREE.add('full/' + slug + '/script_text.txt'); FSEL = slug; renderFullList(); openFull(slug); pollJobs();
@@ -826,6 +853,25 @@ async function loadLongs() {
   } catch (e) { $('longs').textContent = '—'; }
 }
 
+async function loadRels() {                          // v73 L386: post हो चुकी video (GitHub release) हटाओ
+  $('rels').textContent = 'ला रहे हैं…';
+  try {
+    let all = [];
+    for (let pg = 1; pg <= 5; pg++) { const r = await api('/releases?per_page=100&page=' + pg); all = all.concat(r); if (r.length < 100) break; }
+    $('rels').innerHTML = all.length ? all.map(r => `<div class="row" style="margin:6px 0" id="rel-${r.id}"><span style="flex:1"><b>${esc(r.name || r.tag_name)}</b> <span class="muted">${esc((r.created_at || '').slice(0, 10))}</span></span>` +
+      `<button class="ghost" onclick="delRel(${r.id}, '${esc(r.tag_name)}')">🗑️ हटाओ</button></div>`).join('') : 'कोई बनी video नहीं।';
+  } catch (e) { $('rels').textContent = 'सूची नहीं आई: ' + e.message; }
+}
+async function delRel(id, tag) {
+  if (!confirm('ये video GitHub से हमेशा के लिए हट जाएगी (YouTube पर नहीं). हटाएँ?')) return;
+  try {
+    await api('/releases/' + id, { method: 'DELETE' });
+    try { await api('/git/refs/tags/' + encodeURIComponent(tag), { method: 'DELETE' }); } catch (e) {}
+    const el = $('rel-' + id); if (el) el.remove();
+    toast('हट गई ✅');
+  } catch (e) { toast('नहीं हटी: ' + e.message); }
+}
+
 async function loadRuns() {
   try {
     const r = await api('/actions/runs?per_page=8');
@@ -842,18 +888,114 @@ async function loadRuns() {
 // ================================================================ v18 Sapnalok Studio: Home → Folder → Detail
 let VIEW = 'home', FOLDER = null, DET = null;     // DET = {kind:'part', n} | {kind:'full', slug}
 const FOLDER_NAME = { ramayan: '📁 रामायण', others: '📁 दूसरी कहानियाँ (भाग)', full: '🎬 पूरी कहानियाँ' };
+// ---- v74 L389: box (sections.json) — Sir खुद box जोड़ें/नाम बदलें/हटाएँ; हर कहानी किसी box में; नाम बदलो / box बदलो / हटाओ
+const SEC_DEFAULT = { sections: [
+  { id: 'anokhi', name: 'अनकही-अनसुनी Shorts', icon: '⚡', orient: 'खड़ी' },
+  { id: 'cartoon_shorts', name: 'कार्टून Shorts', icon: '🐰', orient: 'खड़ी' },
+  { id: 'full', name: 'पूरी कहानियाँ (लंबी video)', icon: '🎬', orient: 'आड़ी' },
+  { id: 'full_cartoon', name: 'पूरा कार्टून', icon: '📺', orient: 'आड़ी' },
+  { id: 'mahabharat', name: 'महाभारत', icon: '🪷', orient: 'खड़ी' },
+  { id: 'video_se', name: 'वीडियो से कहानी', icon: '📹', orient: 'खड़ी', from_video: true }], items: {}, titles: {} };
+let SECS = JSON.parse(JSON.stringify(SEC_DEFAULT));
+const isSec = f => f && f !== 'ramayan' && f !== 'others';
+const secById = id => SECS.sections.find(x => x.id === id);
+function secOf(slug) { const b = SECS.items[slug]; return b && secById(b) ? b : 'full'; }
+function titleOf(slug) { return (SECS.titles || {})[slug] || (QC['full/' + slug + '/'] || {}).title || slug; }
+async function saveSecs(change, msg) {                   // ताज़ा file पढ़कर बदलो (बीच में bot ने लिखा हो तो खोए नहीं)
+  let cur = null; try { cur = await getJSON('sections.json'); } catch (e) {}
+  cur = cur && cur.sections ? cur : JSON.parse(JSON.stringify(SECS));
+  cur.items = cur.items || {}; cur.titles = cur.titles || {};
+  change(cur);
+  await putFile('sections.json', textToB64(JSON.stringify(cur, null, 1) + '\n'), msg || 'box बदले');
+  SECS = cur; TREE.add('sections.json');
+}
+function boxOpts(sel, vidOk) {
+  return SECS.sections.filter(x => vidOk || !x.from_video).map(x => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.icon || '📁')} ${esc(x.name)}</option>`).join('');
+}
+function boxOrient() { const b = secById($('fBox').value); if (b && b.orient) $('fOrient').value = b.orient; }
+async function addBox() {
+  const name = (prompt('नए box का नाम (जैसे: अकबर-बीरबल Shorts)') || '').trim(); if (!name) return;
+  const orient = confirm('इस box की video खड़ी (Shorts/Reels 9:16) होगी?\nOK = खड़ी, Cancel = आड़ी (YouTube 16:9)') ? 'खड़ी' : 'आड़ी';
+  try { await saveSecs(c => c.sections.push({ id: 'box' + Date.now().toString(36), name, icon: orient === 'खड़ी' ? '📱' : '🖥️', orient }), 'नया box: ' + name); toast('Box बन गया ✅'); renderHome(); }
+  catch (e) { toast('नहीं बना: ' + e.message); }
+}
+async function renameBox(ev, id) {
+  ev.stopPropagation(); const b = secById(id); const name = (prompt('Box का नया नाम', b.name) || '').trim(); if (!name || name === b.name) return;
+  try { await saveSecs(c => { const x = c.sections.find(y => y.id === id); if (x) x.name = name; }, 'box का नाम: ' + name); renderHome(); } catch (e) { toast('नहीं बदला: ' + e.message); }
+}
+async function delBox(ev, id) {
+  ev.stopPropagation(); if (id === 'full') return toast('"पूरी कहानियाँ" box नहीं हटता — बाकी box की बिना-box कहानियाँ यहीं आती हैं');
+  const b = secById(id), n = fullSlugs().filter(s => secOf(s) === id).length;
+  if (!confirm(`"${b.name}" box हटाएँ?` + (n ? `\nइसकी ${n} कहानियाँ "पूरी कहानियाँ" box में चली जाएँगी (हटेंगी नहीं)।` : ''))) return;
+  try { await saveSecs(c => { c.sections = c.sections.filter(x => x.id !== id); for (const k of Object.keys(c.items)) if (c.items[k] === id) delete c.items[k]; }, 'box हटाया: ' + b.name); renderHome(); }
+  catch (e) { toast('नहीं हटा: ' + e.message); }
+}
+async function renameStory(ev, slug) {
+  ev.stopPropagation(); const t = (prompt('कहानी का नया नाम (website पर दिखेगा)', titleOf(slug)) || '').trim(); if (!t) return;
+  try { await saveSecs(c => { c.titles[slug] = t; }, 'नाम बदला: ' + slug); renderFolder(); } catch (e) { toast('नहीं बदला: ' + e.message); }
+}
+async function moveStory(ev, slug) {
+  ev.stopPropagation(); const list = SECS.sections.filter(x => !x.from_video);
+  const pick = prompt('किस box में भेजें? नंबर लिखें:\n' + list.map((x, i) => `${i + 1}. ${x.name}`).join('\n'));
+  const b = list[(+pick || 0) - 1]; if (!b) return;
+  try { await saveSecs(c => { c.items[slug] = b.id; }, 'box बदला: ' + slug + ' -> ' + b.name); toast('"' + b.name + '" में भेज दी ✅'); renderFolder(); } catch (e) { toast('नहीं भेजी: ' + e.message); }
+}
+async function delStory(ev, slug) {
+  ev.stopPropagation();
+  if (!confirm(`"${titleOf(slug)}" पूरी हटाएँ?\nकहानी, आवाज़, दृश्य और बनी video — सब GitHub से हमेशा के लिए हटेंगे (YouTube पर कुछ नहीं बदलेगा)।`)) return;
+  const files = [...TREE].filter(p => p.startsWith('full/' + slug + '/'));
+  try {
+    toast('⏳ हट रही है…', 60000);
+    for (let pg = 1; pg <= 5; pg++) {
+      const rel = await api('/releases?per_page=100&page=' + pg);
+      for (const r of rel.filter(r => r.tag_name === 'full-' + slug)) {
+        await api('/releases/' + r.id, { method: 'DELETE' });
+        try { await api('/git/refs/tags/' + encodeURIComponent(r.tag_name), { method: 'DELETE' }); } catch (e) {}
+      }
+      if (rel.length < 100) break;
+    }
+    let i = 0;
+    for (const f of files) { i++; toast(`⏳ files हट रही हैं ${i}/${files.length}…`, 60000); await delFile(f, 'कहानी हटाई: ' + slug); TREE.delete(f); }
+    await saveSecs(c => { delete c.items[slug]; delete c.titles[slug]; }, 'कहानी हटाई: ' + slug);
+    toast('हट गई ✅'); renderFolder();
+  } catch (e) { toast('पूरी नहीं हटी: ' + e.message + ' — दोबारा 🗑️ दबाएँ', 6000); }
+}
+async function saveVidStory() {
+  const f = $('vFile').files[0]; if (!f) return toast('पहले video/आवाज़ की file चुनें');
+  if (f.size > 95 * 1024 * 1024) return toast('File 95 MB से छोटी हो', 5000);
+  const box = $('vBox').value, b = secById(box) || {}, slug = 'vid-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  const ext = (f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+  const btn = event && event.target; if (btn) btn.disabled = true;
+  try {
+    toast('⏳ video upload हो रही है…', 30000);
+    await putFile('inbox/' + slug + '/job.json', textToB64(JSON.stringify({ box, orient: b.orient || 'खड़ी', note: $('vNote').value.trim() }) + '\n'), 'वीडियो से कहानी: ' + slug);
+    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+    await putFile('inbox/' + slug + '/source.' + ext, b64, 'वीडियो से कहानी: source');
+    await startJob('full-' + slug, `वीडियो से नई कहानी → "${b.name || box}" box (शब्द निकलना + नई कहानी + दृश्य, 10–40 मिनट)`, { do: 'remake', slug });
+    toast('✅ शुरू — कहानी बनते ही "' + (b.name || box) + '" box में दिखेगी', 6000);
+    $('vFile').value = ''; $('vNote').value = '';
+  } catch (e) { toast('नहीं हुआ: ' + e.message, 6000); }
+  if (btn) btn.disabled = false;
+}
 function go(v, folder) {
   VIEW = v; if (folder) FOLDER = folder;
   if (CFG.token) $('setup').classList.add('hide');            // Home/Tools/folder click closes Settings (L70)
   for (const [id, on] of [['vHome', v === 'home'], ['vFolder', v === 'folder'], ['vDetail', v === 'detail'], ['vTools', v === 'tools']]) $(id).classList.toggle('hide', !on);
   if (v === 'home') renderHome();
-  if (v === 'folder') { $('fName').textContent = FOLDER_NAME[FOLDER] || FOLDER; $('newCard').classList.add('hide'); $('fullForm').classList.add('hide');
-    $('addBtn').textContent = FOLDER === 'full' ? '➕ नई पूरी कहानी' : '➕ अपनी script डालो'; renderFolder(); }
+  if (v === 'folder') { const sb = isSec(FOLDER) && secById(FOLDER);
+    $('fName').textContent = sb ? (sb.icon || '📁') + ' ' + sb.name : (FOLDER_NAME[FOLDER] || FOLDER);
+    for (const id of ['newCard', 'fullForm', 'vidForm']) $(id).classList.add('hide');
+    $('addBtn').textContent = sb && sb.from_video ? '➕ वीडियो से कहानी' : isSec(FOLDER) ? '➕ नई कहानी' : '➕ अपनी script डालो'; renderFolder(); }
   if (v === 'tools') { loadRuns(); loadLongs(); loadVoiceLog(); }
   window.scrollTo(0, 0);
 }
-function backToFolder() { go('folder', DET && DET.kind === 'full' ? 'full' : (DET && DET.n > MAP.length ? 'others' : 'ramayan')); }
-function toggleAdd() { $(FOLDER === 'full' ? 'fullForm' : 'newCard').classList.toggle('hide'); }
+function backToFolder() { go('folder', DET && DET.kind === 'full' ? secOf(DET.slug) : (DET && DET.n > MAP.length ? 'others' : 'ramayan')); }
+function toggleAdd() {
+  const sb = isSec(FOLDER) && secById(FOLDER);
+  if (sb && sb.from_video) { $('vBox').innerHTML = boxOpts('anokhi', false); $('vidForm').classList.toggle('hide'); return; }
+  if (isSec(FOLDER)) { $('fBox').innerHTML = boxOpts(FOLDER, false); boxOrient(); $('fullForm').classList.toggle('hide'); return; }
+  $('newCard').classList.toggle('hide');
+}
 function showFull(on) { on ? go('folder', 'full') : go('home'); }          // old buttons still work
 
 // ---- status of one item: script / voice / video — every state has its own clear words
@@ -883,20 +1025,26 @@ function extraParts() { return [...new Set([...TREE].map(x => (x.match(/^episode
 
 function renderHome() {
   const cnt = list => ({ n: list.length, v: list.filter(x => x.v[0] === 'ok').length, a: list.filter(x => x.audio).length, e: list.filter(x => x.v[0] === 'err').length });
-  const r = cnt(MAP.map(p => partStat(p.part))), o = cnt(extraParts().map(partStat)), f = cnt(fullSlugs().map(fullStat));
+  const r = cnt(MAP.map(p => partStat(p.part))), o = cnt(extraParts().map(partStat));
   const card = (key, icon, name, c, unit) => `<div class="folder" onclick="go('folder','${key}')"><div class="ficon">${icon}</div><div class="fbody"><b>${name}</b>
       <div class="muted">${c.n} ${unit} • 🎙️ ${c.a} आवाज़ • 🎬 ${c.v} video${c.e ? ' • <span style="color:var(--err)">❌ ' + c.e + '</span>' : ''}</div>
       <div class="bar"><i style="width:${c.n ? Math.round(c.v / c.n * 100) : 0}%"></i></div></div></div>`;
-  $('folders').innerHTML = card('ramayan', '🏹', 'रामायण', r, 'भाग') + card('full', '🎬', 'पूरी कहानियाँ (एक लगातार video)', f, 'कहानियाँ') +
+  const edit = id => `<span class="boxed" onclick="event.stopPropagation()"><button class="qa" title="नाम बदलो" onclick="renameBox(event,'${id}')">✏️</button>` +
+    (id === 'full' ? '' : `<button class="qa" title="box हटाओ" onclick="delBox(event,'${id}')">🗑️</button>`) + '</span>';
+  const boxes = SECS.sections.map(b => {
+    const c = cnt(fullSlugs().filter(s => secOf(s) === b.id).map(fullStat));
+    return card(b.id, b.icon || '📁', b.name, c, 'कहानियाँ').replace('</b>', '</b>' + edit(b.id));
+  }).join('');
+  $('folders').innerHTML = card('ramayan', '🏹', 'रामायण', r, 'भाग') + boxes +
     (o.n ? card('others', '📚', 'दूसरी कहानियाँ (भाग वाली)', o, 'भाग') : '') +
-    `<div class="folder add" onclick="go('folder','full'); toggleAdd()"><div class="ficon">➕</div><div class="fbody"><b>नई कहानी शुरू करें</b><div class="muted">पंचतंत्र, नानी की कहानी, सास-बहू, comedy…</div></div></div>`;
+    `<div class="folder add" onclick="addBox()"><div class="ficon">➕</div><div class="fbody"><b>नया box बनाओ</b><div class="muted">जैसे: अकबर-बीरबल Shorts, भूत की कहानियाँ…</div></div></div>`;
 }
 
 function renderFolder() {
   if (VIEW !== 'folder') return;
   const q = ($('search').value || '').trim(), flt = $('filter').value;
   let items;
-  if (FOLDER === 'full') items = fullSlugs().map(s => ({ key: s, num: '🎬', title: (QC['full/' + s + '/'] || {}).title || s, pre: 'full/' + s + '/', st: fullStat(s), open: `openFull('${s}')` }));
+  if (isSec(FOLDER)) items = fullSlugs().filter(s => secOf(s) === FOLDER).map(s => ({ key: s, num: '🎬', slug: s, title: titleOf(s), pre: 'full/' + s + '/', st: fullStat(s), open: `openFull('${s}')` }));
   else items = (FOLDER === 'others' ? extraParts().map(n => ({ part: n, title: 'भाग ' + n, kand: '' })) : MAP)
                .map(p => ({ key: p.part, num: p.part, title: p.title, kand: p.kand, pre: 'episodes/' + pad(p.part) + '/', st: partStat(p.part), open: `openPart(${p.part})` }));
   const keep = it => (!q || String(it.num).includes(q) || String(it.title).includes(q)) &&
@@ -944,6 +1092,7 @@ function quickBtns(it) {
     const b = (k, lab) => `<button class="qa" onclick="quickCopy(event,'${pre}','${k}')">📋 ${lab}</button>`;
     h += b('title', 'Title') + b('desc', 'Description') + b('tags', 'Tags') + b('ig', 'Insta Caption') + b('tts', 'Text');
   }
+  if (it.slug) h += `<button class="qa" title="नाम बदलो" onclick="renameStory(event,'${it.slug}')">✏️</button><button class="qa" title="box बदलो" onclick="moveStory(event,'${it.slug}')">📦</button><button class="qa" title="पूरी हटाओ" onclick="delStory(event,'${it.slug}')">🗑️</button>`;
   return `<span class="c-a" onclick="event.stopPropagation()">${h}</span>`;
 }
 async function quickCopy(ev, pre, k) {
@@ -1052,7 +1201,7 @@ async function openFull(slug, silent) {
   DET = { kind: 'full', slug }; FSEL = slug;
   if (VIEW !== 'detail') go('detail');
   const d = 'full/' + slug + '/', st = fullStat(slug);
-  $('dFolder').textContent = 'पूरी कहानियाँ'; $('dName').textContent = slug;
+  $('dFolder').textContent = (secById(secOf(slug)) || {}).name || 'पूरी कहानियाँ'; $('dName').textContent = titleOf(slug);
   if (!silent) $('dBody').innerHTML = '<p class="muted">लोड हो रहा है…</p>';
   const bib = TREE.has(d + 'story_bible.json') ? await getJSON(d + 'story_bible.json').catch(() => null) : null;
   const [sc, ck, fr, out, err, sj] = await Promise.all([TREE.has(d + 'script.json') ? getJSON(d + 'script.json') : null,
@@ -1098,7 +1247,7 @@ async function editFullStory(slug) {
   try {
     const t = (await getText('full/' + slug + '/script_text.txt')).text;
     const get = k => ((t.match(new RegExp('^\\[\\s*' + k + '\\s*\\]\\s*(.*)$', 'm')) || [])[1] || '').trim();
-    go('folder', 'full'); $('fullForm').classList.remove('hide');
+    go('folder', secOf(slug)); $('fBox').innerHTML = boxOpts(secOf(slug), false); $('fullForm').classList.remove('hide');
     $('fTitle').value = get('शीर्षक'); $('fStory').value = get('कहानी'); $('fQ').value = get('सवाल');
     $('fOrient').value = /आड़ी|आडी/.test(get('आकार')) ? 'आड़ी' : 'खड़ी'; $('fSlug').value = slug;
     $('fText').value = t.split('\n').filter(x => !/^\s*\[/.test(x)).join('\n').trim();
@@ -1113,6 +1262,8 @@ async function refresh() {
   try {
     const [map, tree] = await Promise.all([getJSON('story/story_map.json'), api('/git/trees/' + CFG.branch + '?recursive=1')]);
     MAP = map || []; TREE = new Set(tree.tree.map(x => x.path));
+    if (TREE.has('full/_made.json')) FMADE = (await getJSON('full/_made.json')) || {};
+    if (TREE.has('sections.json')) { const sj = await getJSON('sections.json'); if (sj && sj.sections) SECS = { items: {}, titles: {}, ...sj }; }
   } catch (e) { $('folders').innerHTML = `<p class="muted">Repo नहीं खुला: ${esc(e.message)} — Settings जाँचें।</p>`; return; }
   getText('engine/version.txt').then(r => $('ver').textContent = 'v' + SITE_V + ' • Engine v' + r.text.trim())
     .catch(() => $('ver').textContent = 'v' + SITE_V + ' • Engine पुराना');
