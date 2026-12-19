@@ -177,7 +177,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
     <div id="dirOut" class="muted"></div>
     <label>🎙️ आवाज़ की file (optional — अभी डाल दें तो दृश्य बनते ही video अपने-आप बनेगी, दोबारा आना नहीं पड़ेगा)</label>
     <input type="file" id="fAud" accept="audio/*,video/mp4">
-    <div class="row" style="margin-top:8px"><button data-job="full-new" onclick="saveFullStory()">💾 Save करके दृश्य + video बनाओ</button></div>
+    <div class="row" style="margin-top:8px"><button data-job="full-new" onclick="saveFullStory()">💾 Save करके दृश्य बनाओ (video आवाज़ डालने के बाद)</button></div>
     <div class="job" id="job-full-new"></div>
   </div>
 
@@ -186,7 +186,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
     <p class="muted">Instagram/YouTube की video (या आवाज़) डालें। Engine उसके बोले गए शब्द निकालेगा, फिर Gemini उसी idea पर <b>अपनी नई</b> कहानी लिखेगा (अपने शब्द, नया twist, तेज़ hook) — फिर दृश्य, Director script सब अपने-आप। आवाज़ हमारी AI आवाज़ ही होगी, किसी की नकल नहीं।</p>
     <div class="row">
       <div><label>📦 नई कहानी किस box में जाए</label><select id="vBox"></select></div>
-      <div><label>Video / आवाज़ की file (95 MB तक)</label><input type="file" id="vFile" accept="video/*,audio/*"></div>
+      <div><label>Video <b>या</b> सिर्फ़ आवाज़ की file — <b>एक ही काफ़ी</b> (video की आवाज़ engine खुद निकालता है; 95 MB तक)</label><input type="file" id="vFile" accept="video/*,audio/*"></div>
     </div>
     <label>🔗 या सिर्फ़ link (Instagram/YouTube) — GitHub खुद उतारने की कोशिश करेगा; कई बार वो रोकते हैं, तब laptop वाला extension या file</label>
     <input id="vUrl" placeholder="https://www.instagram.com/reel/…">
@@ -261,7 +261,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 84;
+const SITE_V = 85;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -678,10 +678,44 @@ function fullJob(slug, what, force) {
   const key = what === 'voice' ? 'full-v-' + slug : 'full-' + slug;
   startJob(key, `"${slug}": ${lab}`, { do: what, slug, force: force || '0' });
 }
-async function fullSheet(slug) {
-  try { const j = await api('/contents/full/' + slug + '/check_frames.jpg?ref=' + CFG.branch);
-    $('fsheet').innerHTML = `<img class="sheet" src="data:image/jpeg;base64,${j.content.replace(/\n/g, '')}"><p class="muted">नंबर = line नंबर।</p>`;
+async function fullSheet(slug) {          // v85 L419: तस्वीर पर click -> उसी line का सुधार
+  try {
+    const [j, sc, lg] = await Promise.all([api('/contents/full/' + slug + '/check_frames.jpg?ref=' + CFG.branch), getJSON('full/' + slug + '/script.json'),
+      TREE.has('full/' + slug + '/fix_log.json') ? getJSON('full/' + slug + '/fix_log.json') : null]);
+    FIXSC = sc; SHEET_OF = slug;
+    const pend = [...TREE].filter(p => p.startsWith('full/' + slug + '/_fix/')).map(p => +(p.match(/-(\d+)\.txt$/) || [])[1]).filter(Boolean);
+    const recent = (lg || []).slice(-12).reverse().map(r => `<div class="${r.ok ? '' : 'muted'}">line ${r.line}: "${esc(String(r.ask).slice(0, 60))}" → ${r.ok ? '✅ ' + esc(r.note || 'ठीक हुई') : '❌ ' + esc(r.note || '')}${(r.missing || []).length ? ' <span class="muted">(library में नहीं: ' + esc(r.missing.join(', ')) + ')</span>' : ''}</div>`).join('');
+    $('fsheet').innerHTML = `<p class="muted"><b>किसी भी तस्वीर पर click करें</b> → लिखें क्या बदलना है → सिर्फ़ वही line बदलेगी (2–3 मिनट)। कई एक साथ जोड़कर "🔧 सब सुधार भेजो"। नंबर = line नंबर।</p>
+      <img class="sheet" id="fsImg" style="cursor:crosshair" src="data:image/jpeg;base64,${j.content.replace(/\n/g, '')}" onclick="sheetClick(event,'${slug}')">
+      <div id="fixList"></div>${pend.length ? `<p class="muted">⏳ भेजे गए, बन रहे: line ${[...new Set(pend)].join(', ')} (Google limit खत्म हो तो 2 घंटे बाद अपने-आप)</p>` : ''}
+      ${recent ? '<div style="margin-top:6px"><b>पिछले सुधार:</b>' + recent + '</div>' : ''}`;
+    renderFixList(slug);
   } catch (e) { toast('तस्वीर नहीं खुली: ' + e.message); }
+}
+let FIXSC = null, FIXQ = {};
+function sheetClick(ev, slug) {
+  const im = ev.currentTarget, r = im.getBoundingClientRect(), n = (FIXSC && FIXSC.lines || []).length; if (!n) return;
+  const cols = 4, rows = Math.ceil(n / cols);
+  const c = Math.min(cols - 1, Math.floor((ev.clientX - r.left) / r.width * cols)), rw = Math.min(rows - 1, Math.floor((ev.clientY - r.top) / r.height * rows));
+  const line = rw * cols + c + 1; if (line > n) return;
+  const ask = prompt(`Line ${line}: "${FIXSC.lines[line - 1].text}"\n\nइस तस्वीर में क्या बदलना है? (जैसे: मटका आगे करो, कौआ बैठा हो)`, (FIXQ[slug] || {})[line] || '');
+  if (ask === null) return;
+  FIXQ[slug] = FIXQ[slug] || {}; if (ask.trim()) FIXQ[slug][line] = ask.trim(); else delete FIXQ[slug][line];
+  renderFixList(slug);
+}
+function renderFixList(slug) {
+  const q = FIXQ[slug] || {}, ks = Object.keys(q).map(Number).sort((a, b) => a - b), el = $('fixList'); if (!el) return;
+  el.innerHTML = ks.length ? '<div class="card" style="margin:8px 0;padding:8px"><b>भेजने को तैयार:</b>' + ks.map(k => `<div>line ${k}: ${esc(q[k])} <button class="qa del" onclick="delete FIXQ['${slug}'][${k}];renderFixList('${slug}')">✖</button></div>`).join('') +
+    `<button style="margin-top:6px" onclick="sendFixes('${slug}')">🔧 सब सुधार भेजो (${ks.length})</button></div>` : '';
+}
+async function sendFixes(slug) {
+  const q = FIXQ[slug] || {}, ks = Object.keys(q); if (!ks.length) return;
+  try {
+    for (const k of ks) await putFile('full/' + slug + '/_fix/' + Date.now() + '-' + k + '.txt', textToB64(q[k]), 'सुधार: ' + slug + ' line ' + k);
+    await qReq('fix', slug); await qKick();
+    FIXQ[slug] = {}; renderFixList(slug);
+    toast(ks.length + ' सुधार भेजे ✓ — 2–3 मिनट में नई तस्वीर (पेज 🔄 करें)', 6000); setTimeout(refresh, 150000);
+  } catch (e) { toast('नहीं गए: ' + e.message, 6000); }
 }
 async function uploadFullAudio(slug) {
   const f = $('faud').files[0]; if (!f) return toast('पहले audio file चुनें');
@@ -1311,9 +1345,18 @@ async function openPart(n, silent) {
       <div id="ideaBox" class="hide"><label>आपका idea (optional)</label><textarea id="idea" placeholder="जैसे: hook और दमदार करो"></textarea>
       <button data-job="gen-${n}" onclick="dispatchGen(${n}, $('idea').value)">📝 लिखवाओ</button></div>${jobDiv('gen-' + n)}
       <div id="editor"></div></div></div>`;
-  $('dBody').innerHTML = h; updateJobs();
+  setBody(h); updateJobs();
 }
 
+// v85 L420: पेज अपने-आप refresh हो तब भी खुले हिस्से (दृश्य, Director script…) खुले रहें
+function setBody(h) {
+  const el = $('dBody'), open = new Set([...el.querySelectorAll('details')].filter(x => x.open).map(x => (x.querySelector('summary') || {}).textContent));
+  const sheet = $('fsheet') ? $('fsheet').innerHTML : '', key = DET && (DET.slug || DET.n);
+  el.innerHTML = h;
+  el.querySelectorAll('details').forEach(x => { if (open.has((x.querySelector('summary') || {}).textContent)) x.open = true; });
+  if (sheet && $('fsheet') && SHEET_OF === key) $('fsheet').innerHTML = sheet;
+}
+let SHEET_OF = null;
 async function openFull(slug, silent) {
   DET = { kind: 'full', slug }; FSEL = slug;
   if (VIEW !== 'detail') go('detail');
@@ -1358,7 +1401,7 @@ async function openFull(slug, silent) {
       <button class="ghost" onclick="editFullStory('${slug}')">✏️ Script बदलो</button>
       <button class="ghost" data-job="full-${slug}" onclick="fullJob('${slug}','stage')">🎬 दृश्य दोबारा बनाओ</button>
       ${st.audio ? `<button class="ghost" data-job="full-${slug}" onclick="fullJob('${slug}','render','1')">${ck && ck.status !== 'ready' ? '⚠️ फिर भी video बनाओ' : '🔁 Video दोबारा बनाओ'}</button>` : ''}</div>${jobDiv('full-' + slug)}</div></div>`;
-  $('dBody').innerHTML = h; updateJobs();
+  setBody(h); updateJobs();
 }
 async function editFullStory(slug) {
   try {
