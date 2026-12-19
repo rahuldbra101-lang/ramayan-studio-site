@@ -182,6 +182,8 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
       <div><label>📦 नई कहानी किस box में जाए</label><select id="vBox"></select></div>
       <div><label>Video / आवाज़ की file (95 MB तक)</label><input type="file" id="vFile" accept="video/*,audio/*"></div>
     </div>
+    <label>🔗 या सिर्फ़ link (Instagram/YouTube) — GitHub खुद उतारने की कोशिश करेगा; कई बार वो रोकते हैं, तब laptop वाला extension या file</label>
+    <input id="vUrl" placeholder="https://www.instagram.com/reel/…">
     <label>आपका निर्देश (optional) — जैसे: "इसे पंचतंत्र के जानवरों से बनाओ", "comedy रखो"</label>
     <input id="vNote" placeholder="खाली छोड़ सकते हैं">
     <div class="row" style="margin-top:8px"><button data-job="full-vidnew" onclick="saveVidStory()">🚀 कहानी बनाओ</button></div>
@@ -253,7 +255,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 74;
+const SITE_V = 75;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -961,19 +963,22 @@ async function delStory(ev, slug) {
   } catch (e) { toast('पूरी नहीं हटी: ' + e.message + ' — दोबारा 🗑️ दबाएँ', 6000); }
 }
 async function saveVidStory() {
-  const f = $('vFile').files[0]; if (!f) return toast('पहले video/आवाज़ की file चुनें');
-  if (f.size > 95 * 1024 * 1024) return toast('File 95 MB से छोटी हो', 5000);
+  const f = $('vFile').files[0], url = ($('vUrl').value || '').trim();
+  if (!f && !/^https?:\/\//.test(url)) return toast('video की file चुनें या link डालें');
+  if (f && f.size > 95 * 1024 * 1024) return toast('File 95 MB से छोटी हो', 5000);
   const box = $('vBox').value, b = secById(box) || {}, slug = 'vid-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-  const ext = (f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+  const ext = f ? ((f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4') : '';
   const btn = event && event.target; if (btn) btn.disabled = true;
   try {
     toast('⏳ video upload हो रही है…', 30000);
-    await putFile('inbox/' + slug + '/job.json', textToB64(JSON.stringify({ box, orient: b.orient || 'खड़ी', note: $('vNote').value.trim() }) + '\n'), 'वीडियो से कहानी: ' + slug);
-    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
-    await putFile('inbox/' + slug + '/source.' + ext, b64, 'वीडियो से कहानी: source');
+    await putFile('inbox/' + slug + '/job.json', textToB64(JSON.stringify({ box, orient: b.orient || 'खड़ी', note: $('vNote').value.trim(), ...(f ? {} : { url }) }) + '\n'), 'वीडियो से कहानी: ' + slug);
+    if (f) {
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+      await putFile('inbox/' + slug + '/source.' + ext, b64, 'वीडियो से कहानी: source');
+    }
     await startJob('full-' + slug, `वीडियो से नई कहानी → "${b.name || box}" box (शब्द निकलना + नई कहानी + दृश्य, 10–40 मिनट)`, { do: 'remake', slug });
     toast('✅ शुरू — कहानी बनते ही "' + (b.name || box) + '" box में दिखेगी', 6000);
-    $('vFile').value = ''; $('vNote').value = '';
+    $('vFile').value = ''; $('vNote').value = ''; $('vUrl').value = '';
   } catch (e) { toast('नहीं हुआ: ' + e.message, 6000); }
   if (btn) btn.disabled = false;
 }
