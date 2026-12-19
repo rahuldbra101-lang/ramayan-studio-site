@@ -260,8 +260,8 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 <script>
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
-let MAP = [], TREE = new Set(), SEL = null, POLL = null;
-const SITE_V = 86;
+let MAP = [], TREE = new Set(), SEL = null, POLL = null, SHA = {};
+const SITE_V = 87;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -284,18 +284,22 @@ async function api(path, opt = {}) {
 }
 function b64ToText(b) { const bin = atob(b.replace(/\n/g, '')); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
 function textToB64(t) { const bytes = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s); }
-async function getText(path) { const j = await api('/contents/' + path + '?ref=' + CFG.branch); return { text: b64ToText(j.content), sha: j.sha }; }
+async function getText(path) {             // v87 L422: 1 MB से बड़ी file का content खाली आता है -> git blob (100 MB तक)
+  const j = await api('/contents/' + path + '?ref=' + CFG.branch);
+  if (j.content || !j.sha) return { text: b64ToText(j.content || ''), sha: j.sha };
+  const b = await api('/git/blobs/' + j.sha); return { text: b64ToText(b.content), sha: j.sha };
+}
 async function getJSON(path) { try { return JSON.parse((await getText(path)).text); } catch (e) { return null; } }
 async function shaOf(path) { try { return (await api('/contents/' + path + '?ref=' + CFG.branch)).sha; } catch (e) { return null; } }
 async function putFile(path, b64, msg) {
   const sha = await shaOf(path);
   return api('/contents/' + path, { method: 'PUT', body: JSON.stringify({ message: msg, content: b64, branch: CFG.branch, ...(sha ? { sha } : {}) }) });
 }
-async function imgURL(path) {           // v86 L421: 1 MB से बड़ी तस्वीर भी (contents API बड़ी file का content खाली देता है)
-  const r = await fetch('https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/contents/' + path + '?ref=' + CFG.branch,
-    { headers: { 'Authorization': 'Bearer ' + CFG.token, 'Accept': 'application/vnd.github.raw' } });
-  if (!r.ok) throw new Error(r.status);
-  return URL.createObjectURL(await r.blob());
+async function imgURL(path) {           // v87 L422: बड़ी तस्वीर भी — git blob (100 MB तक) से
+  let sha = SHA[path];
+  if (!sha) sha = (await api('/contents/' + path + '?ref=' + CFG.branch)).sha;
+  const b = await api('/git/blobs/' + sha);
+  return 'data:image/jpeg;base64,' + String(b.content || '').replace(/\n/g, '');
 }
 async function delFile(path, msg) { const sha = await shaOf(path); if (sha) await api('/contents/' + path, { method: 'DELETE', body: JSON.stringify({ message: msg, sha, branch: CFG.branch }) }); }
 async function dispatch(file, inputs) { await api('/actions/workflows/' + file + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: CFG.branch, inputs }) }); }
@@ -394,7 +398,7 @@ setInterval(() => { if (Object.keys(JOBS).some(jobBusy)) updateJobs(); }, 1000);
 // v18 (L66): a green GitHub run is not the result. Re-read the repo and say what really came out.
 async function verifyJobs() {
   const todo = Object.keys(JOBS).filter(k => JOBS[k].verify); if (!todo.length) return;
-  try { const tree = await api('/git/trees/' + CFG.branch + '?recursive=1'); TREE = new Set(tree.tree.map(x => x.path)); } catch (e) { return; }
+  try { const tree = await api('/git/trees/' + CFG.branch + '?recursive=1'); TREE = new Set(tree.tree.map(x => x.path)); SHA = Object.fromEntries(tree.tree.map(x => [x.path, x.sha])); } catch (e) { return; }
   for (const k of todo) {
     const j = JOBS[k]; delete j.verify; if (j.state !== 'ok') continue;
     let m, d = null, wantVideo = false, wantScene = false;
@@ -1427,7 +1431,7 @@ async function refresh() {
   if (!CFG.token) { $('setup').classList.remove('hide'); $('folders').innerHTML = '<p class="muted">पहले ⚙️ Settings भरें।</p>'; return; }
   try {
     const [map, tree] = await Promise.all([getJSON('story/story_map.json'), api('/git/trees/' + CFG.branch + '?recursive=1')]);
-    MAP = map || []; TREE = new Set(tree.tree.map(x => x.path));
+    MAP = map || []; TREE = new Set(tree.tree.map(x => x.path)); SHA = Object.fromEntries(tree.tree.map(x => [x.path, x.sha]));
     if (TREE.has('full/_made.json')) FMADE = (await getJSON('full/_made.json')) || {};
     QPEND = {}; await loadQueue().catch(() => {});
     if (TREE.has('sections.json')) { const sj = await getJSON('sections.json'); if (sj && sj.sections) SECS = { items: {}, titles: {}, ...sj }; }
