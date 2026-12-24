@@ -261,7 +261,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null, SHA = {};
-const SITE_V = 96;
+const SITE_V = 107;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -300,6 +300,25 @@ async function imgURL(path) {           // v87 L422: बड़ी तस्व�
   if (!sha) sha = (await api('/contents/' + path + '?ref=' + CFG.branch)).sha;
   const b = await api('/git/blobs/' + sha);
   return 'data:image/jpeg;base64,' + String(b.content || '').replace(/\n/g, '');
+}
+async function delFilesOneCommit(prefix, msg) {     // v97 L468: पूरी कहानी की सब files एक ही commit में (पहले हर file अलग commit — 409 टकराव, आधी हटती)
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const ref = await api('/git/ref/heads/' + CFG.branch);
+      const head = ref.object.sha;
+      const com = await api('/git/commits/' + head);
+      const tr = await api('/git/trees/' + com.tree.sha + '?recursive=1');
+      const gone = (tr.tree || []).filter(e => e.type === 'blob' && e.path.startsWith(prefix)).map(e => ({ path: e.path, mode: '100644', type: 'blob', sha: null }));
+      if (!gone.length) return 0;
+      const nt = await api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: com.tree.sha, tree: gone }) });
+      const nc = await api('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: nt.sha, parents: [head] }) });
+      await api('/git/refs/heads/' + CFG.branch, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha, force: false }) });
+      return gone.length;
+    } catch (e) {
+      if (attempt === 4) throw e;
+      await new Promise(r => setTimeout(r, 1500 * attempt));       // बीच में bot ने commit किया — ताज़ा पढ़कर फिर
+    }
+  }
 }
 async function delFile(path, msg) { const sha = await shaOf(path); if (sha) await api('/contents/' + path, { method: 'DELETE', body: JSON.stringify({ message: msg, sha, branch: CFG.branch }) }); }
 async function dispatch(file, inputs) { await api('/actions/workflows/' + file + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: CFG.branch, inputs }) }); }
@@ -660,6 +679,17 @@ function dirPrompt() {                       // v67 L365: बारीक Direct
    गधा, कुत्ता, बिल्ली, लोमड़ी, भेड़िया, लकड़बग्घा, खरगोश, गिलहरी, चूहा, नेवला, सूअर, बकरी, भेड़, दरियाई घोड़ा, गैंडा, कंगारू;
    पक्षी: कौआ, तोता, मोर, चिड़िया, उल्लू, मुर्गी, बत्तख, हंस, बगुला, कबूतर, बाज़, गिद्ध, कोयल, मैना, बुलबुल, कठफोड़वा, फ्लेमिंगो, शुतुरमुर्ग, पेंगुइन…
 12. मुख्य पात्र (हीरो/हीरोइन) सुंदर-smart अपने-आप बनता है; किसी को जानबूझकर अलग रूप देना हो तो [कलाकार] में लिखो।
+13. इंसान काम/रूप से (जाति में यही लिखो): किसान, लकड़हारा, ग्वाला, माली, मज़दूर, मछुआरा, कुम्हार, दर्ज़ी, धोबी, नाई, हलवाई, चाय वाला,
+   सब्ज़ी वाला/वाली, दुकानदार, सेठ, पुजारी, पंडित, साधु, सरपंच, नेता, पुलिस, महिला पुलिस, फ़ौजी जवान, चौकीदार, डाकिया, ड्राइवर,
+   ऑटो वाला, रिक्शा वाला, डॉक्टर, डॉक्टर दीदी, नर्स, मास्टर जी, मैडम जी, प्रिंसिपल, वकील, जज, पत्रकार, रसोइया, काम वाली बाई,
+   मिस्त्री, पायलट, क्रिकेट खिलाड़ी, दफ़्तर वाला/वाली, मोहल्ले वाले अंकल (गंजे), किशोर लड़का/लड़की, छोटा बच्चा, बूढ़ी अम्मा, बूढ़े बाबा,
+   दादा-दादी, नाना-नानी, सास-बहू; ख़ास: आत्मा (पारदर्शी), धरती माँ, विश्वरूप (कई हाथ)।
+14. जानवरों के बच्चे: पिल्ला, बिल्ली का बच्चा, बछड़ा, मेमना, चूज़ा, बत्तख का बच्चा, शेर का बच्चा, भालू का बच्चा, बंदर का बच्चा, तोते का बच्चा…
+   किसी को याद/सपने/आत्मा जैसा दिखाना हो: नाम(याद में)।
+15. "जगह:" में सिर्फ़ जगह (पेड़ नहीं); "चीज़ें:" में सिर्फ़ चीज़ें (नदी/जंगल नहीं); पेड़ पर घोंसला = "जामुन पर घोंसला" (चूज़े हों तो
+   "जामुन पर घोंसले में चूज़े"); हाथ की चीज़ "दिखें" में (हाथ में:घोंसला); पहली और आख़िरी lines में भी मुख्य पात्र दिखें; "शब्द:" एक ही बार।
+16. डाल पर "बैठा" = डाल के ऊपर बैठे, "लटका" = हाथ डाल पर लटके — जो सच हो वही लिखो। मगर/मछली अपने-आप पानी में; ज़मीन के पात्र किनारे पर
+   ("पानी में" सिर्फ़ उसी के लिए जो सच में पानी में हो)। पीठ पर सवार: नाम(पीठ पर:मगरू, बैठा, हाथ में:घोंसला)।
 
 उदाहरण:
 कहानी: 4. शेर खरगोश को खाने के लिए दौड़ा, और सारे जानवर ये देख रहे थे।
@@ -1016,12 +1046,19 @@ const secById = id => SECS.sections.find(x => x.id === id);
 function secOf(slug) { const b = SECS.items[slug]; return b && secById(b) ? b : 'full'; }
 function titleOf(slug) { return (SECS.titles || {})[slug] || (QC['full/' + slug + '/'] || {}).title || slug; }
 async function saveSecs(change, msg) {                   // ताज़ा file पढ़कर बदलो (बीच में bot ने लिखा हो तो खोए नहीं)
-  let cur = null; try { cur = await getJSON('sections.json'); } catch (e) {}
-  cur = cur && cur.sections ? cur : JSON.parse(JSON.stringify(SECS));
-  cur.items = cur.items || {}; cur.titles = cur.titles || {};
-  change(cur);
-  await putFile('sections.json', textToB64(JSON.stringify(cur, null, 1) + '\n'), msg || 'box बदले');
-  SECS = cur; TREE.add('sections.json');
+  for (let attempt = 1; attempt <= 4; attempt++) {         // v97 L468: टकराव (409) पर ताज़ा पढ़कर फिर — एक बार में हो, दोबारा दबाना न पड़े
+    let cur = null; try { cur = await getJSON('sections.json'); } catch (e) {}
+    cur = cur && cur.sections ? cur : JSON.parse(JSON.stringify(SECS));
+    cur.items = cur.items || {}; cur.titles = cur.titles || {};
+    change(cur);
+    try {
+      await putFile('sections.json', textToB64(JSON.stringify(cur, null, 1) + '\n'), msg || 'box बदले');
+      SECS = cur; TREE.add('sections.json'); return;
+    } catch (e) {
+      if (attempt === 4 || ![409, 422].includes(e.status)) throw e;
+      await new Promise(r => setTimeout(r, 1200 * attempt));
+    }
+  }
 }
 function boxOpts(sel, vidOk) {
   return SECS.sections.filter(x => vidOk || !x.from_video).map(x => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.icon || '📁')} ${esc(x.name)}</option>`).join('');
@@ -1068,8 +1105,9 @@ async function delStory(ev, slug) {
       }
       if (rel.length < 100) break;
     }
-    let i = 0;
-    for (const f of files) { i++; toast(`⏳ files हट रही हैं ${i}/${files.length}…`, 60000); await delFile(f, 'कहानी हटाई: ' + slug); TREE.delete(f); }
+    toast(`⏳ ${files.length} files एक साथ हट रही हैं…`, 60000);
+    await delFilesOneCommit('full/' + slug + '/', 'कहानी हटाई: ' + slug);
+    for (const f of files) TREE.delete(f);
     await saveSecs(c => { delete c.items[slug]; delete c.titles[slug]; }, 'कहानी हटाई: ' + slug);
     toast('हट गई ✅'); renderFolder();
   } catch (e) { toast('पूरी नहीं हटी: ' + e.message + ' — दोबारा 🗑️ दबाएँ', 6000); }
@@ -1110,7 +1148,7 @@ function backToFolder() { go('folder', DET && DET.kind === 'full' ? secOf(DET.sl
 function toggleAdd() {
   const sb = isSec(FOLDER) && secById(FOLDER);
   if (sb && sb.from_video) { $('vBox').innerHTML = boxOpts(FOLDER, true); $('vidForm').classList.toggle('hide'); return; }   // v94 L447: video वाली कहानी उसी box में (पहले 'अनसुनी' में चली जाती थी)
-  if (isSec(FOLDER)) { $('fBox').innerHTML = boxOpts(FOLDER, false); boxOrient(); $('fullForm').classList.toggle('hide'); return; }
+  if (isSec(FOLDER)) { $('fBox').innerHTML = boxOpts(FOLDER, true); boxOrient(); $('fullForm').classList.toggle('hide'); return; }
   $('newCard').classList.toggle('hide');
 }
 function showFull(on) { on ? go('folder', 'full') : go('home'); }          // old buttons still work
@@ -1436,7 +1474,7 @@ async function editFullStory(slug) {
   try {
     const t = (await getText('full/' + slug + '/script_text.txt')).text;
     const get = k => ((t.match(new RegExp('^\\[\\s*' + k + '\\s*\\]\\s*(.*)$', 'm')) || [])[1] || '').trim();
-    go('folder', secOf(slug)); $('fBox').innerHTML = boxOpts(secOf(slug), false); $('fullForm').classList.remove('hide');
+    go('folder', secOf(slug)); $('fBox').innerHTML = boxOpts(secOf(slug), true); $('fullForm').classList.remove('hide');   // v97 L467: video वाला box भी list में (पहले नहीं था → पहला box 'अनसुनी' चुन जाता)
     $('fTitle').value = get('शीर्षक'); $('fStory').value = get('कहानी'); $('fQ').value = get('सवाल');
     $('fOrient').value = /आड़ी|आडी/.test(get('आकार')) ? 'आड़ी' : 'खड़ी'; $('fSlug').value = slug;
     $('fText').value = t.split('\n').filter(x => !/^\s*\[/.test(x)).join('\n').trim();
