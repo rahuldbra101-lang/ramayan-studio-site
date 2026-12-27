@@ -261,7 +261,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null, SHA = {};
-const SITE_V = 108;
+const SITE_V = 111;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -705,6 +705,34 @@ function dirPrompt() {                       // v67 L365: बारीक Direct
 25. (v108) इंजन इन वाक्यों को शुरू से आख़िर तक ख़ुद दिखाता है — साफ़ क्रिया लिखो और अलग मुद्रा मत लिखो: पेड़ पर चढ़ा / डाल पर बैठा / डाल से लटका / उल्टा लटका / पेड़ से उतरा / डाल टूट गई / पेड़ टूटकर गिर गया / कुल्हाड़ी से पेड़ काट रहा था; नाव पर चढ़ा / चप्पू चलाने लगा / नदी के उस पार पहुँचा / नाव से उतरा / नाव डूब गई; कुएँ में झाँका / कूद गया / बाहर निकला; X ने Y को (चीज़) दी; (चीज़) सिर पर उठाकर ले गया; पत्थर से टकराया और (चीज़) झाड़ियों में गिरी; (चीज़) के पीछे छिपा; नदी में फेंका; दीवार फाँदी; गड्ढे में गिरा / रस्सी से बाहर निकाला; कबूतरों का झुंड; जाल में फँसे; चक्की से आटा निकलने लगा / ढेर लग गया; बीज से पेड़ बन गया; पहाड़ पर चढ़ा; सिपाहियों ने पकड़ लिया; घर में आग लग गई / बाल्टी से पानी डालकर आग बुझाई; तीर चलाया; दरवाज़ा खोलकर घर के अंदर गया; जादू से थाल आ गया; घड़े में कंकड़ डाले; दौड़ लगाई; ट्रॉफी उठाई।
 26. (v108) भाव वाक्य में लिखो (फूट-फूटकर रोई, ग़ुस्से से गरजा, डरकर, फुसफुसाकर कहा, हँस पड़ा) — चेहरा और आवाज़ दोनों वैसे ही होंगे।
 27. (v108) दो पात्रों का काम साफ़ लिखो — किसने, किसको, क्या: "किसान ने बकरी को कंधे पर उठाया", "राजा हाथी पर सवार हुआ", "भीम ने चोर को पटक दिया", "राजू और सोनू रस्सी खींचने लगे", "दादी ने राजू को गले लगाया", "राजू बैलगाड़ी में बैठकर चला", "सबने मिलकर पत्थर धकेला"। छूने वाली बात भी सीधी लिखो: "माँ ने राजू के आँसू पोंछे", "राजू पुल पार करने लगा", "पुल टूट गया और राजू नदी में गिर गया", "चूहा बिल में घुस गया", "राजू ने मीना पर रंग डाला", "राजू छाता खोलकर बारिश में चला"। दोनों के नाम "दिखें" में हों। एक किस्म के दो पात्र (दो लड़के, तीन चोर) बेझिझक लिखो।
+v111 पक्के नियम (Sir: "हर line point-to-point, ताकि कल के दिन कोई गलती न हो") — ये सबसे ज़रूरी हैं:
+A. [कलाकार] में हर पात्र एक line: नाम | किस्म | रूप: … | पहचान: … | बदलाव: … | और नाम: …
+   - किस्म = जानवर की जाति या इंसान का प्रकार (बंदर, घोड़ा, आदमी, औरत, लड़का, बूढ़ी अम्मा…).
+   - रूप = कहानी शुरू होते समय पद/काम/हालत/उम्र: राजा, रानी, नौकर, सैनिक, पंडित, शिक्षक, डॉक्टर, किसान, अमीर, ग़रीब, बूढ़ा, बच्चा…
+   - पहचान = दिखने वाला फ़र्क, जब एक किस्म के 2+ पात्र हों (3 बंदर, 2 पंडित, 2 घोड़े): रंग (सुनहरा, गहरा भूरा, सफ़ेद, काला),
+     नाप (बड़ा, छोटा), और एक चीज़ (लाल पट्टा, घंटी, मुकुट, गमछा, चश्मा, दाढ़ी, पगड़ी). एक किस्म के किन्हीं दो की पहचान एक जैसी नहीं।
+   - बदलाव = कहानी में कब रूप बदला: "12 से ग़रीब; 20 से पंडित" (line नंबर से). भेस: "8 से साधु के भेस में; 15 से असली रूप".
+   - नाम कहानी वाला ही; एक पात्र = एक line, चाहे कहानी उसे "राजा", "बंदर राजा", "चीकू" कुछ भी कहे — बाकी "और नाम" में।
+B. जिस line में किसी का रूप बदले (अमीर→ग़रीब, शिक्षक→पंडित, बच्चा→बड़ा, भेस) उस line में "रूप: नाम=नया रूप" ज़रूर लिखो.
+   उसके बाद हर line में वही रूप, जब तक कहानी फिर न बदले। बिना कारण कपड़े/रूप मत बदलो।
+C. "दिखें" में हर पात्र के लिए ये सब: जगह, pose, भाव, मुँह किसकी ओर (जिससे बात कर रहा उसी की ओर), हाथ/मुँह में क्या, किस पर (डाल/पीठ/पानी).
+   डाल पर बैठा पात्र पेड़ वाली ओर ही लिखो (पेड़ बाएँ तो वह भी बाएँ)। बोलने वाला और सुनने वाला आमने-सामने।
+D. "मुँह फेर लिया" जैसी line: पहले उसकी ओर देखता हुआ, फिर "हरकत: नाम मुड़@मुँह फेर" — मुड़ना शब्द पर ही।
+E. भीड़ ("100 बंदर", "गाँव वाले", "सेना") = "टोली: बंदरों की भीड़(पीछे)" — मुख्य पात्र (नाम वाले) आगे, भीड़ पीछे छोटी।
+F. एक ही पेड़/घर/जगह पूरी कहानी में एक: "जामुन का पेड़" हो तो हर line में "चीज़ें: जामुन का पेड़(बाएँ)" वही जगह।
+G. मौसम/समय (बारिश, रात, बाढ़) हर line में लिखो जब तक कहानी उसे ख़त्म न करे ("बारिश थम गई", "सुबह हुई")।
+H. हर line का भाव उस line के मतलब से: दुख/डर/गुस्से वाली line में कोई "खुश/मुस्कान" नहीं; रोना = "रोता" + "हरकत: नाम रो@शब्द"।
+I. गिनती शब्द से: "तीन अंडे" = चीज़ें: घोंसले में 3 अंडे; "दो बकरियाँ" = दो अलग नाम/पहचान वाली बकरियाँ।
+J. हर story line का कम से कम एक हिस्सा; कोई line मत छोड़ो; नंबर कहानी वाले ही।
+
+उदाहरण (बदलाव + पहचान):
+[कलाकार]
+रामू | आदमी | रूप: अमीर शिक्षक | बदलाव: 6 से ग़रीब; 11 से पंडित
+चीकू | बंदर | रूप: राजा | पहचान: सुनहरा, बड़ा, मुकुट
+मोती | बंदर | रूप: नौकर | पहचान: गहरा भूरा, छोटा, गमछा
+[दृश्य]
+6 | बोले: नरेटर | जगह: गाँव | दिखें: रामू(बीच, खड़ा, दुखी, ←मुँह) | रूप: रामू=ग़रीब | सिर्फ़ ये
+11 | बोले: नरेटर | जगह: मंदिर | दिखें: रामू(बीच, खड़ा, शांत, हाथ में:पोथी) | रूप: रामू=पंडित
 
 उदाहरण:
 कहानी: 4. शेर खरगोश को खाने के लिए दौड़ा, और सारे जानवर ये देख रहे थे।
@@ -713,7 +741,7 @@ function dirPrompt() {                       // v67 L365: बारीक Direct
 
 जवाब सिर्फ़ इसी format में (कोई और बात नहीं):
 [कलाकार]
-नाम | जाति/रूप | और नाम: कहानी में उसके दूसरे नाम
+नाम | किस्म | रूप: … | पहचान: … | बदलाव: … | और नाम: कहानी में उसके दूसरे नाम
 
 [दृश्य]
 1a | बोले: … | जगह: … | समय: … | दिखें: … | … | सिर्फ़ ये
@@ -723,6 +751,71 @@ function dirPrompt() {                       // v67 L365: बारीक Direct
 कहानी:
 ` + L.map((x, i) => `${i + 1}. ${x}`).join('\n');
   navigator.clipboard.writeText(p).then(() => toast('Prompt copy ✓ — Gemini/ChatGPT में डालें, जवाब "Director script" खाने में paste करें', 6000));
+}
+// v111 L1150 (Sir): 🎭 कलाकार सूची — हर पात्र का नाम, किस्म, पहचान, और कब कौन-सा रूप (तस्वीर के साथ). बदलना = Director script का [कलाकार]
+async function kalakaarBlock(fr) {
+  const K = (fr && fr.kalakaar) || [];
+  if (!K.length) return '';
+  const img = async n => { const p = 'engine/gud_img/' + n + '.webp'; if (!n || !TREE.has(p)) return ''; try { return `<img src="${await imgURL(p)}" style="height:64px;vertical-align:middle;border-radius:6px">`; } catch (e) { return ''; } };
+  let rows = '';
+  for (const k of K) {
+    let hs = '';
+    for (const x of k.hisse || []) hs += `<span style="display:inline-block;margin:2px 8px 2px 0">${await img(x.tasveer)} <b>line ${x.from}${x.to !== x.from ? '–' + x.to : ''}</b>${x.roop ? ': ' + esc(x.roop) : ''}</span>`;
+    rows += `<div style="padding:6px 0;border-bottom:1px solid #8883"><b>${esc(k.naam)}</b> <span class="muted">(${esc(k.kind || '')})</span>${k.pehchaan ? ` • पहचान: ${esc(k.pehchaan)}` : ''}<br>${hs}</div>`;
+  }
+  return `<div class="card"><div class="blk"><h3>🎭 कलाकार सूची</h3><p class="muted">हर पात्र कब किस रूप में दिखेगा। बदलना हो तो Director script के [कलाकार] में "रूप: … | पहचान: … | बदलाव: 12 से …" लिखें, या उस line में "रूप: नाम=नया रूप", फिर दृश्य दोबारा बनाएँ।</p>${rows}</div></div>`;
+}
+// v109 (Sir): ✂️ Shorts — पूरी कहानी के पार्ट (हर पार्ट 1–1.5 मिनट), हुक/"अब तक" बदलकर Save, फिर एक बटन से सब
+let SHP = null;
+async function shortsBlock(slug, sc, out) {
+  const d = 'full/' + slug + '/', k = 'full-s-' + slug;
+  let h = `<div class="card"><div class="blk"><h3>✂️ Shorts बनाओ</h3>`;
+  if (!sc) return h + `<p class="muted">पहले कहानी के दृश्य बनें।</p></div></div>`;
+  if (!out) return h + `<p class="muted">पहले पूरी कहानी की video बनाओ — Shorts उसी आवाज़ और उसी समय से बनते हैं (वही lines 9:16 में दोबारा)।</p></div></div>`;
+  const [P, so, ss] = await Promise.all([TREE.has(d + 'shorts.json') ? getJSON(d + 'shorts.json') : null,
+    TREE.has(d + 'shorts_output.json') ? getJSON(d + 'shorts_output.json') : null, TREE.has(d + 'shorts_status.json') ? getJSON(d + 'shorts_status.json') : null]);
+  if (ss && ss.state === 'error') h += `<div class="chk bad">❌ ${esc(ss.note)}</div>`;
+  if (so && so.parts && so.parts.length) {
+    h += `<p><b>तैयार Shorts</b> (${esc(so.made || '')}):</p><div class="row">` + so.parts.map(x => x.url ? `<a class="btn" href="${esc(x.url)}" target="_blank">🎬 पार्ट ${x.n}</a>` : '').join('') + `</div>`;
+  }
+  if (!P) {
+    return h + `<p class="muted">कहानी को 1–1.5 मिनट के पार्ट में बाँटेगा: कट सिर्फ़ पूरे वाक्य पर, मोड़/जवाब से ठीक पहले। हर पार्ट में हुक, पार्ट 2 से "अब तक", आख़िर में "अगले पार्ट के लिए कमेंट" और "फुल वीडियो ऑन यूट्यूब" + चैनल का लोगो-नाम।</p>
+      <div class="row"><button data-job="${k}" onclick="fullJob('${slug}','shorts_plan')">✂️ पार्ट और हुक बनाओ</button></div>${jobDiv(k)}</div></div>`;
+  }
+  SHP = { slug, P, L: sc.lines.map(l => l.text) };
+  const tot = P.parts.length;
+  h += `<p class="muted">${tot} पार्ट • कट की line बदलनी हो तो "तक line" बदलें (अगला पार्ट अपने-आप उसके बाद से) • हुक और "अब तक" जो चाहें लिखें • फिर 💾 Save, या सीधे 🎬 Shorts बनाओ</p>`;
+  P.parts.forEach((p, j) => {
+    const a = p.a, b = p.b, L = SHP.L;
+    h += `<details ${j === 0 ? 'open' : ''}><summary>पार्ट ${p.n} • line ${a}–${b}${p.sec ? ' • ~' + Math.round(p.sec) + ' सेकंड + हुक/कार्ड' : ''}</summary>
+      <div class="row"><label>से line <b>${a}</b></label><label>तक line <input type="number" id="shB${j}" value="${b}" min="${a}" max="${L.length}" style="width:5em" ${j === tot - 1 ? 'disabled' : ''}></label>
+      <label>हुक का दृश्य (line) <input type="number" id="shH${j}" value="${p.hook_line}" min="1" max="${L.length}" style="width:5em"></label></div>
+      <label>🎣 हुक (शुरू में बोला जाएगा)</label><textarea id="shK${j}" rows="2">${esc(p.hook)}</textarea>
+      ${j ? `<label>⏪ अब तक (एक line)</label><textarea id="shA${j}" rows="2">${esc(p.ab_tak || '')}</textarea>` : ''}
+      <p class="muted">शुरू: “${esc((L[a - 1] || '').slice(0, 90))}”<br>कट से पहले आख़िरी line: “${esc((L[b - 1] || '').slice(0, 110))}”${L[b] && j < tot - 1 ? `<br>अगला पार्ट यहाँ से: “${esc(L[b].slice(0, 90))}”` : ''}</p>
+      <p class="muted">आख़िर में: ${p.agla ? '“' + esc(p.agla) + '” → ' : ''}“${esc((P.card || {}).text || 'फुल वीडियो ऑन यूट्यूब')}” + चैनल का लोगो और नाम</p></details>`;
+  });
+  h += `<div class="row"><button class="ghost" onclick="saveShorts(false)">💾 Save</button><button data-job="${k}" onclick="saveShorts(true)">🎬 Shorts बनाओ (सारे पार्ट)</button>
+      <button class="ghost" data-job="${k}" onclick="if(confirm('नई योजना बने? आपके बदले हुक मिट जाएँगे')) fullJob('${slug}','shorts_plan')">🔄 नई योजना</button></div>${jobDiv(k)}`;
+  return h + `</div></div>`;
+}
+async function saveShorts(make) {
+  if (!SHP) return;
+  const { slug, P, L } = SHP, n = P.parts.length;
+  let a = 1;
+  for (let j = 0; j < n; j++) {
+    const p = P.parts[j];
+    const b = j === n - 1 ? L.length : Math.max(a, Math.min(L.length, +($('shB' + j).value || p.b)));
+    p.a = a; p.b = b; p.hook = $('shK' + j).value.trim() || p.hook; p.hook_line = Math.max(a, Math.min(b, +($('shH' + j).value || p.hook_line)));
+    if (j) p.ab_tak = ($('shA' + j) || {}).value.trim();
+    a = b + 1;
+  }
+  P.parts = P.parts.filter(p => p.a <= L.length);
+  try {
+    await putFile('full/' + slug + '/shorts.json', textToB64(JSON.stringify(P, null, 1) + '\n'), `Shorts ${slug}: पार्ट/हुक बदले`);
+    toast(make ? 'Save ✓ — Shorts बन रहे हैं' : 'Save ✓', 5000);
+    if (make) fullJob(slug, 'shorts');
+  } catch (e) { toast('Save नहीं हुआ: ' + e.message, 6000); }
 }
 async function dirBlock(slug) {
   const d = 'full/' + slug + '/';
@@ -748,8 +841,8 @@ function hookBlock(ck) {                     // v65 L352: हुक जाँच
 }
 
 function fullJob(slug, what, force) {
-  const lab = { stage: 'दृश्य बन रहे हैं + जाँच', voice: 'AI आवाज़ बन रही है (फिर video)', render: 'video बन रही है' }[what];
-  const key = what === 'voice' ? 'full-v-' + slug : 'full-' + slug;
+  const lab = { stage: 'दृश्य बन रहे हैं + जाँच', voice: 'AI आवाज़ बन रही है (फिर video)', render: 'video बन रही है', shorts_plan: 'Shorts के पार्ट और हुक बन रहे हैं', shorts: 'Shorts बन रहे हैं' }[what];
+  const key = what === 'voice' ? 'full-v-' + slug : what.startsWith('shorts') ? 'full-s-' + slug : 'full-' + slug;
   startJob(key, `"${slug}": ${lab}`, { do: what, slug, force: force || '0' });
 }
 async function fullSheet(slug) {          // v85 L419: तस्वीर पर click -> उसी line का सुधार
@@ -1456,7 +1549,7 @@ async function openFull(slug, silent) {
   let h = `<div class="card"><h2>${esc(title)}</h2>`;
   if (sc) h += `<p class="muted">${sc.lines.length} lines • ${sc.orient === 'h' ? 'आड़ी 16:9' : 'खड़ी 9:16'} • लगभग ${Math.round(sc.lines.reduce((a, l) => a + l.text.split(/\s+/).length, 0) / 2.4 / 60 * 10) / 10} मिनट</p>`;
   h += statusBlock(st, { voiceBy: vb, err: err && err.error }) + (sj && sj.note && !st.audio ? `<div class="chk need">⏸️ ${esc(sj.note)}</div>` : '') + `</div>`;
-  h += `<div class="card">${downloadBlock(out)}${textsBlock(sc)}</div>` + bibleBlock(bib);
+  h += `<div class="card">${downloadBlock(out)}${textsBlock(sc)}</div>` + await kalakaarBlock(fr) + await shortsBlock(slug, sc, out) + bibleBlock(bib);
   if (sc) {
     h += `<div class="card"><div class="blk"><h3>🎙️ 4. आवाज़</h3>` + copyBox('पूरी कहानी (आवाज़ के लिए)', sc.lines.map(l => l.text).join('\n')) +
       `${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है। बदलनी हो तो नई file डालें:</p>` : `<p><button data-job="full-v-${slug}" onclick="fullJob('${slug}','voice')">🎙️ AI से पूरी आवाज़ बनाओ (फिर video)</button></p>${jobDiv('full-v-' + slug)}`}
