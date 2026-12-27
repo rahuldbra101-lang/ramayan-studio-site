@@ -102,13 +102,16 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 @media (max-width:560px){.trow{grid-template-columns:34px 1fr 1fr 1fr;row-gap:6px}.trow .c-t{grid-column:2/5}.trow .c-n{grid-row:1/3}
  .trow .c-s{text-align:left}.thead{display:none}.trow .c-a{grid-column:1/5;justify-content:flex-start;flex-wrap:wrap}.dl{width:auto;flex:0 0 auto}.trow .c-s::before{content:attr(data-l);display:block;color:var(--mut);font-size:11px}.st{font-size:11px;padding:2px 6px}
  .sgrid{gap:6px}.sbox{padding:8px 6px}.sval{font-size:14px}.swhy{font-size:11px}.brand .sub{display:none}}
+.ktabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.ktabs button{border-radius:18px;padding:6px 12px}.ktabs button.on{background:var(--acc,#e8692c);color:#fff}
+.krow{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:9px 6px;border-bottom:1px solid rgba(0,0,0,.08)}.krow .kn{font-weight:700;text-align:center}
+.krow .kt{font-weight:600}.krow .km{font-size:12.5px;opacity:.75}.kbig{background:rgba(64,140,255,.10);border-radius:10px}
 </style>
 </head>
 <body>
 <header>
   <div class="brand" onclick="go('home')"><img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAABMJ0lEQVR4Xt19B5xdVZ3/95bX3/SWTHqvkAQSSigBCYQiIkiCgOiyigVRAde1rULEutIssIqsCCIKkV4EAiQBUoCQ3nubmUwvb16/5f/5/c459903mUCiQdz/0fDe3Hfr+Z5fL1fD/7HhutCAWzQsXqzzrbfWuti4wNXmwzmaR3FvgY5JczXUtGh83FlnOcB8V9PgHs15Puwhbv5feBQBtniJczigHnvsMWNmxSPllZW5eCSgRwArCAMGP5oNGzBz6byT7uzRk/ctPrFr/vz5Vn+PzcCeNUv/vwLovySADNqCuTpRh3b2kqKJ3r3oM+HhVc1jEbTHwcQ45KxxyDkj4ThVsJ0S5N24nXPDVt4NQJPP58I1AlreDGoZBLUkND0BQ29D0NgDU98Kx9iCvLl1T1v11hFnP5jxA+summUylc9d4PwrUue/FICue4sObNI0bYGtJvGZWz4avXiuOxla7izo1qnozZ9oJ+0BmZQbONhio6HZwZ4moLEVONgOdCY0pDIaMnkNtiMez9BdhAMuImEXFXEXdVXA4FpgaB0weKCOgbUGwlHkjbh5ELHAKtjGcmjBxe++qa+f/oXnUupeXHeuAUx0NW3+UbHrD3J86AC6gIbH5uqYu4DkD0/MSw+dGztvmn46DPsS5HPn5DtyYzvaHKzeaOPtTS7WbDewpyVgt/SE3N6MoTmaAReGBk2HpmmartNJIf8D0EVIsDkO4LquC9eBBtvVXBslIdutKc1qw+ryxrTRNmZM0nDCBANVtToCFYHtCAZfhWM8vXaV+8bUTy9M8umU/Jy3gJbIhyozPzQAFXDavAK1ue+efzzi9lXIZi+12/NjN2/L4+VlNhatNrFpf8hqT0Y0GwHNMA0tYGpawHBhKLBAfFeDpgm0WNfxDdZNaLZd+kZzLn63HCBva8hbrmtbtmsg71ZFM+6EIRnz7GkW5sw0MGFsAEZVcDuiwSeQ0P6snfDyWo8qH5trfJhAfigAEqv0syF3w3nnI+h8Ee3p8/ftzoWeWmjhmWWms2F/3ElaYd0MmHowoCGoO9C9O9aYonTeIDYWRN57DCJATR3h0p8MOv2PzkIsIG/ryOZdWHnLiZkZZ9LgpP6x03L6x2cHMGxkMIfK8Iuw9N9okxb+rcBei5/pnzX+qQAq1iOpTnNXnfsJhO0b7bb0aW8uT+Oh53S8tj5mt6XiWiBo6pGAkF8aTzj9h2mMb9owDAQCBnI5i9hmgV9KhsYfRIl9/mYAFXtV33lX2kqAEqIEpthiuxoyOdB1nOpIr3v2cUnj2o8BM08JwaiOLEPWuFubtvCvdDBT499h0vwj458GICkASjlxV82ZjbD1PbSnz3xhYQr3PRNw1hyodtt7dT0e0bWgAk3INP6ny3/03crbqB9UgfET6rD41W0IhUw4gkNKRipBkgAyNC54H9eRUNEG/r9A2PtkxAVFCvDpxEJnIVabyrpuwE05p4zu0a6/zNYvPDcMVEbeRNq4TZu+8GU+wvesH/T4wAFkqrsVbCB3vThrdNnQwK1Od/rqxYuTuPNh01m6vcw1I3GjriqMnq5epiyiMWKNhl4AT4EoACViFL8p5lk8hGohgBNAFP65DKTDuoz4zvuImS8CUsLo207cwIXtAsmsBs1K26eO7sTNVzvGR86OQiuLPpJpzt0SOXvJDjaFboV2tA6Gox0fKIDEUpSS4q477ytwsvN3r0tW3Pob231hVYVrGTE9HnahkwxyNAQCJoNG1GYQxZFiqSiPtrOSIgCkfZixKvYqaIW4n5RmAkGinUMAdArUaBOgDCQrpwXQFFW6jtBg6UdJrfSd7pmATGU1GHbKuWBah3brF3Vt5LR4J7TAfO24V37B5/DNwQcxPhAAhfdkrk4ss3vhOWNLB2u/clpT5915fy/ufbrUbs+VGyURDSazSh26rsM0JHC6DgKLgCQQGTgfG/UAJbAYRP4iHoQwE3zUG6x1MtWJT2alivIcF7YEj7bZBCyxWEWJ8lNQMgFZ+E3to2kOU3EiDVQGu+zrP9ZjfP26GPSa2MKePfZXyi5YtFXYjx+MI+CYA+hnme7K2VchaP1qw4qeym/cqVnLdtcYkUhAC5lkh+kwDB0EGINFn4YATtfENmKjnvyT3xVwTIGS+jw2KsFToktwRQlcwQ4ULJSAY0oUrNS2AdtxmKoEmEyOEjQJXj8ACiCJIh1kbR3pdN6dOaLV/vnXXXPySaUdyAe/qk1/+U8fFEs9pgD6zAPDXT/7v5HJ3Py733fjR38qs7vtCqMk7DAgAjSiOgme+tSJGiWIipV6IJJCI1inYerMG5ll+lioJEcJnPjLzz4Vm6TPviDatmSljguLAS2wVmaiihoJTI8y6Tzqbxo2308io6E22mv/59wO47PXlgDh6J3zjnv5PxeQUnuMzY1jBqDi9Q1/mlVdPy3wULY5ecFNP0g6jywboIUiIS1sEHgGT74pqY4AVCASMPSdgVMgMnsVck4BScwyHDZh5X3erL7KjFRglBZKYLE8lMCROOPvPiok9mnbDm8j456+E3tlIJn1Ks20LytVfzsCaLjIpDOYOGU4gqbm1ueWuPf9rFIP1kRfbFyTv2bQ1UvajqVcPCYAKrW56+lZo8vGmI8f2NB9/Gf/y7GW7xtglsZ0DgnoBBZTncGskmSeALLAOpkCiY2yAqOLTykHWR7yd2EusOyU/rK+LFRRHn9KSlVmhHSneXLQk322kIfeP/W37cKSYAoWejgKlNtdYsMOgkG6Vx0tHTnMHHbQuv823RwyuXx9Zr9+WeT8l3ccK1PjHwZQ3UjnS7Omlg81n1qzuGPYtfOD1u6eWrM0QlRCYBksZyIhE6ZpMHjENk2iNB/7FGASmyzIQMVK1SfdMHtfCFyhwRSUGTlI7vVln6zIsC9U/PO0T6I2osRDABQy0bIEqB6IRGmHUKOPCuVvjkP72fw8PRkdI0parN99N21OP6NiX7IzeEn87IVrjgWI/xCAHuW9dvaJZXV4/vXnO+o+95OY3W5VGbGAAyIX09QR0HUMHFiG7q4UXzBAoDH7FPKQNVAGj0AlgHwASkoTAJIcJM2VQBPfwcZFwW8tlFG/HahAKwColBcGTmqegoVKrVSyTgJNsVMC0iIlh9isMvaZJRN4RH3Elm3Wgl3HFqYHbXds6IaLriQwcVDefuB7GWP88WhOdYYvin3k5Xf/URD/bgAVH+999ewpsVosXPRsR82//7TE7kWFESHwYCBgaAiYgk2OHVeHpoYuuLbDLjAFnKfI+KhRyEFBoay4SPCEN4YwEzah8K4pY15Qo0RQqv6kgQpNRhjsIiKhlBnBLoV3xtNC5TbbIvCEDGQgCVzbRV6yU095OYT6FIUSqAVqte0cSiorUG502z+8Zp9x7idqW7sa7PMq5ixZ84/IxL8LQJdsbw1O1wtnjyobpr32xvPtQ6/5YYmd1CqMiEGUZzBwAQKFPk0DjuUgGgkweCZrkkJp8ctAP5gEIIWFlC1oSC20YBcK/6gQg+oxCgAeykKF8V5kxHvUJ21AT3GBYJn0SWyUwRPslLbnmVILMo8ZKMtGocgoOcl/9QExnddRHkjYD323xzjjoqr93Xvds8svXLRTzWnBgj2ycdQAuq6r6Zrm7n3svMoh4+031rzZMXHudyNWl1NlRgyKwxrMNoPEDknjNIkSCUShrLAiw5qolIOeKaEAlUa81Eb9MlDYhEJGCkeMAFA4uiUF+s0HZUb4ZJ8y4glMYSpIu8+vtCgtlKlPUaAAlf8m6pTfBfsUMlCwUwGgkIX0KYBWv+majRSBaLRbC36UNqeeUblx/2bjzGHzXu5wXJfCmUcVXzSPDGfPptKAefrlc4Eh4+w/N23pnnjtD4JWh1VlxgI2XJciBFLTZPB0Bo/NBWX70XYJVrEyU2zMCwBJE5UstMgjU/CFKneaVGcKGqiM+5GLzjWU2aCCugI0UoIccokp57kjfJ2areSsiEwIXi3ijcI5J67GANE55XY+n1xBOgPK3J4pUactpKE6OiKmjY58lXntD1qsF37ZPWnIuLI/Xz4XFwLzmNsfTerGUVEg5YdQjoq7Zvaddmfypgu/kLXeaqg3S8O06gRQgtoEFYrvGgLSdCAqVLafaSoFRiozPgpUdqDyiyrbUIAoWaffqV30GFLueUZ8wYUm5F0BzCIWSlons1BBmYrymI0qypPUR3LQY6fWoVRWUGz6UqL4mwHVHPRkNJw8qNF64Tch06iM3aVNfeVmNcdHSlhHDKAStO6751wBN/eX67/RbT28fIhZHqPVLEwFlnuSdarvDJoETv0mQBS2oNJGiUKJ1QSDBn9ne5CpUMhB5UorgCq5Jik6DJpPgfHYqACzoMAolqnkoVJepP1HLNWmsJHDn0XAeexTKDIEoPgkmSjZqE8rFcY/QeWXgwpssZ0c4qSdfurU/da9t5eZsANXaie99pejUWqOCEDl/ul69fxRZbWZd+6/p738Px4YgHg8xBybVHol54IMmFmgPiUHdU3KxGIWyjJQgjV0eDnaW5JskwlwZRyQjuV9hIngOGRXCulHlE+2VjAg3FiCdapgrg9AKQdJy2Q7UFKaMuRZBvqUF7b9WNYVy8C8UmTkb/m8AJDsPgWgosBimdgXSLoPYXb0JrPuHdcexGe/XNXV3aLNKD+HlJoji/C/rwwUKX6beLbKavL3bV7eU3HbI+V2OBo2SADQA0XDpqQq8rIUU5ffYC9Qnh/EAoDJRIZZpNBQlUwUMpBkR94yEA66qKjMoaIsh/Iy+szCsXWs3VSDRG8Qui5CEsUhJGm8UwqGownZZJMM1GCzXSkkGv9T9iUxMU64ETJQKCs6XEMGgsm9RCAYwmSxOHQlnPRCFpKFqsJQwlYVupb4RQPZivTpIBwJaz94pNyeeUJPxYSTK+4DMJvmnOb+/eTh+1KgxzrXnPcVJHp/Oee6jP32gUFGPGAjGAqhpjqOlpZeRMg8CBRkILNQKf9I3in5Jz6FxumxUamV0kQG2UYU1EbH2bbJT1Ffl8aEMT0YPSyB6soMAmEbCFvobIrjtdeH4sDBuFAyJAVKW1uGkYStJzRPaUpID4yw/4SNRwAT1dGNVNZEcWBfAkRpwv4jinT5b2an8jtRH22jhUwytFjztD2zQmijiqUKrVRRKoGYyOo4aUiD/dLvwgai8a9qJ778qyNhpe8JoMjTnO9mVswZFo5k1tx1R2fJLY/Wa2UlpmblXVRXxjFxcj1WvrUbsWjQU2IEGxWmA4PI7jPxnYFjWSn9ocq88CkxAeYLOoM3fEgSp57YhjEje2BGLFIbgbwOBGxs2VKDV5cMZ8oMBcmE6SsLCyyU3WgMWiGUZDGY0lj3KS8EGNFjNmtLs0GyUZZ7grUK4CSgDKD4m7wxfhOiAJxgmZ5s9MtHpnwH3QnbnX9Fo3vT1ysSXenw1PJTXtpLZQTvlYf63ix0wSZNmwfHXZf/6e7VybJfPlNqR6MBnWaCQOnuyWD5mztREg8xmyPbrqCYSNboozQl75R8Y9nnd2yT50anCTURj7qYNbMBM6a2Qydw8gacjMn8Sg9Z2LK5Fq++MQKm6SIUIpcVsTvlQpOfTHmCZbq6UGAovYWULgKSTmZLe5ICgcpMoE8ChO5TLAqaYmEGiAg/nVOHqztwDaF80d8Mlk0sVDBTTg1h+lLbCp/ElHU6hswkpk4gGg1ov3ym1Pn47GTZiGnGTzUNn3Qf2yRcvocZh/3RY50rzzsbqey8W39j2R35MiNInha6LU2wxXgsKKPnBa8KmwHKz6nsOWmgC9kmqc9nQpDcI8rTjDCGDsrhM1fswsmntAg5IoFjL1rIwv69FXh9+QiEQy5CQcpQo3QMOl5+sgtP/BPsW7Bjb7F41K+iIjIyYqAo1KUc7eqeix3vUsnyPR97j7xcHYJO/vOy6aTbQe0jtwvti5wfDmiOb/2NbdOc09xTSgpnux1mHJ4CNy5wH5s710Cg/YeLF6a0F1ZXavGosrHk6pIqvD8ISy4vL6/F59NUmqYCT/g+RZyP/gUDQDZj4JSTsrjg7D0wzQyclMlKCSsmRAuGg1RPGG+uIMoDA+QZ8l6ypyY01KJsbF3kkEqKo59lQF8+iVBgWO0wVIKhdIKTkkIUx5+Aw1qW1IZJA6aUCvIrcgoIcXihGRPdqXRHjU0c2ia0Ek50k1dkEPl3wf7jYeCF1RXa4kWd2lkXBW97bO7cWYTFUQGoPOTu6u6PI5GZ+fOHddsyokaEko/cQtYYRwokpXnGtmSLRSkSRV4WX9BWUiMl7ebzJsaNSuK8M3bD1B04OQGeGvRwmm7j3bWDkcqEEInYxBe9iLyX1CtxEKkUvAvbdDSxtszcVgD6c2c8VulTgogrs9LJWjBRsoNsTsfw4Q7iJRqWLgOCQWKdlOBEIoPMCcFKmX0S8PTJ16Yr6NDZkJffOZ9GMFqRvEELwgYle/384W77rDOyp839TvfF2jQ8dbioxSEsVKRXLnBuwS069Ny3/7YwjWU7KhANCdkhggHSzcWrrhD6KVCesM3IAPfyXDhMJKnOB7LQNHUMqM7i8ov3IUReHZIjfcEL2GhtLsWeA1WIRWy+VoBYHrNLYqM0mRoiERFvVOyT2aXSfJV54pO93r3Q/Sq5zWkf/nsnjZkMex1dHTomjAdOPw1IdOvIZERoq8hrxKyxkNNK1McZdWxH+LerLLtCiiTNcTTk8pz/7ZU0YOS/dQuzhgX9OroPlYGPUTYZ3FvfXX4eenIn3fOE4cAMk6iWNlJxohEDIx9YfarcFc8R7ZuQIjcZH0umA3DJnAZES/Jwc9JR3c/YvquWJyYQEMAZzEalfNOBWNxEVV2Iz0ks1pN1BDT/LeRlQaYJc8XvOOfvHJ+UmQESSGLLo0c6+OqNFi65xMapp7r4wQ9dnD5TsHKxqAsZdCJAomCTWeVe/o4POI93qG3sNQXN+T2PGw66syffumbOucyZ+5GFhwK4caLgW0HrK0tXZLBie6lL1EcyRtgcMtVP3qz/xlkm+pOSvIiCdD67KutMTBpNft4ycdr0dgwenoCTMaD5KE8Nkn3p3hCa28oQDjlC42XgBCj0GQxpyGctdLVm+DtTIQEmFRlPcWIfbLH8VQASmIUFWXCi04jFA3ARwN49Grq7NaRTwK6dGrq6hOLiZY6rbDoJjJfHKimQtx9GqZFxFf6kOae5X7YiQ1T4Vb4JhY1vFCkxyn3jvn3uZCRS5/7v03BziOhRLv4QpE83onJVlAbmZYupVaseSILp2BpqB5CioqG9XYMRFBNo2wZqq7KYOb1NUF4/4LHsM2y0tpcglw8iQiZFkVNbLiqx4KUxL9MBieWT2aD24U/XU0KEwiJkpXSssMwTCguxRVLvxcKNRA10dWl4e4Vg34MG23j4jwZKy9iKK/hqSd6pjAGZqEqz5mrKsCDnjgqCyXQQvoZisUKZIeUop0X0+5/pcmeelp3trp4zSZs2f2NfF1sxBQqXGRB3rzmwJxegQpNoWNfEQ4iLcgzOt+JUfE45m/k3RXlEaSQ7LA2TJ+k49WQduZxgYzqFeBwdJ03tRKgkx3Lv8F4FFx3dMbHKOWfGF8xVj6Dkjozv8n1JDZYd4gZpswWqEtQmneXynCqBShxL4kpkBJC51NOVRTaVx4CBOnbt0vHWWwZqa4FIWJyHpV5RIrKiJ3/2uMfDPDW4ENFUuT0F53w0pGuL1sWcA3vyQQSdaxgbhZEcHoDs85y3wFn5zEejyOQuf3xhHu3pmB5gu694xRTZMb5Igfgu2CV90nGhkI7LLjFw8UUGzjxTw9zLdMSigG3pKC/NY/K4bsBS+S2HDvaW2wZSqTBMQ/gtZRzCi8Qr2dJ3AYh0DFeAp74rNinBoehHaQVVYyv2KYATC1MuFmnzkmwkdt3WqmHPbvIsCRNDLFQRWVEsspD6Lxe+ZJDi98KM8na1QVGhnG+a+7Z0THvilTyQy17O2MxbQEqv96gFClwwl+7DPXGEdbrdlR/57LKgSyVeak8vi12tNBkdVxf3FBfJZmk/miwrDyx81cHrbzhYvdrFywtd5PNEfQZGDksiXp6FywD2g54c5GXJ5wPMYr2wkRxqaSnndX+DPCiUWCSoSlGX+KTcl2R3XkY+ikETaYwFChLWnNKmC5yGLh6NBTB4aCn7XP3cSIHiMUkJqEd5PnmooC7MNUAYPLM04Dpd+VGEDVuR1D+gLwVirtxi5C/dsj2PDftjdjggVpj/fzKjT3ocpFz0Sr+ksqKUFnknuZyGVauBpcuBbF7weKKMUUN7yY8ky7jeC0CSl/KRfQFd6d5n32VpmYl4mcm+TW+QMmdqiJWQi0exUPkp2SQ/j/TCFQEmNWSxYBXwAuFiJ4DIec2kLTQ1JNhkUVTl0Z4UOyok4amDyhMjjpBmRoHb0TwRBoQFVStDy1/Kuyqs5IJi9kmFKLsfmBVGJjf7paUOqDKWiisVOQuPh6/IUrEB71M8mLh59U/cTCSioa0NONgERCNiUZAbbNCANMgZ+b5pIJL9eazTP8g3qmvIpGxkUxQTLJCySr0XVU6iErdwb+JsoTApK/IpvdCS+rvwHIpzq+mV6oCnD9CgOKYnXtREeHApkAonL9yphLQPddKxhAFh8dIyqgXPzV70wKwwYaXYqCTFW/hcw6fFplhd1ujXVlNoyKCAsbysT+xInu2tE48FCOSKWIKcAFXwpZoPUFSgJGahJE689D14p2ITmouAKXIt+4IYiRl83lyeWLOSkYWFRNt6u/O+0mxWAz0wKZIgyqyLRasHmI+vKfnF4HlKh2DDNFdKripFSn32kXgFalO8Te7ouwUPXDovYUGY2F3W6LNmxI8XTycwEwCqrkfh/Kz2NhubDoSsoHD8e2Tt5+EKxMKDCPBE/Z5KOPJxf48qBMCkfRJ4QcofJVW/Pwy5IYGsLjJsRCN5Pq6okZILBEJkOxbYa98hFBlxAWLbKjVfzZYoqfYUbI9ChVbr6d4+UPpcywXqBsYRCMrIrnxGdayiQHEHxfWMh1KpvKaP0xEGhMXm/SGrrdUGt1vxYSYAPGuJ6Mti509btckGdYOgDhACX8Wx1Qr1qbsqqbYoudY3VLafok7JXunMZJBrZIcdxk1LyoAW4BwKaAEN5WW97CAu2l0DuttzHEilpXok+XiiW4XaU4B36Prp+8x9CF+JCrXdp3V45/LRh/f83gEFWAtU5z+puifaRrFTF23JiLZ6EwFozfRjRr5VwsGlDkhIWdPe2eTChkmLuggJbwUdssblU3jXV3sUbqiwGtUgxUCu/H4G2blLntuBxp2d0GImEgcz2LTsLRgatWlhk5uP8kqjfeP9QPS5x8VRqpKp6Ei/7OgzJAgFFquhuakXVk5GGvrF2lNb1GxJUAvz4We3ffZi9k+YUI8cJPMnEFZs77vQTMFL57vDq5vG2e35gau3U0qgIeNGBY2rP2HsW1B9fu+vbq94minHRRJA8SBcTR0jJ1Zj5ev7EFvbgmR3BqMn16DbcdHcIlgKaZvhCIGpIZfhWJHHXpWZpObHozeZ6Suo3r/i/Zproe1Bv+zBW3eCxxNVBQM6y+Cidnsc3pIlw7J3jbqq//7E94KyKLpjEODi3Gw2sTZtaKu2GbCT1sDhZU3jAKwl7Ewp/yjHbVwmpZl7mk3bNJi59V0mnjAuLB+Rg8JT4dWmi4nxkork3jx3cjvdWCZrcDKSSELyYUiH5x0MnVCNAYNK0HYwiZKKCErqA9i/rQUHW0rE3JN9T5lEHkqqfYh4eHFLxRCKe1AJT32bHwiKLqZKH4bFGBctCr/lUhCohQPE7fo4k0wSFjatBErOYTFDF7/Tb6ahaXtbTTuTcs1YjSMAXLxY+Et4GPb45lYbLYmQK+SfXw70Kyi8BVokx4p4mGJ1BYBoX7pqT6+JXE5kfR0iB2ldZC0EowHUj61ESWUIbq+GQfXtqCjr5UY8BDwVeXKhp7/flQRSQagmQC0eWTktFpgfILXo1BG+deVffP2xYG/u/c/eDy/vI1w8ivRLPG9IuarYKWFCrcWaWx0goBGAPHTuxMfDGbuvyUFvxtSE/UejIPF8cBZuuK9A9GrKJRV6T6bIT0wcyb/eZABdPQE25PsbrIlRDmfWEjl7JDdNC5PG7pflzur21PT6CFmSv2hqoMqSZBcKWRMv8mVklN3brw/n8JWmFUhOPEyR50fegsdtDnmkvhN16PDLveK5Fr+QrUrY7G/i5FUBYGutq3vh+ow9Yt9B0uqNIrW+L3DqoQTmkgrVg8r7ok9R1tx/fiYZzNmsjoammIgIqKzq/h5MUj+3w7IM1AzswthRTcjmKN1QUbhHI7JNiKQu3yc1L+CiTlWlxN9l6bTK1PYpRl4nC9XZwtvfR71+UaFALFr7EhafslIYfemxr+rSR+ug59cM7D0IIGeP4PNsXODq1Ijmt7/9fAC2U93QwkTpl+6HXFBRlceC+k4W56PI5Ff/w3qrWfQ4oynesTcOUBTiMFTIe8kZYZVLB/IpYPyYvRg2qBUZBlEEqj355fEHH6j+lHpZ4KKqdb1yM1/uqL+aST2nOq3XwakPkOKJ1H0QexdKFYt0fz3/EY2+FKs4mq41tJK551QvWnSLSdixDLxoZEspbLukuYNgl2GdQ9iAT1+Qd+tfgSLfzidX/OxI1SfIB6RJM00He/bH0NkehmYexh4kAz1kCv8jNzawsejp7cilbZwwbSeGDWpBNhfwPCsFllmYpb65oKqpjwekVF4KFFcwT/xUpyi3sBDlfp4ypHrQkFcIGDVSfBLlDxxUys7yfm3e/rDqRzQJjV9HczsBaJdMC20qZXKj/1CbYliIUbNUqlDz9PuiE0l/k1zYqvODWnp9OyJ5EyNXNoPoyRyxOnuTJtZsrAAoZNWHjdJlVizcje2rDiKTsdB5MInXntqOiqowgiVhPtmJU3dgwth97OjOW6QQUSaY6iYhGhlQ8i7XQfj+qZpAlXSbt0TSkqijL9QMMiV6JWmin4xajIL9+mWoAJTSPAbVA9ddp2PcGBF+ooXH4BWV/vVDITyUWSEH/SnVfMKGMCKsgqFkCe3BEXnqMW0n3DB1uuVc1kNGYSPLN0mBChxHelQKK9Yv+2SXJD/rkpNJVLhqfSWmH9+OkrLisBJ5EoaPq8L6txqxY2MbXMfBoBEVmDJzEOfHK7k5fvw+1FT1YPO2wWjrLOWFYOjksVBKCgEi2LbqliVknoZc1kAmR269NGebpVIi/bBAnb5ear6KJqEIKfAKnIfS9MvKgXmXa5h5hobehI7f3u9g7/5emMQovB6IvnE4HPsCSYqMBu5GTC2lI3HqCy4BpAbhluUGMpb0S76HUsHYeexDflcVsL6H6sty1IqliVOlzpSG150wsWRFHT564V64dH31RI6LASPKMGB4GTI9WQRDJvSoCWSF108pBm7eRFV1F06r6EFTcyX27K9BW1spMtkAbEvVBgoAaYKJ2thNp1EIKoUZY5sRMm0sXDyiiLpEHxnVU03W1XsKkCjk9HMZzvrWKNjr4q5fukimXPzuARvJlMNBbS7JPhxahwXRD7TAhjDKW27AoKbuHoCiu7vG6ebvqfEKdZ5XI+eNqB5kcoWTc0WudMGOxHb+R/mZXl2CxkEImlAqC1u1oRJjhicwbnKHl8zLCyUnal/D8aAwHTKqN2hhCO1UaKT1g9pQP7Adyd4I2jpK0NkVRTIZEk4Dh2KQNJl5lJamUVfVi6raBK/qBx+ZwhSo67bXBEFRrCiK8bXlKhIJvs4Xilp5cbl45FEXuRyVyYnnLoDUF0avT6Ych0eTAGS3L/1fduQXSU1WEcn1AyHdtbT5pdHsyQfVulGCqf6mRCaH6hEYXAGmTUFSWRXE1gFNqsyYfv61waiuzqCqJg03K7LTPPVbujr8sT7/8MyJvAAyFk8jVpbCME7HoJXjU6xNmV4ptz39zAQ0NUcRDFjIUaN0WSfo1Q36muBRgrBqBETfFSfiBnmy2wXBQwuzo0NozdLQ8Zrw+RXAwvBrXcL8KvbLeeMQbAQqtst8iYxFsUD6U0H92wr2lFLRPQXAt1qL5Ak/pOpRJqmRy5ppyTpI9BpY8MwI9HSFoIUsBvxohwekrcPNmXCzAU7XEM1bOO8dTtqEkxXr9tVXR2HT9koGL0+FT33MDX8fmUJ7EqXIFLfqUvJfeHooD8fvA2J+0gcwBa0YSsTw6LfPAV+XamnEkVlhjDGAiZyeNwwtH1LqvFKE+lyz6E9p2CpZx/XnPlvKo0Q/C1JdkXzNdYSmSAlBDprbQnjk8VFob41Cj1hebd/RjkL0vTjAy2w06LDWu/CV0Xh7zQAG71BNVbYdUf3V/AvP16rEcwp4Ck7BvcjNgJRZJfErslXlRrpXCirXDypDWXmEaw+LhjJnhWMKYZOrl/OEmQdgZyKfMYPIxsKiiWkxARZToyJQZRYIWSFWY4HdiB4rHlD0XbEmprpCbTpPHhVQ5slha6GlLYQ/LhiNbVsqoYctjhnSxPdrQx3hUBorLYqeniCeeHoCVq6pQyCQh0WeOs/UUIWeog9MofWIakFZ6GIoqFP8E3NR6IBYAEoxs0InYEGXBeqjfamqqa2lF729Gf7ul5fekApjNOyCsEpm7TT9xrzkQJPeO3SclqwocePC5aFRea8vtCEuKzRExdqUcBfAGT6FhUuZNWoYIIo6uLstRQlI+yMNX+Wa0MRJ5ZpGzqJsbRuJpGCn0/eW4PSTDyJWnuXUQ2KHfF99KKvvEItbgE7ZaFrQ4mM3rqvDG8uGoKsnhEAwD4tfDqIWk2q1JYphxAKUv1HxiuwpI+zJPr3VZJdDBrMg9Xzf1CgoMH5JRc+Ty4lqXvouWnn55CcrRqxRuxUlrgZTS+7aCX6HBQP48s7yrpnj0711lajTZDGj1x+Fz6SSRuRQdeO+7kdEubq3KoUCQw9KC0ooMK5QYCj1gj/lUpC9z5j1k9uJbopTHxwsf7cG23aW44QprThuQgdKyzOsGBCYrITIVelfVLw4yDVHTWU1F1baxK6d1Xh37QDs2VfKmihROlG8B4qnuKhy68Kn4ByFbr5cidSPrejJSK/br5g3AZRga2JhFcsl9RenenjP02c/mW1A2AyoYsbZS5gxgDIjLXfrR8/oGFSLUaoIn68rJ1nRHX/yTak8FslGuPpVdKgRjQSk2k2UR3KHm+dQyrmgHlrdZPFxmhKnCxb0JoMuytorEAhY6E4YeGXJILyzuhYjhyUwengP6uuSKCnJwSCQKPSlAqbEai0dmVQAjQcj2N9Qgt37KtHcEhXnMy2+do6rdkVLEQWGoixRMy+pULVk9oAVlKdYp1J61H7FbL7YXFBA+aAsUmMExn4KFUPJT2E7OBhUw9pm+/z5C3IiIs9JogtsmMbeoQMwQ3Mt13X9JRMCPvVfVYjMMMpuSLRCRcqk6HIkckdV8o/oiKQizEVMXWlLdB5Vp8DaFlcTyPoEl4HsTRpYvb4SazdWIhqxUVaaR1k8h3DE5gxmovJszkBvMoiOziDCsTgyGR2J7jTXzxP7JiO+4EYrNDwosEtBXaLdiGp0p2S26OTrNcBj5Us0NlDdfVWKh6JC8SwFKhSyUTn6fd+LofRpHQVqZSboWu7QATyZ+3geF8zVTS9J1ML2oQN1xMO2S1QjYoJiMoU9VpB/kgblGlOeFUFtlMbOVEd/E6DsoZDpBWwyqDSNYjW6CExKhydQiRIpe5rvx2HXGyURZ7IaEg1BNBmRQihKRuJZB3BsRMuBsG4j0WUjZ5GLTNbKcwdeoWB5ipbsm6aoz1NQVLGnogamTB879WxEv8lQkIOUDac0B66tlApPkRLTj6T0aFORn+RkhM2QgeQZwHa+pbkkAxeLFyAmU/bWuhoDtSVZbX8izn07/aJXUJtggUxPMhuKDua0PUoXdKmDA2CEeKvX1oNLm2V8ixUQuR7ExEhZpkqbSZayLKAKV2oEIBeDLGGmhyPX1NCRMTTuJ09KIY4menWKlPfGvUk+P2l1BBpZup4J4DX98TW8I0pjZaUg/1LJLPJ56lQh0zcMA7ph+BQfyVKVY1tSnDIN0umMr6e2i1CYygMUayyo+36ttUCYBepj3cAGhpZmtboaHT0pdyufZXGLZi6QEfmGTnfLiFI4w+ssY3eX6yLgsugsZp6S9qRSQw5natHYm0jzBMXiYe7zkkxk2YVUUhpGLBpiViOgKmRuFe5PPYj0IpCZRiuX3pNEPbRJEZIFJ15pdM5BT3eOFRGVeCsWheQKfDlx55TYO/GEGuzY1IlMQhzg2W0sz6QmymBIynSAbNbC6MnDEC2NIp8Ty2/frhbs29UK3TQKPbVlWEZQkpDH+byFSCyEE2eOgUET4TrI5S2sXbUDqWRaNG3vEwQvyL9DTQ56EsuGO6zGMoJhw9nd6W5hDtpa65pz54rS3XufTGy9+/Px1mljcnWvbBR9DzlhyWN5BfOBYKVJTqezCIdDuPSKM3HuRdMxZHgN9wNtb+nB229uxmsvrERbczvKy+O8arnegACi2JhkvVy/x6qqYK+ydE56TiSBqkIaCQr5GJsa01z2RbfFHEAuWFXjLtRuYQpsWtOGfE40svPid3x9egmdclirdiQakj1pnHPpqbjuW5f5ZDbQ3ZnEzdfcg+2bGmAEAtJMUUqmtFflIv3xPZ/FrHNlErUcr/1tFW649m6v5ykrXfJ1CMJb6NdQFXcSBTa25bjTxtpaIBRsJayYg85d4FDvVckN13bdff0Z62dM1OrwRMbNWSZTlahCohZa1E7LFN91ej9CFsNH1uOu334FJ8wYy6l9Dbs7GajJxw/EGedMxedv+hh+/K0HseiFt1FWFuHuRrlMHo5NOpOGcCTA56IVqroX0nuQ6EGIylX9Hr3RhXuR2Tav6FAowPvnLZsz02y7YE0qQ5hjcLTQTOqUL9LMhZNDsPpMOscVvcKbIuxL4QWhqtsUppwyFomuHH5047NIJ/MYMb4aN942G+OOG4oNq/chbASQTGaRy+WZTdKiDFHQ2bZQVVuKM2ZPwpK/bcOC+9/l3+Z9bjpmnXc8SkqjaGxo465WtkPOcxeBoE5VSOI+SDcnJwJHL1T/UcqGtdyTJlLtuL7+Fw+uJR7Ja1Som4tnGcASqzerrZg2wZg9qNJwtcgglEYj0DSKhGfRm0ogk0kjlellR3hpaSn+9y/fxMhRg/Gzb7yIxc9tRW93lm8oEgtgwtQB+MZ/X4Cf3Hs9vnJ1Bmve2sElWMNGV2PEmHpmfft3NjLF1g4oRy5jcTl0+0GKDcYRL4nKF2po6GrvQk1dFSpry9Hbk8SBnQ1IJvIMfnl1DJW1ZaL/p64j0dXLYNUOruGahca9zWg+0MYN+Oj8qVSWy9VqB9Vi7JShvIi2rjsgFDaNIzRI9GQQL40g2ZvFGy/uQHd7GtNOH8ornRoAdXWmUB0KYtzkwRg6soZZYlNDB3ZsaUBnexqBQJj33b+zE688uZl7qJ42ezSz1sqqUgwbWcfHEEgE7p7dTdizp5G7cBChBIIhBMmZysH3PJLZHMojve60iSa96me5HzMGUMnB/QfN14eV5/DleecZobp/R0AnY1+s/lwug7bOZjQc3I03li7C3KtPxeixg/G9LzyFpx9ah9LysGihFdS41OqtRXtw47y/4IFXPoP/+ulXsPCvjTj9olIMH1tRxJaURqtGsieFaDzMLfvVoPo+6gShhpXP462FHTi418L5n6pBrERMvBiqzVxhLF/4Lv762+fQ3Wlh5PgpuOjqGZgyc3zRffQ39u5oR1llhBdHLB7kJZ9O5TD7khNw862XYdS4+qLDuruSeGdROw5soxdTmjCDGh9P86Jzrb6JPzzxbdQNLJ6Dg00d+Mq//xqGVY3RI8ejoqwa0XCM58CyMmjvycFq/YNRWv46dreEX/djxgAqOfjo8/Y73/o3rWF03bZB+x3d0QydFEF+o1g0GseIknKMGzUZk8fMxAWfqkBrUw+WLdyFiuooSsvC+N49FyEWD2H+l5/Dvh3t2LKuGc//eT2uuv5kXPWVYbAcCw/cuRRrVxxgeXj6nDE45eyR+P0dbyKbtjBmci0+c+NM7NnWjgd/sQyZVB6nfGQkTjx9GP5w9zI0H+jha33sU1Nx2oXDkO51EYlr+O2Pl2D/7k6UlIVx7c2n4ZWnNmP1sn28yk87dzQuvvpEDBhSj6XPd+PyL45HOAY8et9KvLVoF/fynjJzKC66YjIe+sUKdLanUD+0DF/+/tkMmOghWpBNV37ubEyaNgytTUn8zw8XY8emFnZGDxxShgvnHYfZlw5F8/4cA8s+YjqePEI5QV0VlaW449sLWdFL9eZw5oVjceG8ybjxhpuwfXUeoSi9Xo9Yu1CKdC2CaLTUGVKf02E6DY89i5V+zBhAIQe5P2XX16895fWxQ7ZduW3jfjdUNRCunWWDmvg8yZpcLo1QKISKynJ0dh2ETSnlskpo/JQBKC2P4K6/zMO29QdZwRgyspLZCb1y4KYrHsPatxsQChlIJXNY9Ow2HH/yIOzY2Iqu9hROnzMan/7aqWhu7MFTD67hCdi67iB+f/tSbF3fjHhJiEF58bGNuPkns/HJL57EGuKi57dhwzsN3GFw9fL9WLfiAFcLhWMBvLhgAzatacQ3f34+Bo8cCMfJ4cYrnsSS57exzKJF8srTW/Dq05uZ5bU392Lc8QMYQIFCsWJB4C16bituu+E5JLqEmUHPRxkDT/5hNd+/OlYEfAqnIbHxi++/god/9RafdvSkWtz849nobM1j16ZeWDTHaeGl4kEmmxFET+d2d8SkDXCMyJL5Dy7p8jc6KLhcZPH8vlbz2REDeq4MrXlbc3AFAPFWbj4pa3wGshkbHS1pDB5TifLqKFoaehiAz1/4R8y5fBLOvXQizr64mEX97mdvYt3bDaiqjTFLmjFrBBLdGWxa1Yjyyiifn1ghrXqSGaUVYbabWhp6EQwbuGDuZAb2wK5OrkW/94dLcNJZIzByfA2zt8raGDdYP7ivGx//zFT0dGWw/p0GNmWe+sMazPnEJEw9ZQgeuHMlFj+/DTV1cQafqJsoaM3y/YiXhfg89Nl3qMpf4g4/+toLyGVtREuCGHtcHd/3urcaGMj/vX0pho2pwkevPN6jXPLWlFdF8Nbi3Vhw/ypUVMdY5Nzz5CdRVVeKJ+9rQSYllJni9UJN8yIIWyu1QQN7sKc5/izfl6/RQUGw0HvSAfzphd5X9BCahlW9oWczOccve9SCJJ6+eVUSgWAQN/3oHH6ARHcWOze34X9uW4LPfOQB3DjvUax9az8f09mWxPJXd/HEECv57t0X4FePfxL3vfApfPSq41lZIFmoJkmFqshDHysN4fZH5uKuR+fx/jNmDedVT3L2tWeFPcvRANJwszb+8/Y5+PHvL8Uv//pJzLpwLFM6nW/z6ibel6inpCSEdCqPL/3XLNzz1FX47XNX49M3nopMMi/SRXwss0BBghJfenwjujvSTE3nfGw8fvPsVbj70Svw5e/P4jR/Uoqe/qN4RzJ7YqgIJxrgxXvntxey0kL3+71fX4SBQ8rxyqPtaD+YRyB0aMiM5j6byTqEhRbUmv64oPdVpk1p+vE11A0SG3XcW/SfPLCmNWlFn586ZhuyiS2uZpAmKgOjMmfXDGhoOZBD054MT9KDr12Lz37jNBw3YxBicnIIsBvnPcYygnh9R0svPyCxjXMumYD1yxNIJwxcfcMMFSopygKnh08lcpg2cwhOmDkUKxd1IxQI44ovnChKmUFaLCWyikGTEo0HcMb5o3FwX449MjPPHSGNcJc/idJaGnvYdKgdVIp5nz8RO9al0bg7j0/dMIMpiqtt+0kGUEWiOze1MIcg2fiJz05DqkfHro1pfOya41FTH2eWS9eg85gBysURHpi/LdiA5oYeZu3fun0OZpw5HG8814k9WzMIR7iDp+B0Xlm3C92IIJvY6hIWvXb0+Z8sWNNKGPm7+Bb1iVkgSXP5ButPFdUpp0x7Sc/lyIywQA1eRQ045Tm6OGl2GQaPCvOF64eV44vfmYX7nvsU7vjzXBw/YxBPRk9XGs/8cS0bospFROyPRjpJNhzZf0Z/GXTSzU15lmL/VK8l3HSqoF1mxhUNXmAuUgkbNserRcsQvrbKMpCeE9VJgsRBLiuuw4bVIcZ08VBcguaBbDlalNmM6B7FbruCh8y3EGS0RUZ3yquifNJsWoZ85KBjya6l+SU7lpKxCAPC4p1N9sO0m8JIjSIA581bYBO8F9/01ptZLfTWjLHLUV3Taw8fV4naQWHESgLeah80IoLGfR244bI/48sffwTf+rcn2Ig/4bShmPv56cgkc6wkdHWmmd+TrDSDOrZvbMZbi3fhpNnlqKwz8MQDa8TCYMdvQWGgc8ViQaxdsZ+p+MyLqxCOuXjiD6s999mg4eUCpD65PmTv+amIs7nyRBE6qgeU8GQ3H+jG839Zj0knxTF8fAhP/mGtcAGaRr/RfwXc0NFVTMm0Hp57ZD0qag1MODGGhU9uZcqjhgokR2lBEKun58plbFwwbzJqB5bwgrn1+mexbX0zZs+txMDhAaRTomF6IER2bQh1QyIYOqYcZeU99vQxy5HXQysu/NqKpYQNYeRfUof0C7UfvZzee2tt3mfeN2VY66n7dr6i1Q27BlZGaKMkexp3p9DRnEP9qCh2b2vDwf3dzOfpxiZMGYBXn9mCSDyEztYkxkysRbw0zMA++/BalFfFcMsXn8PJZw9nA3nFot0oKQ0h2Zvz2BQP12UWRF3sb/rkY5hxxjA07O3GptVNCNH7yZHHWReJIh1uTif7ttBQaXzsRZKd74XPkkyX0di4qhHVdXHc9Z1XsXThTuYES1/eyayOVr5il3xu1fxOco7zLp0ovCu6xgA27etBrDSIFa/u5o7E5My48IrjxCM49Aw6+1WnnDwYZ5w/hnUDMpm+9/lnWH6ef2UNXni4jUVPRXUIBpeV2zDDIThdT2qjh7dq6/bHqBG6JbEpAvCQZnea7AR00ddbnsgbgS0D9QV6R3OCPJi8SsjLMmJCGTJJHdFYGN++63w2VunBX1ywEXd++xVsWNnI4M08dxQu/bepbM984VtnYOSEGnS2J9HTmcaTf1jD9tqQERXIZix+cFLpvaFRcyKbqYxcWY/c+w5WvbmPJ5uUon+7cSar+8xq0haSPcKuEjLHgE6N9HI2b+9NZGGTOx/AlV86CdPPHI625l42yl/4ywY88/A61NaXMAege0snhR1H56KF1duTRS5tsbk0fuoA3HjbOchlLSQTOTY/yOTpakux5jv3cyfiE/8+jY8nSqVjiRu1Hkxg5uxR+NinpvA2Mo9uvnIBMtk05lxZhZr6iBccoLmmOR+g/1XP6eaWC25qfpJdZ/MObTnZX8deF5hrdHQs6NnceOqvp47Y9+uXtzyBshM+AzebgWMJRp5OamjYaeOMOWNw/4vX4KkH12LnllYGoaQ8jJNmDcO8z0+ntwdiz6Y8hk8sx71PXYkH716BDe82coRh5rmjceYFY3Dfz97gSZs4daDAj7sZ6uhN5Hjl0kM/ePdytDT1oqIqgo9eeRzmXD4ZtiWob9qpQ1BZHUU0HuRe3rFScpsBNQNLcOb5Y3hiiPXRKKuI4O5H57LR/s7rezmaQte45NNT8Ye7ljHFDxkpPCXRWBCnnjOSJ3z0xFq+r+72PD7x7ydg9KQa1jbJrCAFigz5cy+dwApaKuEgWiJs4FkXjGXNc9Bwcc4bf1gAn85LtvAl10xBWRXQcoDkqgPNDKJn7xM4Zfw+rGuM/qqjY0cPYcKB9z7jcMmXHDGaPmpk6Wu/q1m2d2f5xLaqR5yK6jKdV7IUMKTAlNUAQ0YH2LshRiHw29PuYu9Wog6gvEbDyEkmguG+t3DoWLV0L69O0kLnzJ2E2+67RO5UcJMd3Ougu83B2GmmF2NTY9cGC6WVOqrrixlMotPFvm02RkwwEeXanuL79Y++aUA0yGG/+KlujDm+BCMmHpq1QKN5v8MLe/RxJkqriqc32eMiRG/vFqqEd31K/tq22kKi00EwZKCjrdupab9KHzKia9M5X2iduXLnrh415X1n63A9s13gFv3dXfO7l2+p/tlHxjc/+NKa36O8+j+IMXhJRLTK2xoc7NnSg8GjIojQ61YNTbCubgeZlIhmBENAT4eLdUtziJdriJWKGEyiW/b+pEJdXUN3Rw5jp0ZYbih9hgt1HReNuyy4jgHLspDocJBJC9Vl8zsWglTmIdcN1eURUD0dDloO5MX1w+INojSB2TSw6e08omVAvFS88jzZbTFgZIup8+Qz/BY9ri6ifVoaUmjYlUbNwDg6msA6QLxMQzQuCmKpUxQ9Dx+na9i10eLffVE4vi8jAERLNKSTFkIReqOphkySNGfRG9yGgeSe3+P0qc1YvDn403d37eomLID5/XbsPWzTc02bT1lsFBZ89OALp147ZcDjZ23cc5EzcOQEPZ/NspFJykIwTO/DC6O3Ezyxaga44x89vPRGcUTH1dDTDvS0i3c7iVR5kVfJVbtpFyZVFrkkb+iTQis2t/HvbrOR6BARC1bhZR/3VA+Q5PwseWV+8wtpnUBPUjwzJQ0TMNSqku6Dvic7gd4O/33I5Du5xDktnhOVia1p6GmzuS6xrMIUr+9xNHS3Ad1t6j1VIhNAURctpI7mYoLh+0oT2C7svIZUj2iMLvqyOTBDITTt2uxMGfCE3pENLz7vhhWPSQwOoTw13uu9ES5wK4mq7MMv5r731cuwcPu7Pw+mBvzODQUEi1VD9SITo8A2VNohT67MTOQHlCWIfjZCOwRiUZhxwAmWI2+WIW/k4ATKxMxHDGgRakEizsVl83Qq3xOoK6vfaLX7h9/BonG5V/Hw/60ej6sUNKBkQAgIl3OpBWxawAQW/epL3fO5ToWd6LM/1RzQG2m4JbQ/2iLqolMp2w22/RwDTsxmfvmE9T2ae8LgcIUSxbN9mKEcpysfOvWO4+rSN/9t00328BmfNvKZDL9WvL/BhR+88gU1MF406YqwVG9OXuW8JxzdQLTnXYyqfAf53lbs2ETKgYvK6giGjalE+0EHubR0T4kl4bu0b+r7E16eIS0n3Evj8A+R0lG8r7gOZwK4LnJuDJmKmeiNnwjdoSAyvYlFpGjwmWULS/qDbFvVOZ8uy9Ex5UzwD/nOXTMUxr6VD9rnT7zbWN8cuXP6p5d//UhegHU4JcYboise6bAlVe0Lj3u1s0E7fpt+v1M/fIKezwlWqpYCl8hoLkoqNJRV6IjERfd6ZkcyCyybcpDoJvnnIpcmdxE1+c5h0P7vo7rtETj5NHQjAINqGBxiT0Hks2SbCWOfVU8aRJVqWTtkfgjPPV+MjuNj5eLVSciqt1TRKqA291SyJov6aORpO624kK9GjqyngEgS5e8mvaoK7TVXoWHID2A5QQRDDkrKdZZ3obDodC8ABKd+pHsdJLpcpHp9t+0jbwpnBcMhtDVucYZnPqtXDHLXVZ27/hzXTbSzi6KoOdyh433fXiZCTUTGvW33PZ286RtXhJ5tXHlLODPwQdekKCUn8lByExCOAPUjTJSWiwauLEN8hELbYnEDlbVk47nobLXQ0myifse3UNt8L6xAHRCOws71wtJrgVgltM5dzCYdM8QpFVpMNPpxs3JGjCC0CJVph+AmGhgILVbF7A5Whrq/A8lWuDnqTQpodccD2S64iSYgQC8/5O6zcnuPOIcZgRaI8LFushVapJQBdzNd/Ay1B+/lz9Spt6O2hgAQi5ifV84xUUZU01BRpcMeDPR2O2g+YKO3R3Al2pGolNpdllRn3PyW+Rg2Lp+6fUH2JpprFl8iy/o9x/tSoBqKnF++Z8Z3Z0+0frh09yV23fRbjK6DlO5uIBQGRk40eRUSkbBS2M/ZFaAktPWwjuyudQg8eT60QEgckE1AH3cxjI/Mh0vU1NsE+5kvwE1QfFGD+emXmSqsB8/lfbXxH4N5wV1wuw8A+V5Yj38aev106B+ZDy1WA7drL+wXvga3aw/MS38PVI3lh7aX3gFnzUNAtArmhXcDdVM4Zcp+6x7Yy++GMe3fYJz7E1gPnQ+NznfCtbAemgMES8SadbPAvJfgDDgODrX6Us0h+nBzGsxCRXIaGvfYaG2i/FY6xMbI48PY9uIP7BPrnzRe2xr4r/O+9M6PjoR1qnGIJ+ZwQ2ilt+jnffmdO7Z3hB8/oe4po2vXI3ZlfRh23sKgkQQiRZOlXD/M0lDedlLr6Y1hwdZl0BzSvYnvWEAwDuOc22CvfRj2g+fC3fsmEK8HMj3QhpwGBKNMHdrQ0+ASgME43GwPrGe/BK1+BrRhp8PZ9ATsl7/Jqqj112vgNqyEcerXgPJhsO4/A/abt8M45wdAIAp9yjVA7XGwfj8L9uIfwjjr+9BKB8O1c0zF+jk/BCLlgrUqdIgt5TNw9i0V5Qe+aE2RePP6pQrOT4t38CgDVQOoPt/C0PFh7F7xZ3tC6ZPG7s7I4+d96Z07JHiH1Tr7jiMGUBD9fNfQtcyp1239WsqMrh6au8to3bXErhkaQTQuax6O4ozMZom1iXUqBEeohCfW3bUIzsHNsFf8kqmHlq8+4eNwO3bCbdkIfdLlwlawstBCZQhc+TiczU/C3fWaOAeZIhySkDXfZcP5OLdpD9y9rws5GCqDVjYEbvt2uA075XZqaVIOjVj2wbVAtgf6jC8BqTZhGPpHXt77EUy3WtD0iLX1QM2QCPZvXGIP6L3TyIWjq0++buvXaG5pjvvJLzzsOIrpFqkX//W97+sdHR0N199x4Lp4baChovU7RlfTGidcQs3rjvjdvQWNrGJsgdeSYtHTCGf3IhiX/Abmpfch8OW10CpHASV10MecL2SREYY+6lxoFcMAmuhUK5xtL0ArHwoQ5dAgxSVcJi5khuCs+xP0kbNhXvFbGJf9Ee6Bt4GeA3A2Pg59yMkwr/xfGJc/ArdpDZzWzUC4gheS/cp3ocXrgJKBYlEonkiI0L0XHE9HNGzLQrzCRHfzGie6/7tG6YBAw1dvP3AdzSnN7fspLX3HEctA/1Avrf/O5ybNufXT8Ue2b4tUhk78H2fUlPF6useCzlL6/YYs7s8loD82B+jaAYTK2caiydenXQutajScrc/B3f4itJoJTIEko4gajZk3wln3ZyAYgzb8TDgbFsA45QY4qx+E27ELWtUYaOMvgbPqfgFqPsNsV588D0gcgP3OfULzdPLQBp8E/bgrgd5m2Ct/B/QehDbkVN7uLLsD+sRPAGVD4bzzW74eKUEoHw1n3kueTDzUqjx00AKPlJrYuXaLk333S/qYsemOWx/qverH9298Sc3p+83aMQGQ+al8Se/Pb5w872uXRf93y5aSeHT6r51RU48CRJLqQR3avhXQnr8GSLUKzZC2Z3sEJ9GDQIisewvIpcR3WnfZBMtDEQXNsuYIYsfBuGB1RC0EEE04G9sU3kiKfelvYrO0H29PATbl/lDzzxJhOpAGSyyY9ssnRYyKzkXfozVwL/oj3KGnUK2aMF3eZxTA2+ok3/myPmF8ovfXT6Q+e/PdGx47GqXlmAHIFp8rXg96582Tr/7ypbF7t22Jlgan3G2PnX68kUlY0EjOvN8gAIIa0LIV2qpfQ2t6W0yyJ2+kP4uvSMBIh7z3XYLDBryIpUk+Jz0IvkXNEy2Zjur6w+ftb7vveAWQHoA78CS4J9wA1I4Dcn0KXw8zXMdCuMTEtnfWObl1N+pjx6d67nkyef3Nd274k09pOQJJeuj4u1iob2iqIvvnX530ya/MLfn1nh1GVX74j+1JZ55p5FKUcidSFd5z0GSSA5t2S2clNfwLDiMMRMjQF01p34/yxNw4CEYNbHz9dTuw5zvGiNF2+y8XJG74xi83/kX6OZmh/b1P+48CKClRlNV/45rRH73lszX3djTlhxyM3GhPPf9qeocT5434M637HYpS1LsJ/hUHTbNK9nwftkn1DRRVofY6a198xK5L32VUDAzs/9GDndf/9IEtzx0L8Hjyj9U8Ka/5J86on/mb7w3/tZFNTdvc/nFnwoXf1MorwhqFWyin9P3H370Y/0nj/afMcWyEowa6O7Puphd+5k6oelK3I9HVX5y/54bH32hc9n4RhqMZ7383RzHUjQURHLP28ek/HVqevmzDjnGoOeUWZ/hx4/V8Sma2+eoe/n8aRHUUmQlENexZv9VpXTFfnzx6C/Z1R56cctnKb+aQ234swaPx/urTUQzuTnIL9LyW2z7hE8s+9/pW8weTx+1MWeuu09995mEnb2tuKEo5kCId/f+XwTWHjg16NnrGVc/8ybHWfk6fPG5H6o0txm0TLlv2OZoTmhuao2P53MeUAtUgkRgwNdeyXfOb1465+D+urv5+IJeeuqVxOmpn/Ic9dOI4gwL7FLnnaMb7KTn/qoNLqx2YQYMd7vs2bbVb3rndGF+/EvlAZO1dj3TO//EDW54xDc3OW9yJ9ZiCd0xlYD9Do7cvyXS+0UsfPPlrU4Za17YfDMUO4lJ32MzPubWDy3WyGCiz7P8UkAq4gMEu0tYD3c6eZfdrA/CEVlmXTa3dH3jg9M+s+AWA7SKVXr5f4AMYHwgF+gZH7jlh2UXkm9eMPe/6KytvLNEzZzU1D0Sm4kpn2PTLUFEX050cuG6CqLFvPca/yiBq43zVoMFev47mlLN35RMId/5ZH1jXiIQbWfKbv7Tf/ZMHt71EpYQUpTpcMtKxGh80gGpohqG5FGEHUP+nH50wd85J5nXBXHbSgfbhyJRf6g6a8jG3cmAFM9R8lmSKDNF8yOyVZTUVmOq6KEAB3PamLrdh3TNaqONJbUj1HuQDgU0vrbR/d9V3Vj0GoPGDproiCjlWK+EIBlOjSUBSMTiCY569+7h5p0zSrzTz+QmtnQORCM5G1fiL7ephY/RoFBp5z8iGpNDTP5MyFaVRBgDZcuRQSqfgtuzZ7nZse04vyS5ETXkTnJC5eflG/OWjX1v3GJDbZuiaY9mi6/g/YpwfzfhnAuhRo/LeiDdZBcf8+WeTL5411bgsbGenZ5IlZltuClBzjlM18nS3vK5WD0e4yxS7JikR19Ng+Q2i/4gol93yZUWKSMXXRTKUTsUncDtbWpyOXW9qbsurelVwHcKxHjurB1cuWe88fuU3NjxHwHHHVdnY458FnDeZR4P2sRziHVeekkPmzJCf3DT5jI+fEbloQDR3ppbX6hPpKnTaxwHlJ6OkfppdOmCMFo3rGuWZcsNfCpJ6XeWJUpXf83CPJZRAYockZ1USEkfLNbi5LFVBwe0+uNXtbVpjoHMFKvQNiEfboQWcxuZU8I2nXk89/827N1KdOhU/OlQjYTnUCOXYa5hHMj40AOVgo4iAFAWevLXsxAl14//jmoFnTB9rnFUVs6Y5ObfedUrRnR2IjDEWbmwCAuUjnFjVSDdcUqVRUYoZ4pxPTTZ3EGTpT1CRE8y90PJw81nKy8kjk+hwk227tVz3Lh29mxGxtqE01Ajd6IEe1BrbU8aaVdudRXc+0vTGW+uaqcFOt+oFJ4H7p1PdhyUD32vwQtJ1jZeyVHaIKsunjKkb/dnLa6ecMt48aVClOykMZ6xt2+UBPW5k8lGkc6WwAwNg6ZWwtQo4Rim0AHV4oBeGyDx+J8MRATefhGYnYLpdMJ12GNZBRALdiARSyNq9jhkwOjOuvr2pXdu4fJv19v1PtaxZu6l5BxUZ0wJQL+9wKJdQjGNu1x3t+LApsL/hKTsEpmrTRc3rAdSOH1U76NqLa0aPH2qOHlyjD6+OuUOChluvwy7VYEd06CHHNYIam6HC0cQv+IBLDS+pTDXrakbKgdGTc/Wm9oS7/0Cbu2fLPmvHQ39r3b5hS0sDvVaK4iJ0rHqV4j9bOTnS8a8IoMdeeYlzmxPNJbal2hrLQehQqStFeKPV9dVlMyeXlY+oMUvKYnokEnFDAUO02rcd3U6mkOtOOunGlnzv0o09nY2Nbd1U+AuAElvoUzQRl627ZAdDvxXzoVNbv6v9SJH+FxiHAKoAJq1U1m8e8fB6msoZ+L8CWN/x/wBUezipK4B0IAAAAABJRU5ErkJggg==" alt="Sapnalok Cartoon"><div><h1>Sapnalok Studio</h1><div class="sub">Sapnalok Cartoon • animated कहानियों का studio</div></div></div>
   <span id="ver" class="verchip">v64</span>
-  <nav><button class="ghost" onclick="go('home')">🏠 Home</button><button class="ghost" onclick="go('tools')">🛠️ Tools <span id="runBadge"></span></button><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></nav>
+  <nav><button class="ghost" onclick="go('home')">🏠 Home</button><button class="ghost" onclick="go('kaam')">📋 काम <span id="kaamBadge"></span></button><button class="ghost" onclick="go('tools')">🛠️ Tools <span id="runBadge"></span></button><button class="ghost" onclick="toggle('setup')">⚙️ Settings</button></nav>
 </header>
 <main>
 <div class="card hide" id="setup">
@@ -208,6 +211,16 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
   <div id="dBody"></div>
 </section>
 
+<!-- v112 L1169 (Sir): 📋 काम — सब / बन रहा + कतार / पूरे / रोके गए / फ़ेल, समय के साथ -->
+<section id="vKaam" class="hide">
+  <div class="crumbs"><a onclick="go('home')">🏠 Studio</a> › <b>📋 काम</b></div>
+  <div class="card">
+    <div class="ktabs" id="ktabs"></div>
+    <div class="muted" id="knote" style="margin:6px 0"></div>
+    <div id="klist"></div>
+  </div>
+</section>
+
 <!-- TOOLS -->
 <section id="vTools" class="hide">
   <div class="crumbs"><a onclick="go('home')">🏠 Studio</a> › <b>Tools</b></div>
@@ -261,7 +274,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null, SHA = {};
-const SITE_V = 111;
+const SITE_V = 112;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -345,6 +358,8 @@ function copyEl(id) { navigator.clipboard.writeText($(id).innerText).then(() => 
 
 // ---------------------------------------------------------------- jobs (button lock + status under the button)
 let JOBS = JSON.parse(localStorage.getItem('rs_jobs') || '{}'), JPOLL = null;
+for (const k_ of Object.keys(JOBS)) if (/^(full|stage-|render-|voice-|gen|compile|voice$)/.test(k_)) delete JOBS[k_];      // v112 L1183: पुरानी (सीधे GitHub वाली) पट्टियाँ हटाओ — अब सच्ची हालत 📋 काम/line से
+try { localStorage.setItem('rs_jobs', JSON.stringify(JOBS)); } catch (e_) { }
 const JOB_FILE = k => k.startsWith('full') ? 'full.yml' : k.startsWith('voice') ? 'voice.yml' : k.startsWith('gen') ? 'generate.yml' : k.startsWith('render') ? 'render.yml' : k.startsWith('stage') ? 'stage.yml' : k === 'reset' ? 'reset.yml' : 'compile.yml';
 function saveJobs() { localStorage.setItem('rs_jobs', JSON.stringify(JOBS)); }
 function jobBusy(k) { return JOBS[k] && JOBS[k].state === 'run'; }
@@ -467,9 +482,9 @@ async function dispatchGen(part, idea) {
     if ([...TREE].some(p => p.startsWith(d + 'audio.'))) warn.push(`भाग ${part} की आवाज़ हट जाएगी — नए script से नई आवाज़ बनानी होगी।`);
     if (has(part + 1)) warn.push(`भाग ${part + 1} की कहानी इससे जुड़ी है — उसे भी बाद में दोबारा लिखवाएँ।`);
     if (warn.length && !confirm(warn.join('\n\n') + '\n\nफिर भी दोबारा लिखें?')) return;
-    startJob('gen-' + part, `भाग ${part} की script लिखी जा रही है`, { part: String(part), idea: idea || '', count: '1' });
+    wfQ('generate', { part: String(part), idea: idea || '', count: '1' }, `भाग ${part} की script`);
   } else {
-    startJob('gen-batch', 'अगले 10 script लिखे जा रहे हैं (हर script ~3 मिनट)', { part: '', idea: '', count: '10' });
+    wfQ('generate', { part: '', idea: '', count: '10' }, 'अगले 10 script');
   }
 }
 async function loadVoiceLog() {
@@ -484,8 +499,12 @@ async function loadVoiceLog() {
   h += `<br>बाकी भाग (बिना आवाज़): <b>${lg.left ?? '—'}</b>`;
   $('voiceLog').innerHTML = h;
 }
-function voiceNow() { startJob('voice', 'AI आवाज़ बन रही है (हर भाग ~1 मिनट), फिर video अपने-आप', { parts: '' }); }
-function voicePart(n) { startJob('voice-' + n, `भाग ${n} की AI आवाज़ बन रही है, फिर video अपने-आप`, { parts: String(n) }); }
+function wfQ(wf, inputs, lab) {                   // v112 L1183: लंबी video / scripts / सब भागों की आवाज़ भी line से
+  const b = btoa(unescape(encodeURIComponent(JSON.stringify(inputs)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return qReq('wf', wf + '.' + b).then(qKick).then(() => toast('📋 line में: ' + lab + ' — बारी आने पर अपने-आप', 6000)).catch(e => toast('line में नहीं गया: ' + e.message, 6000));
+}
+function voiceNow() { wfQ('voice', { parts: '' }, 'AI आवाज़ (अगले भाग), फिर video'); }
+function voicePart(n) { bhaagQ('voice', n, 'AI आवाज़ (फिर video)'); }
 
 // ---------------------------------------------------------------- v17 पूरी कहानी video
 let FSEL = null;
@@ -532,8 +551,8 @@ async function saveFullStory() {
     await putFile(d + 'script_text.txt', textToB64(body), `पूरी कहानी: ${title || slug}`);
     const box_ = ($('fBox') && $('fBox').value) || (isSec(FOLDER) ? FOLDER : 'full');      // v74 L389
     if (secOf(slug) !== box_) await saveSecs(c => { c.items[slug] = box_; }, 'box: ' + slug).catch(() => {});
-    JOBS['full-' + slug] = { label: `"${title || slug}": दृश्य बन रहे हैं + जाँच${af ? ', फिर अपने-आप video' : ''} (लंबी कहानी में 1 घंटा तक)`, t0: Date.now() - 5000, state: 'run', what: af ? 'stage_render' : 'stage' }; saveJobs();
-    toast(af ? 'Save ✓ — अब कुछ नहीं करना, दृश्य के बाद video अपने-आप बनेगी' : 'Save ✓ — दृश्य बनना शुरू', 6000);
+    try { await qReq('add', slug); QPEND[slug] = 'add'; await qKick(); } catch (e_) { }        // v112 L1167: सीधे GitHub नहीं — line में (दृश्य → आवाज़ (न हो तो AI) → video, अपने-आप)
+    toast(af ? 'Save ✓ — line में डाल दी: बारी आने पर दृश्य, फिर आपकी आवाज़ से video — अपने-आप' : 'Save ✓ — line में डाल दी: बारी आने पर दृश्य, फिर AI आवाज़, फिर video — अपने-आप (आवाज़ अपनी डालनी हो तो कभी भी नीचे "🎙️ आवाज़" में डाल दें)', 8000);
     TREE.add('full/' + slug + '/script_text.txt'); FSEL = slug; renderFullList(); openFull(slug); pollJobs();
   } catch (e) { toast('Save नहीं हुआ: ' + e.message, 6000); }
   if (btn) btn.disabled = false;
@@ -725,6 +744,22 @@ H. हर line का भाव उस line के मतलब से: दु�
 I. गिनती शब्द से: "तीन अंडे" = चीज़ें: घोंसले में 3 अंडे; "दो बकरियाँ" = दो अलग नाम/पहचान वाली बकरियाँ।
 J. हर story line का कम से कम एक हिस्सा; कोई line मत छोड़ो; नंबर कहानी वाले ही।
 
+v112 पक्के नियम (Sir: "Director script इतनी बारीक कि इंजन को कुछ सोचना न पड़े — कौन, कहाँ, किसके पास, क्या करता, क्यों"):
+K. हर पात्र की जगह किसी चीज़ या पात्र के हिसाब से भी लिखो (कोई भी कहानी, कोई भी चीज़):
+   "घोंसले के पास", "कुएँ के अंदर", "कुएँ के मुँह पर", "मगरू के पीछे", "राजा के सामने", "पास:दरवाज़ा", "नाव के अंदर", "पेड़ के नीचे".
+   जो बोल रहा है वह अपनी बात वाली चीज़ के पास: "मेरे अंडे!" बोलने वाली चिड़िया = चिड़िया(घोंसले के पास, …).
+L. line की हर हरकत (क्रिया) अलग हिस्से में, शब्द के साथ — कहाँ से कहाँ और किस तरह:
+   गिरना = नाम(डाल→पानी में, गिर) फिर अगला हिस्सा नाम(पानी में आधा, हाथ-पैर मार, डर);
+   पीठ पर बैठाना = आने वाला "बाएँ-बाहर→बीच" तैरकर, फिर "पीठ पर:नाम"; ले जाना/तैरना = "बीच→दाएँ धीरे" चलती चाल;
+   चढ़ना = "कंधे पर:नाम" फिर "ऊपर"; ढकना = "हरकत: नाम ढक@शब्द" + चीज़ें: "ढका कुआँ"; इशारा = "हरकत: नाम इशारा>किधर@शब्द";
+   भागना/पीछा = "पीछा: पीछे वाला>आगे वाला" और दोनों की चाल; रोना = भाव "रोता" + "हरकत: नाम रो@शब्द".
+M. कोई पात्र पत्थर की तरह न खड़ा हो: हर हिस्से में हर पात्र का pose + भाव + मुँह किधर + (हो सके तो) एक हरकत —
+   बात सुनते हुए "सिर हिला", सोचते हुए "सिर खुजा", डर में "काँप", खुशी में "फुदक/नाच", इंतज़ार में "इधर-उधर देख".
+N. हालत आगे तक लिखो जब तक कहानी न बदले: "पानी में आधा", "भीगा", "घायल", "ढका कुआँ", "टूटी डाल", "बंद दरवाज़ा", रात/बारिश.
+O. कहानी सुनाने वाली (narrator) कहानी में जगह सबसे ज़रूरी: अंदर का दृश्य हो तो "कुएँ के अंदर (कटा हुआ — ऊपर मुँह, नीचे पात्र)";
+   ऊपर-नीचे दोनों बातें एक साथ हों ("ऊपर से कुत्तों की आवाज़, नीचे बकरा") तो दोनों हिस्से एक ही दृश्य में लिखो.
+P. सीख/सोच वाली line (कहानी से बाहर की बात) = कहानी का कोई असली पल या प्रतीक (बंद होता दरवाज़ा, बाहर तूफ़ान) — बेमतलब का आदमी नहीं.
+
 उदाहरण (बदलाव + पहचान):
 [कलाकार]
 रामू | आदमी | रूप: अमीर शिक्षक | बदलाव: 6 से ग़रीब; 11 से पंडित
@@ -824,7 +859,14 @@ async function dirBlock(slug) {
   const D = parseDir(t);
   return `<div class="card"><div class="blk"><h3>🎬 Director script</h3><p class="muted">${D.cast.length} कलाकार • ${Object.keys(D.rows).length} दृश्य-lines • ${D.beats.length} हिस्से — कलाकार/दृश्य बदलकर Save, फिर दृश्य अपने-आप दोबारा बनेंगे।</p>
     <details><summary>देखो / बदलो</summary><textarea id="dEdit" class="fullbox">${esc(t)}</textarea>
-    <div class="row"><button data-job="full-${slug}" onclick="saveDir('${slug}')">💾 Save + 🎬 दृश्य दोबारा बनाओ</button></div></details></div></div>`;
+    <div class="row"><button data-job="full-${slug}" onclick="saveDir('${slug}')">💾 Save + 🎬 दृश्य दोबारा बनाओ</button></div></details>
+    <p class="muted">${(t.match(/# नियम: v(\d+)/) || [])[1] ? 'AI ने नियम v' + (t.match(/# नियम: v(\d+)/) || [])[1] + ' से बनाई' : (t.includes('Gemini ने बनाई') ? 'AI ने पुराने नियमों से बनाई — "दृश्य दोबारा" पर अपने-आप नई बनेगी' : 'आपकी लिखी/बदली')}</p>
+    <div class="row"><button class="ghost" onclick="naiDirector('${slug}')">🎬 Director script नई बनाओ (फिर दृश्य + video)</button></div></div></div>`;
+}
+async function naiDirector(slug) {           // v112 L1161: पुरानी हटाओ → कतार में "दृश्य दोबारा" → AI नए नियमों से नई लिखेगा
+  if (!confirm('Director script AI से नई बने? (आपके बदलाव मिट जाएँगे)')) return;
+  try { await delFile('full/' + slug + '/director.txt', 'Director script हटाई — AI नई बनाएगा'); TREE.delete('full/' + slug + '/director.txt'); fullJob(slug, 'stage'); }
+  catch (e) { toast('नहीं हुआ: ' + e.message, 6000); }
 }
 async function saveDir(slug) {
   const t = $('dEdit').value.trim(); if (!t) return toast('खाली Director script save नहीं होगी');
@@ -840,10 +882,12 @@ function hookBlock(ck) {                     // v65 L352: हुक जाँच
   return `<div class="chk ${cls}">🎣 <b>हुक: ${h.score}/100</b> ${Object.entries(h.parts || {}).map(([k, v]) => `• ${esc(k)} ${v}`).join(' ')}${(h.tips || []).length ? '<ul>' + h.tips.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}</div>`;
 }
 
-function fullJob(slug, what, force) {
-  const lab = { stage: 'दृश्य बन रहे हैं + जाँच', voice: 'AI आवाज़ बन रही है (फिर video)', render: 'video बन रही है', shorts_plan: 'Shorts के पार्ट और हुक बन रहे हैं', shorts: 'Shorts बन रहे हैं' }[what];
-  const key = what === 'voice' ? 'full-v-' + slug : what.startsWith('shorts') ? 'full-s-' + slug : 'full-' + slug;
-  startJob(key, `"${slug}": ${lab}`, { do: what, slug, force: force || '0' });
+function fullJob(slug, what, force) {         // v112 L1167 (Sir): हर बटन line से — GitHub पर एक बार में एक, कुछ कैंसिल नहीं
+  const op = { stage: 'restage', render: 'rerender', voice: 'voice', shorts_plan: 'shorts_plan', shorts: 'shorts', remake: 'remake' }[what] || 'add';
+  const lab = { restage: 'दृश्य दोबारा (फिर video)', rerender: 'video दोबारा', voice: 'AI आवाज़ (फिर video)', shorts_plan: 'Shorts की योजना', shorts: 'Shorts', remake: 'वीडियो से कहानी', add: 'पूरा काम' }[op];
+  qReq(op, slug).then(() => { QPEND[slug] = 'add'; return qKick(); })
+    .then(() => { toast(`📋 line में: "${titleOf(slug)}" — ${lab}. बारी आने पर अपने-आप (📋 काम में देखें)`, 6000); renderJobsPage && renderJobsPage(); })
+    .catch(e => toast('line में नहीं गया: ' + e.message, 6000));
 }
 async function fullSheet(slug) {          // v85 L419: तस्वीर पर click -> उसी line का सुधार
   try {
@@ -893,15 +937,18 @@ async function uploadFullAudio(slug) {
   try {
     for (const p of [...TREE].filter(p => p.startsWith(d + 'audio.') && p !== d + 'audio.' + ext)) await delFile(p, 'पुरानी आवाज़ हटाई');
     const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
-    JOBS['full-' + slug] = { label: `"${slug}": video बन रही है (10 मिनट की कहानी में ~20–40 मिनट)`, t0: Date.now() - 5000, state: 'run', what: 'render' }; saveJobs();
     await putFile(d + 'audio.' + ext, b64, `पूरी कहानी ${slug}: आवाज़`);
-    toast('Upload ✓ — video बनना शुरू', 4000); TREE.add(d + 'audio.' + ext); openFull(slug); pollJobs();
+    TREE.add(d + 'audio.' + ext);
+    const hasSc_ = TREE.has(d + 'script.json');
+    try { await qReq(hasSc_ ? 'rerender' : 'add', slug); QPEND[slug] = 'add'; await qKick(); } catch (e_) { }      // v112: line से
+    toast(hasSc_ ? 'आवाज़ ✓ — line में: बारी आने पर इसी आवाज़ से video' : 'आवाज़ ✓ — save हो गई; दृश्य बनते ही इसी आवाज़ से video अपने-आप', 6000); openFull(slug);
   } catch (e) { toast('Upload नहीं हुआ: ' + e.message, 6000); }
 }
 
-async function rerender(n) {
-  startJob('render-' + n, `भाग ${n} का video बन रहा है`, { parts: String(n) });
+function bhaagQ(what, n, lab) {                   // v112 L1177: रामायण भाग के काम भी line से (GitHub पर एक बार में एक)
+  qReq('bhaag', what + '.' + n).then(qKick).then(() => toast(`📋 line में: भाग ${n} — ${lab}. बारी आने पर अपने-आप`, 6000)).catch(e => toast('line में नहीं गया: ' + e.message, 6000));
 }
+async function rerender(n) { bhaagQ('render', n, 'video'); }
 
 async function uploadAudio(n) {
   const f = $('aud').files[0]; if (!f) return toast('पहले audio file चुनें');
@@ -913,9 +960,9 @@ async function uploadAudio(n) {
     const d = 'episodes/' + pad(n) + '/';
     for (const p of [...TREE].filter(p => p.startsWith(d + 'audio.') && p !== d + 'audio.' + ext)) await delFile(p, 'पुरानी audio हटाई');
     const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
-    JOBS['render-' + n] = { label: `भाग ${n} का video बन रहा है (5–10 मिनट)`, t0: Date.now() - 5000, state: 'run' }; saveJobs();
     await putFile(d + 'audio.' + ext, b64, `भाग ${n}: आवाज़ upload`);
-    toast('Upload ✓ — video बनना शुरू', 4000);
+    try { await qReq('bhaag', 'render.' + n); await qKick(); } catch (e_) { }          // v112 L1182: line से
+    toast('Upload ✓ — 📋 line में: बारी आने पर इसी आवाज़ से video', 5000);
     pollJobs(); setTimeout(refresh, 4000);
   } catch (e) { delete JOBS['render-' + n]; saveJobs(); toast('Upload नहीं हुआ: ' + e.message); btn.disabled = false; }
   btn.textContent = 'Upload और Video बनाओ'; updateJobs();
@@ -1079,10 +1126,10 @@ async function showSheet(n) {
     $('sheet-' + n).innerHTML = `<img class="sheet" src="${src}"><p class="muted">नंबर = line नंबर।</p>`;
   } catch (e) { toast('तस्वीर नहीं खुली: ' + e.message); }
 }
-function restage(n) { startJob('stage-' + n, `भाग ${n}: दृश्य दोबारा बन रहे हैं + जाँच`, { parts: String(n), restage: '1' }); }
+function restage(n) { bhaagQ('stage', n, 'दृश्य दोबारा'); }
 function forceRender(n) {
   if (!confirm('जाँच में कमी है — फिर भी video बनाएँ? (जो चीज़ library में नहीं, वो video में नहीं दिखेगी)')) return;
-  startJob('render-' + n, `भाग ${n} का video बन रहा है (बिना जाँच)`, { parts: String(n), force: '1' });
+  bhaagQ('renderf', n, 'video (बिना जाँच)');
 }
 
 async function compileLong() {
@@ -1090,7 +1137,7 @@ async function compileLong() {
   if (!(a >= 1 && b >= a)) return toast('भाग नंबर सही डालें');
   const missing = []; for (let n = a; n <= b; n++) if (state(n)[0] !== 'done') missing.push(n);
   if (missing.length) return toast('इन भागों की video अभी नहीं बनी: ' + missing.join(', '));
-  startJob('compile', `लंबी video (भाग ${a}–${b}) बन रही है, 10–40 मिनट`, { from: String(a), to: String(b), mode: $('cMode').value });
+  wfQ('compile', { from: String(a), to: String(b), mode: $('cMode').value }, `लंबी video (भाग ${a}–${b})`);
 }
 
 async function loadLongs() {
@@ -1139,7 +1186,7 @@ async function loadRuns() {
 
 // ================================================================ v18 Sapnalok Studio: Home → Folder → Detail
 let VIEW = 'home', FOLDER = null, DET = null;     // DET = {kind:'part', n} | {kind:'full', slug}
-const FOLDER_NAME = { ramayan: '📁 रामायण', others: '📁 दूसरी कहानियाँ (भाग)', full: '🎬 पूरी कहानियाँ' };
+const FOLDER_NAME = { ramayan: '📁 रामायण', others: '📁 दूसरी कहानियाँ (भाग)', full: '🎬 पूरी कहानियाँ', sab: '📚 सब कहानियाँ' };
 // ---- v74 L389: box (sections.json) — Sir खुद box जोड़ें/नाम बदलें/हटाएँ; हर कहानी किसी box में; नाम बदलो / box बदलो / हटाओ
 const SEC_DEFAULT = { sections: [
   { id: 'anokhi', name: 'अनकही-अनसुनी Shorts', icon: '⚡', orient: 'खड़ी' },
@@ -1234,8 +1281,8 @@ async function saveVidStory() {
       const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
       await putFile('inbox/' + slug + '/source.' + ext, b64, 'वीडियो से कहानी: source');
     }
-    await startJob('full-' + slug, `वीडियो से नई कहानी → "${b.name || box}" box (शब्द निकलना + नई कहानी + दृश्य, 10–40 मिनट)`, { do: 'remake', slug });
-    toast('✅ शुरू — कहानी बनते ही "' + (b.name || box) + '" box में दिखेगी', 6000);
+    await qReq('remake', slug); await qKick();        // v112: line से
+    toast('📋 line में — बारी आने पर वीडियो से कहानी बनेगी, फिर दृश्य/आवाज़/video अपने-आप ("' + (b.name || box) + '" box)', 7000);
     $('vFile').value = ''; $('vNote').value = ''; $('vUrl').value = '';
   } catch (e) { toast('नहीं हुआ: ' + e.message, 6000); }
   if (btn) btn.disabled = false;
@@ -1243,12 +1290,14 @@ async function saveVidStory() {
 function go(v, folder) {
   VIEW = v; if (folder) FOLDER = folder;
   if (CFG.token) $('setup').classList.add('hide');            // Home/Tools/folder click closes Settings (L70)
-  for (const [id, on] of [['vHome', v === 'home'], ['vFolder', v === 'folder'], ['vDetail', v === 'detail'], ['vTools', v === 'tools']]) $(id).classList.toggle('hide', !on);
+  for (const [id, on] of [['vHome', v === 'home'], ['vFolder', v === 'folder'], ['vDetail', v === 'detail'], ['vTools', v === 'tools'], ['vKaam', v === 'kaam']]) $(id).classList.toggle('hide', !on);
+  if (v === 'kaam') { renderJobsPage(); loadQueue().then(renderJobsPage).catch(() => {}); }
   if (v === 'home') renderHome();
   if (v === 'folder') { const sb = isSec(FOLDER) && secById(FOLDER);
-    $('fName').textContent = sb ? (sb.icon || '📁') + ' ' + sb.name : (FOLDER_NAME[FOLDER] || FOLDER);
+    $('fName').innerHTML = esc(sb ? (sb.icon || '📁') + ' ' + sb.name : (FOLDER_NAME[FOLDER] || FOLDER)) +
+      (sb ? ` <span class="boxed" style="margin-left:10px"><button class="qa" title="box का नाम बदलो" onclick="renameBox(event,'${FOLDER}')">✏️ नाम</button>${FOLDER === 'full' ? '' : `<button class="qa" title="box हटाओ" onclick="delBox(event,'${FOLDER}')">🗑️</button>`}</span>` : '');
     for (const id of ['newCard', 'fullForm', 'vidForm']) $(id).classList.add('hide');
-    $('addBtn').textContent = sb && sb.from_video ? '➕ वीडियो से कहानी' : isSec(FOLDER) ? '➕ नई कहानी' : '➕ अपनी script डालो'; renderFolder(); }
+    $('addBtn').textContent = sb && sb.from_video ? '➕ वीडियो से कहानी' : isSec(FOLDER) ? '➕ नई कहानी' : '➕ अपनी script डालो'; $('addBtn').classList.toggle('hide', FOLDER === 'sab'); renderFolder(); }
   if (v === 'tools') { loadRuns(); loadLongs(); loadVoiceLog(); }
   window.scrollTo(0, 0);
 }
@@ -1276,13 +1325,28 @@ function stat(prefix, running) {
 }
 const pill = x => `<span class="st ${x[0]}">${x[1]}</span>`;
 function partStat(n) { return stat('episodes/' + pad(n) + '/', jobBusy('render-' + n) || jobBusy('voice-' + n)); }
-function fullStat(slug) {                         // v28 L131: दृश्य बनते समय video "बन रही" नहीं — रुकी है
-  const stg = jobBusy('full-' + slug) && JOBS['full-' + slug].what === 'stage';
-  const r = stat('full/' + slug + '/', (jobBusy('full-' + slug) && !stg) || jobBusy('full-v-' + slug));
-  const stg2 = jobBusy('full-' + slug) && JOBS['full-' + slug].what === 'stage_render';
-  if (stg2) { r.s = ['run', '⏳ दृश्य बन रहे']; r.v = ['run', '⏳ दृश्य के बाद अपने-आप']; }
-  if (stg) { r.s = ['run', '⏳ दृश्य बन रहे']; if (!r.audio) r.v = ['no', '⏸️ रुकी — पहले दृश्य, फिर आवाज़']; }
-  return r;
+function fullStat(slug) {                         // v112 L1167 (Sir): सच्ची हालत — line (GitHub) से, अंदाज़े से नहीं
+  const pre = 'full/' + slug + '/', has = f => TREE.has(pre + f), audio = [...TREE].some(p => p.startsWith(pre + 'audio.'));
+  const Q = QS || { q: [] }, cur = Q.cur && Q.cur.slug === slug && !Q.cur.result ? Q.cur : null;
+  const pos = (Q.q || []).filter(x => !(Q.cur && Q.cur.slug === x)).indexOf(slug), pend = qPending()[slug];
+  const can = (Q.cancelled || []).find(x => x.slug === slug), bad = (Q.failed || []).find(x => x.slug === slug);
+  const DO = { stage: 'दृश्य', voice: 'आवाज़', render: 'video', remake: 'वीडियो से कहानी', shorts: 'Shorts', shorts_plan: 'Shorts योजना', fix: 'सुधार' };
+  let s_ = has('script.json') ? ['ok', '✅ तैयार'] : has('script_text.txt') ? ['no', '⏸️ दृश्य बाकी'] : ['no', '— नहीं'];
+  let a_ = audio ? ['ok', '✅ डल गई'] : ['no', '— बाकी (न डाली तो AI बनाएगा)'];
+  let v_ = has('output.json') ? ['ok', '✅ तैयार'] : ['no', '—'];
+  if (cur) {
+    const w = DO[cur.do] || cur.do;
+    if (cur.do === 'stage' || cur.do === 'remake') s_ = ['run', '🔵 अभी बन रहे'];
+    else if (cur.do === 'voice') a_ = ['run', '🔵 AI आवाज़ बन रही'];
+    v_ = ['run', cur.do === 'render' ? '🔵 अभी बन रही' : '🟡 ' + w + ' के बाद'];
+  } else if (pos >= 0 || pend) {
+    v_ = ['run', pos >= 0 ? `🟡 कतार में #${pos + 1}` : '🟡 कतार में जा रही'];
+  } else if (can) {
+    v_ = ['err', '⏹️ रोका गया'];
+  } else if (bad) {
+    v_ = ['err', '❌ नहीं बनी'];
+  } else if (has('error.json') && !has('output.json')) v_ = ['err', '❌ नहीं बनी'];
+  return { s: s_, a: a_, v: v_, audio };
 }
 function extraParts() { return [...new Set([...TREE].map(x => (x.match(/^episodes\/(\d{3})\//) || [])[1]).filter(Boolean).map(Number))].filter(n => n > MAP.length).sort((a, b) => a - b); }
 
@@ -1296,9 +1360,13 @@ function renderHome() {
     (id === 'full' ? '' : `<button class="qa" title="box हटाओ" onclick="delBox(event,'${id}')">🗑️</button>`) + '</span>';
   const boxes = SECS.sections.map(b => {
     const c = cnt(fullSlugs().filter(s => secOf(s) === b.id).map(fullStat));
-    return card(b.id, b.icon || '📁', b.name, c, 'कहानियाँ').replace('</b>', '</b>' + edit(b.id));
+    return card(b.id, b.icon || '📁', b.name, c, 'कहानियाँ');        // v112 L1169 (Sir): ✏️/🗑️ card पर गलती से दब जाते थे — box के अंदर ऊपर
   }).join('');
-  $('folders').innerHTML = card('ramayan', '🏹', 'रामायण', r, 'भाग') + boxes +
+  const sab_ = cnt(fullSlugs().map(fullStat));          // v112 L1176 (Sir: "box उलझे"): ऊपर सब कहानियाँ एक जगह, फिर box
+  const Q_ = QS || { q: [] }, chal_ = Q_.cur && !Q_.cur.result ? 1 : 0, kat_ = (Q_.q || []).length - chal_;
+  const kaamCard = `<div class="folder" onclick="go('kaam')"><div class="ficon">📋</div><div class="fbody"><b>काम (क्या बन रहा, क्या कतार में)</b>
+      <div class="muted">${chal_ ? '🔵 1 अभी बन रहा' : 'अभी कुछ नहीं बन रहा'} • 🟡 ${Math.max(0, kat_)} कतार में • ⏹️ ${(Q_.cancelled || []).length} रोके • ❌ ${(Q_.failed || []).length} फ़ेल</div></div></div>`;
+  $('folders').innerHTML = kaamCard + card('sab', '📚', 'सब कहानियाँ (हर box की)', sab_, 'कहानियाँ') + `<div class="kand" style="grid-column:1/-1">📁 Box (अपनी मर्ज़ी से बाँटी हुई)</div>` + boxes + card('ramayan', '🏹', 'रामायण (भाग वाली)', r, 'भाग') +
     (o.n ? card('others', '📚', 'दूसरी कहानियाँ (भाग वाली)', o, 'भाग') : '') +
     `<div class="folder add" onclick="addBox()"><div class="ficon">➕</div><div class="fbody"><b>नया box बनाओ</b><div class="muted">जैसे: अकबर-बीरबल Shorts, भूत की कहानियाँ…</div></div></div>`;
 }
@@ -1307,7 +1375,8 @@ function renderFolder() {
   if (VIEW !== 'folder') return;
   const q = ($('search').value || '').trim(), flt = $('filter').value;
   let items;
-  if (isSec(FOLDER)) items = fullSlugs().filter(s => secOf(s) === FOLDER).map(s => ({ key: s, num: '🎬', slug: s, title: titleOf(s), pre: 'full/' + s + '/', st: fullStat(s), open: `openFull('${s}')` }));
+  if (FOLDER === 'sab') items = fullSlugs().map(s => ({ key: s, num: '🎬', slug: s, title: titleOf(s) + '  · ' + ((secById(secOf(s)) || {}).name || ''), pre: 'full/' + s + '/', st: fullStat(s), open: `openFull('${s}')` }));
+  else if (isSec(FOLDER)) items = fullSlugs().filter(s => secOf(s) === FOLDER).map(s => ({ key: s, num: '🎬', slug: s, title: titleOf(s), pre: 'full/' + s + '/', st: fullStat(s), open: `openFull('${s}')` }));
   else items = (FOLDER === 'others' ? extraParts().map(n => ({ part: n, title: 'भाग ' + n, kand: '' })) : MAP)
                .map(p => ({ key: p.part, num: p.part, title: p.title, kand: p.kand, pre: 'episodes/' + pad(p.part) + '/', st: partStat(p.part), open: `openPart(${p.part})` }));
   const keep = it => (!q || String(it.num).includes(q) || String(it.title).includes(q)) &&
@@ -1324,6 +1393,42 @@ function renderFolder() {
   $('rows').innerHTML = h || '<p class="muted" style="padding:12px">कुछ नहीं मिला।</p>';
   $('qAllBtn').classList.toggle('hide', !isSec(FOLDER)); renderQBox();
   prefetchRows(shown);
+}
+let KTAB = 'chal';
+function kTime(ts) { if (!ts) return ''; const d = new Date(ts * 1000), n = new Date(); const t = d.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+  return (d.toDateString() === n.toDateString() ? 'आज ' : d.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' }) + ' ') + t; }
+function kDur(a, b) { if (!a || !b) return ''; const m = Math.round((b - a) / 60); return m < 1 ? '1 मिनट से कम' : m + ' मिनट'; }
+function renderJobsPage() {                    // v112 L1169: सारे काम एक जगह — हालत GitHub की line (full/_queue.json) से
+  const Q = QS || { q: [] }, DO = { stage: '🎬 दृश्य', voice: '🎙️ आवाज़', render: '🎞️ video', remake: '📹 वीडियो से कहानी', shorts: '✂️ Shorts', shorts_plan: '✂️ Shorts योजना', fix: '🛠️ सुधार' };
+  const nm = x => { if (String(x).startsWith('wf:')) { const w_ = String(x).split(':')[1]; return ({ compile: '🎬 लंबी video (भाग जोड़कर)', generate: '📝 scripts लिखना', voice: '🎙️ भागों की AI आवाज़' })[w_] || w_; } const b = String(x).match(/^bhaag:(\d+):(\w+)$/); return b ? `रामायण भाग ${b[1]} — ${({ stage: 'दृश्य', render: 'video', renderf: 'video', voice: 'आवाज़' })[b[2]] || b[2]}` : esc(titleOf(x) || x); };
+  const open_ = x => String(x).startsWith('wf:') ? '' : String(x).startsWith('bhaag:') ? `onclick="openPart(${String(x).split(':')[1]})" style="cursor:pointer"` : `onclick="openFull('${x}')" style="cursor:pointer"`;
+  const pend = Object.entries(qPending()).filter(([, o]) => o !== 'del').map(([x]) => x);
+  const cur = Q.cur && !Q.cur.result ? Q.cur : null;
+  const line = (Q.q || []).filter(x => !(cur && cur.slug === x)); pend.forEach(x => { if (!line.includes(x) && !(cur && cur.slug === x)) line.push(x); });
+  const hist = (Q.hist || []).slice().reverse();
+  const done = hist.filter(h => h.result === 'success'), can = (Q.cancelled || []).slice().reverse(), bad = (Q.failed || []).slice().reverse();
+  const tabs = [['chal', '🔵 बन रहा + कतार', (cur ? 1 : 0) + line.length], ['pure', '✅ पूरे', done.length], ['roke', '⏹️ रोके गए', can.length], ['fail', '❌ फ़ेल', bad.length], ['sab', '📋 सब', (cur ? 1 : 0) + line.length + hist.length]];
+  $('ktabs').innerHTML = tabs.map(([k, l, n]) => `<button class="ghost${KTAB === k ? ' on' : ''}" onclick="KTAB='${k}';renderJobsPage()">${l} (${n})</button>`).join('');
+  $('knote').textContent = (Q.pause_until && Q.pause_until * 1000 > Date.now() ? '⏸️ Google limit — ' + kTime(Q.pause_until) + ' पर अपने-आप फिर • ' : '') + (Q.updated ? 'आख़िरी जाँच: ' + kTime(Q.updated) : '') + ' • GitHub पर एक समय में एक ही काम बनता है, बाकी कतार में';
+  const row = (n, slug, title, meta, btns, big) => `<div class="krow${big ? ' kbig' : ''}"><span class="kn">${n}</span><div ${open_(slug)}><div class="kt">${title}</div><div class="km">${meta}</div></div><div>${btns || ''}</div></div>`;
+  let h = '';
+  const curRow = () => cur ? row('▶', cur.slug, nm(cur.slug), `🔵 <b>अभी बन रहा:</b> ${DO[cur.do] || cur.do} • शुरू ${kTime(cur.at)}${cur.tries ? ' • ' + (cur.tries + 1) + 'वीं कोशिश' : ''}`, `<button class="qa del" title="रोको" onclick="kStop(event,'${cur.slug}')">⏹️ रोको</button>`, true) : '';
+  const lineRows = () => line.map((x, k) => row(k + 1, x, nm(x), `🟡 कतार में — ${k === 0 ? 'अगला यही' : k + ' काम के बाद'}${(Q.force || {})[x] ? ' • ' + ({ restage: 'दृश्य दोबारा', rerender: 'video दोबारा', voice: 'आवाज़', remake: 'वीडियो से कहानी', shorts: 'Shorts', shorts_plan: 'Shorts योजना' }[(Q.force || {})[x]] || '') : ''}`, `<button class="qa del" title="कतार से हटाओ" onclick="qDel(event,'${x}')">✖</button>`)).join('');
+  const hRow = (x, k) => row(k + 1, x.slug, nm(x.slug), `${x.result === 'success' ? '✅ बना' : x.result === 'cancelled' ? '⏹️ रोका गया' : '❌ फ़ेल'} • ${DO[x.do] || x.do || ''} • ${kTime(x.end || x.at)}${x.start && x.end ? ' • ' + kDur(x.start, x.end) : ''}${x.why ? ' • ' + esc(x.why) : ''}`,
+    x.result === 'success' ? '' : `<button class="qa q" title="फिर कतार में" onclick="qAdd(event,'${x.slug}')">🔁 फिर</button>`);
+  if (KTAB === 'chal') h = (curRow() + lineRows()) || '<p class="muted">अभी कुछ नहीं बन रहा, कतार खाली।</p>';
+  if (KTAB === 'pure') h = done.map(hRow).join('') || '<p class="muted">अभी तक कुछ पूरा नहीं।</p>';
+  if (KTAB === 'roke') h = can.map((x, k) => hRow(Object.assign({ result: 'cancelled' }, x), k)).join('') || '<p class="muted">कोई काम रोका नहीं गया।</p>';
+  if (KTAB === 'fail') h = bad.map((x, k) => hRow(Object.assign({ result: 'failure' }, x), k)).join('') || '<p class="muted">कोई काम फ़ेल नहीं।</p>';
+  if (KTAB === 'sab') h = curRow() + lineRows() + hist.map(hRow).join('') || '<p class="muted">कुछ नहीं।</p>';
+  $('klist').innerHTML = h;
+  const b = $('kaamBadge'); if (b) b.textContent = cur ? '🔵' + (line.length ? '+' + line.length : '') : line.length ? '🟡' + line.length : '';
+}
+async function kStop(ev, slug) {
+  ev && ev.stopPropagation();
+  if (!confirm('"' + titleOf(slug) + '" का चलता काम रोकें?')) return;
+  try { await qReq('stop', slug); QPEND[slug] = 'del'; await qKick(); toast('⏹️ रोकने की माँग भेजी — 1-2 मिनट में "रोके गए" में दिखेगा'); }
+  catch (e) { toast('नहीं रुका: ' + e.message, 6000); }
 }
 function shortT(t) { t = String(t || ''); return t.length > 80 ? t.slice(0, 78) + '…' : t; }   // v38 L205: लंबा नाम row न फैलाए
 // ---- v18: quick Download / Copy straight from the list (L69) — no need to open the part
@@ -1364,7 +1469,7 @@ function quickBtns(it) {
 let QS = { q: [], failed: [], done: [] }, QPEND = {};
 function qPending() {                     // website से भेजी पर अभी GitHub ने line में नहीं ली
   const p = {};
-  for (const f of TREE) { const m = f.match(/^full\/_qin\/\d+-(add|del|clear|go)-(.+)$/); if (m) p[m[2]] = m[1]; }
+  for (const f of TREE) { const m = f.match(/^full\/_qin\/\d+-(add|del|clear|go|restage|rerender|remake|voice|shorts_plan|shorts|stop|bhaag|wf)-(.+)$/); if (m) p[m[2]] = m[1]; }
   return Object.assign(p, QPEND);
 }
 async function loadQueue() {
@@ -1465,16 +1570,17 @@ function bibleBlock(b) {
 function renderFullList() { renderFolder(); }
 
 // ---- the detail page: 1 status · 2 download · 3 upload texts · 4 voice · 5 check · 6 change
-function statusBlock(st, extra) {
-  const why = { s: { ok: 'scene (पात्र, जगह, actions) बन चुके हैं', run: 'Gemini दृश्य बना रहा है (2–10 मिनट)', no: 'अभी script नहीं है' },
-                a: { ok: extra.voiceBy || 'आवाज़ की file डल चुकी है', no: 'दृश्य बनते ही नीचे "4. आवाज़" में file डालिए' },
-                v: { ok: 'नीचे Download करें', run: 'video बन रही है (5–20 मिनट) — page अपने-आप refresh होगा', err: extra.err || 'नीचे वजह देखें', no: 'आवाज़ डालते ही अपने-आप बनेगी' } };
+function statusBlock(st, extra) {               // v112 L1169: हर हालत के साफ़ शब्द (कतार/चल रहा/रुका/फ़ेल)
+  const why = { s: { ok: 'दृश्य (पात्र, जगह, हरकतें) बन चुके हैं', run: 'GitHub पर अभी दृश्य बन रहे हैं', no: st.s[1].includes('बाकी') ? 'कतार में बारी आने पर बनेंगे' : 'अभी कहानी नहीं है' },
+                a: { ok: extra.voiceBy || 'आवाज़ की file डल चुकी है', run: 'AI आवाज़ बन रही है', no: 'अपनी आवाज़ कभी भी नीचे "🎙️ 4. आवाज़" में डालें — न डाली तो AI बनाएगा' },
+                v: { ok: 'नीचे Download करें', run: st.v[1].includes('कतार') ? 'आगे वाले काम पूरे होते ही अपने-आप' : 'अभी बन रही है — page अपने-आप refresh होगा', err: extra.err || (st.v[1].includes('रोका') ? 'रोका गया — "📋 काम" से फिर कतार में डालें' : 'नीचे वजह देखें'), no: '"📋 line में डालो" दबाएँ — दृश्य, आवाज़, video अपने-आप' } };
   const box = (lab, x, k) => `<div class="sbox ${x[0]}"><div class="slab">${lab}</div><div class="sval">${x[1]}</div><div class="swhy">${esc(why[k][x[0]] || '')}</div></div>`;
-  return `<div class="sgrid">${box('1. Script', st.s, 's')}${box('2. आवाज़', st.a, 'a')}${box('3. Video', st.v, 'v')}</div>`;
+  return `<div class="sgrid">${box('1. दृश्य', st.s, 's')}${box('2. आवाज़', st.a, 'a')}${box('3. Video', st.v, 'v')}</div>`;
 }
 function downloadBlock(out) {
   if (!out) return `<div class="blk"><h3>⬇️ Download</h3><p class="muted">Video बनते ही यहाँ Video और Thumbnail के button आएँगे।</p></div>`;
-  let h = `<div class="blk"><h3>⬇️ Download</h3><div class="row">`;
+  const mt_ = out.made ? Date.parse(out.made) / 1000 : 0, nay_ = mt_ && Date.now() / 1000 - mt_ < 24 * 3600;     // v112 L1169: कब बनी + 🆕
+  let h = `<div class="blk"><h3>⬇️ Download ${nay_ ? '<span class="badge">🆕 नई</span>' : ''}</h3>${mt_ ? `<p class="muted">यह video बनी: <b>${kTime(mt_)}</b></p>` : ''}<div class="row">`;
   for (const [name, url] of Object.entries(out.assets || {})) h += `<a class="btn" href="${esc(url)}" target="_blank">${name.endsWith('.mp4') ? '🎬 Video' : name.endsWith('.jpg') ? '🖼️ Thumbnail ' + ((name.match(/_thumb(\d)\.jpg$/) || [0, '1'])[1]) : name.endsWith('.srt') ? '💬 Subtitle (YouTube)' : esc(name)}</a>`;
   return h + `</div><p class="muted">Private repo: download के लिए इसी browser में GitHub पर login होना चाहिए।</p></div>`;
 }
@@ -1544,7 +1650,7 @@ async function openFull(slug, silent) {
     TREE.has(d + 'output.json') ? getJSON(d + 'output.json') : null, TREE.has(d + 'error.json') ? getJSON(d + 'error.json') : null,
     TREE.has(d + 'status.json') ? getJSON(d + 'status.json') : null]);
   const vb = sj && sj.voice && sj.voice.by === 'ai' ? 'AI आवाज़' : (st.audio ? 'आपकी आवाज़' : '');
-  const title = sc ? sc.title : slug;
+  const title = sc ? sc.title : titleOf(slug);
   $('dName').textContent = title;
   let h = `<div class="card"><h2>${esc(title)}</h2>`;
   if (sc) h += `<p class="muted">${sc.lines.length} lines • ${sc.orient === 'h' ? 'आड़ी 16:9' : 'खड़ी 9:16'} • लगभग ${Math.round(sc.lines.reduce((a, l) => a + l.text.split(/\s+/).length, 0) / 2.4 / 60 * 10) / 10} मिनट</p>`;
@@ -1554,6 +1660,10 @@ async function openFull(slug, silent) {
     h += `<div class="card"><div class="blk"><h3>🎙️ 4. आवाज़</h3>` + copyBox('पूरी कहानी (आवाज़ के लिए)', sc.lines.map(l => l.text).join('\n')) +
       `${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है। बदलनी हो तो नई file डालें:</p>` : `<p><button data-job="full-v-${slug}" onclick="fullJob('${slug}','voice')">🎙️ AI से पूरी आवाज़ बनाओ (फिर video)</button></p>${jobDiv('full-v-' + slug)}`}
       <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button onclick="uploadFullAudio('${slug}')">⬆️ Upload और Video बनाओ</button></div></div></div>`;
+  }
+  else if (TREE.has(d + 'script_text.txt')) {             // v112 L1169 (Sir): दृश्य से पहले / रुकने के बाद भी आवाज़ डाल सकें
+    h += `<div class="card"><div class="blk"><h3>🎙️ 4. आवाज़</h3>${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है — दृश्य बनते ही इसी से video। बदलनी हो तो नई file डालें:</p>` : '<p>अपनी आवाज़ अभी डाल दें — दृश्य बनते ही इसी से video अपने-आप बनेगी। न डाली तो AI आवाज़ बनेगी।</p>'}
+      <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button onclick="uploadFullAudio('${slug}')">⬆️ आवाज़ save करो</button></div></div></div>`;
   }
   h += await dirBlock(slug);
   h += `<div class="card"><div class="blk"><h3>🔍 5. जाँच</h3>` + hookBlock(ck);
@@ -1606,13 +1716,15 @@ async function refresh() {
   if (VIEW === 'home') renderHome();
   if (VIEW === 'folder') renderFolder();
   if (VIEW === 'tools') { loadRuns(); loadLongs(); loadVoiceLog(); }
+  if (VIEW === 'kaam') renderJobsPage();
+  try { renderJobsPage(); } catch (e_) { }                      // 📋 काम का badge हर बार
   if (VIEW === 'detail' && DET) DET.kind === 'part' ? openPart(DET.n, true) : openFull(DET.slug, true);
   runBadge();
 }
 async function runBadge() {
   try { const r = await api('/actions/runs?per_page=10'); const k = r.workflow_runs.filter(x => x.status !== 'completed').length;
     $('runBadge').innerHTML = k ? `<span class="badge">⏳ ${k}</span>` : '';
-    clearTimeout(POLL); if (k) POLL = setTimeout(refresh, 20000);
+    clearTimeout(POLL); if (k || (QS && (QS.cur || (QS.q || []).length))) POLL = setTimeout(refresh, k ? 20000 : 60000);
   } catch (e) { /* ignore */ }
 }
 
