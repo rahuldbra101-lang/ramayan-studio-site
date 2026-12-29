@@ -180,6 +180,8 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
     <div id="dirOut" class="muted"></div>
     <label>🎙️ आवाज़ की file (optional — अभी डाल दें तो दृश्य बनते ही video अपने-आप बनेगी, दोबारा आना नहीं पड़ेगा)</label>
     <input type="file" id="fAud" accept="audio/*,video/mp4">
+    <label>🧩 या आवाज़ कई भागों में (लंबी कहानी: हर भाग 2–2.5 मिनट, engine क्रम से जोड़ेगा)</label>
+    <div id="bhg-new"></div><div class="row"><button class="ghost" onclick="bhNaya()">🧩 कहानी को भागों में बाँटो</button></div>
     <div class="row" style="margin-top:8px"><button class="ghost" onclick="saveFullStory(true)">💾 सिर्फ़ Save (कुछ नहीं बनेगा)</button> <button data-job="full-new" onclick="saveFullStory()">🎬 Save करके दृश्य बनाओ (video आवाज़ डालने के बाद)</button></div>
     <div class="job" id="job-full-new"></div>
   </div>
@@ -230,6 +232,15 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
     <div id="runs" class="runs muted">—</div>
   </div>
   <div class="card">
+    <h2>⭐ पक्के पात्र</h2>
+    <p class="muted">यहाँ लिखा नाम हर कहानी में उसी रूप में आएगा (नाम और किस्म दोनों मिलने पर). Director script में कुछ और लिखा हो तो वही ऊपर. Save कतार से जाता है, इससे कोई video शुरू नहीं होती.</p>
+    <div id="paatraList" class="muted">—</div>
+    <div class="row"><div><label>नाम</label><input id="pkNaam" placeholder="मंकू"></div><div><label>किस्म</label><input id="pkKism" placeholder="बंदर / बूढ़ा किसान / 8 साल का लड़का"></div></div>
+    <div class="row"><div><label>और नाम (optional)</label><input id="pkAur" placeholder="मंकू बंदर, मंकू भाई"></div><div><label>id (optional)</label><input id="pkId" placeholder="monkey_1 / dada3"></div></div>
+    <label>पहचान (optional)</label><input id="pkPeh" placeholder="भूरा, लाल पट्टा">
+    <div class="row" style="margin-top:8px"><button id="pkSaveBtn" onclick="paatraSave()">💾 Save</button><button class="ghost" onclick="paatraSaaf()">खाली करो</button></div>
+  </div>
+  <div class="card">
     <h2>🎙️ AI आवाज़ अपने-आप</h2>
     <p class="muted">हर 2 घंटे: जिन भागों की script ✅ है पर आवाज़ नहीं, उनकी आवाज़ क्रम से + video अपने-आप। Google की free limit खत्म होते ही रुकता है, अगले दिन फिर। आपकी upload की हुई आवाज़ कभी नहीं छूता।</p>
     <div id="voiceLog" class="muted">—</div>
@@ -275,7 +286,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null, SHA = {};
-const SITE_V = 113;
+const SITE_V = 116;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -518,7 +529,7 @@ function fState(slug) {
   const d = 'full/' + slug + '/';
   if (TREE.has(d + 'output.json')) return ['done', 'video तैयार ✓'];
   if (TREE.has(d + 'error.json')) return ['err', 'error'];
-  if ([...TREE].some(p => p.startsWith(d + 'audio.'))) return ['audio', 'आवाज़ है / video बन रही…'];
+  if (bhAudio(slug)) return ['audio', 'आवाज़ है / video बन रही…'];
   if (TREE.has(d + 'script.json')) return ['script', 'दृश्य तैयार'];
   return ['', 'दृश्य बन रहे…'];
 }
@@ -552,12 +563,16 @@ async function saveFullStory(sirfSave) {             // v113 L1202 (Sir): "स�
                `[आकार] ${$('fOrient').value}\n` + ($('fQ').value.trim() ? `[सवाल] ${$('fQ').value.trim()}\n` : '');
   const btn = event && event.target; if (btn) btn.disabled = true;
   const af = $('fAud') && $('fAud').files[0];
+  const bg_ = BHG['new'] && BHG['new'].P.some(p => p.f) ? BHG['new'] : null;                      // v114: आवाज़ के भाग
+  if (bg_ && af) { if (btn) btn.disabled = false; return toast('एक फ़ाइल और भाग — दोनों चुने हैं. एक ही रखें', 6000); }
+  if (bg_ && aksharN(aawazVakya(text).map(v => v.t).join('')) !== bg_.akshar) { if (btn) btn.disabled = false; bhNaya(); return toast('भाग बाँटने के बाद कहानी बदली है — भाग फिर से बाँटे, जिनकी आवाज़ बाकी दिखे वह डालकर Save करें', 8000); }
   if (af && af.size > 95 * 1024 * 1024) { if (btn) btn.disabled = false; return toast('आवाज़ की file 95 MB से छोटी हो (mp3 चलेगा)', 5000); }
   try {
     const d = 'full/' + slug + '/', body = head + text + '\n';
+    let bhPoori = true; if (bg_) bhPoori = await bhBhejo('new', slug);
     if (af) {                                       // v29 L150: एक ही बार में — पहले आवाज़ (चुपचाप), फिर कहानी; दृश्य बनते ही video
       const ext = (af.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
-      toast('⏳ आवाज़ upload हो रही है…', 15000);
+      toast('⏳ आवाज़ upload हो रही है…', 15000); await bhSaaf(slug);
       for (const p of [...TREE].filter(p => p.startsWith(d + 'audio.') && p !== d + 'audio.' + ext)) await delFile(p, 'पुरानी आवाज़ हटाई');
       await putFile(d + 'audio_for.txt', textToB64(body), `पूरी कहानी ${slug}: आवाज़ किस कहानी की`);
       const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(af); });
@@ -571,9 +586,10 @@ async function saveFullStory(sirfSave) {             // v113 L1202 (Sir): "स�
     await putFile(d + 'script_text.txt', textToB64(body), SS_ + `पूरी कहानी: ${title || slug}`);
     const box_ = ($('fBox') && $('fBox').value) || (isSec(FOLDER) ? FOLDER : 'full');      // v74 L389
     if (secOf(slug) !== box_) await saveSecs(c => { c.items[slug] = box_; }, 'box: ' + slug).catch(() => {});
+    if (bg_) { delete BHG['new']; $('bhg-new').innerHTML = ''; }
     if (sirfSave) { toast('💾 Save ✓ — सिर्फ़ save हुआ, कुछ नहीं बन रहा। दृश्य/video चाहिए तो कहानी के page पर "🎬 दृश्य दोबारा" दबाएँ', 7000); TREE.add('full/' + slug + '/script_text.txt'); FSEL = slug; renderFullList(); openFull(slug); if (btn) btn.disabled = false; return; }
     try { await qReq('add', slug); QPEND[slug] = 'add'; await qKick(); } catch (e_) { }        // v112 L1167: सीधे GitHub नहीं — line में (दृश्य → आवाज़ (न हो तो AI) → video, अपने-आप)
-    toast(af ? 'Save ✓ — line में डाल दी: बारी आने पर दृश्य, फिर आपकी आवाज़ से video — अपने-आप' : 'Save ✓ — line में डाल दी: बारी आने पर दृश्य, फिर AI आवाज़, फिर video — अपने-आप (आवाज़ अपनी डालनी हो तो कभी भी नीचे "🎙️ आवाज़" में डाल दें)', 8000);
+    toast(bg_ && !bhPoori ? 'Save ✓ — दृश्य बनेंगे; आवाज़ के कुछ भाग बाकी हैं, सारे आने पर ही video' : af || bg_ ? 'Save ✓ — line में डाल दी: बारी आने पर दृश्य, फिर आपकी आवाज़ से video — अपने-आप' : 'Save ✓ — line में डाल दी: बारी आने पर दृश्य, फिर AI आवाज़, फिर video — अपने-आप (आवाज़ अपनी डालनी हो तो कभी भी नीचे "🎙️ आवाज़" में डाल दें)', 8000);
     TREE.add('full/' + slug + '/script_text.txt'); FSEL = slug; renderFullList(); openFull(slug); pollJobs();
   } catch (e) { toast('Save नहीं हुआ: ' + e.message, 6000); }
   if (btn) btn.disabled = false;
@@ -745,6 +761,16 @@ function dirPrompt() {                       // v67 L365: बारीक Direct
 25. (v108) इंजन इन वाक्यों को शुरू से आख़िर तक ख़ुद दिखाता है — साफ़ क्रिया लिखो और अलग मुद्रा मत लिखो: पेड़ पर चढ़ा / डाल पर बैठा / डाल से लटका / उल्टा लटका / पेड़ से उतरा / डाल टूट गई / पेड़ टूटकर गिर गया / कुल्हाड़ी से पेड़ काट रहा था; नाव पर चढ़ा / चप्पू चलाने लगा / नदी के उस पार पहुँचा / नाव से उतरा / नाव डूब गई; कुएँ में झाँका / कूद गया / बाहर निकला; X ने Y को (चीज़) दी; (चीज़) सिर पर उठाकर ले गया; पत्थर से टकराया और (चीज़) झाड़ियों में गिरी; (चीज़) के पीछे छिपा; नदी में फेंका; दीवार फाँदी; गड्ढे में गिरा / रस्सी से बाहर निकाला; कबूतरों का झुंड; जाल में फँसे; चक्की से आटा निकलने लगा / ढेर लग गया; बीज से पेड़ बन गया; पहाड़ पर चढ़ा; सिपाहियों ने पकड़ लिया; घर में आग लग गई / बाल्टी से पानी डालकर आग बुझाई; तीर चलाया; दरवाज़ा खोलकर घर के अंदर गया; जादू से थाल आ गया; घड़े में कंकड़ डाले; दौड़ लगाई; ट्रॉफी उठाई।
 26. (v108) भाव वाक्य में लिखो (फूट-फूटकर रोई, ग़ुस्से से गरजा, डरकर, फुसफुसाकर कहा, हँस पड़ा) — चेहरा और आवाज़ दोनों वैसे ही होंगे।
 27. (v108) दो पात्रों का काम साफ़ लिखो — किसने, किसको, क्या: "किसान ने बकरी को कंधे पर उठाया", "राजा हाथी पर सवार हुआ", "भीम ने चोर को पटक दिया", "राजू और सोनू रस्सी खींचने लगे", "दादी ने राजू को गले लगाया", "राजू बैलगाड़ी में बैठकर चला", "सबने मिलकर पत्थर धकेला"। छूने वाली बात भी सीधी लिखो: "माँ ने राजू के आँसू पोंछे", "राजू पुल पार करने लगा", "पुल टूट गया और राजू नदी में गिर गया", "चूहा बिल में घुस गया", "राजू ने मीना पर रंग डाला", "राजू छाता खोलकर बारिश में चला"। दोनों के नाम "दिखें" में हों। एक किस्म के दो पात्र (दो लड़के, तीन चोर) बेझिझक लिखो।
+28. (v113) Sir की बनवाई तस्वीर वाले पात्र — [कलाकार] में "| id: <नाम>" लिखो तो पक्का वही पात्र:
+   बच्चे: ladka_kurta (सादा पीला कुर्ता), ladka_narangi (नारंगी कुर्ता — "पेड़ से लिपटा"/"गले" की असली तस्वीर भी), ladka_buta (पीली बूटेदार कमीज़), ladka4 (नारंगी टी-शर्ट, निक्कर),
+   ladka5 (सफ़ेद कमीज़, स्लेटी निक्कर — स्कूल), ladka_dhoti (गाँव का, पीला कुर्ता, धोती, गमछा), ladka_neeli (नीली कमीज़, जीन्स), ladki_peeli (पीली फ़्रॉक, चोटियाँ);
+   बड़े: naujawan1 (नीली कमीज़, जीन्स), naujawan2 (सफ़ेद कुर्ता-पजामा, मूँछ), naujawan3 (गाँव का, दाढ़ी, पीला कुर्ता, धोती, गमछा), shikshak (मास्टर जी, चश्मा, मूँछ), professor (प्रोफ़ेसर, स्वेटर, चश्मा),
+   gubbare_kaka (गुब्बारे वाले काका); बूढ़े: dada2 (शॉल), dada3 (गोल चश्मा, बंडी, धोती), dada4 (बनियान, धोती, गमछा), boodhi_garib (ग़रीब बूढ़ी अम्मा, सफ़ेद साड़ी).
+   अखाड़ा (v115): pahalwan (बड़ा पहलवान, मूँछ, लाल लंगोट), pahalwan_ladka (लड़का पहलवान, बनियान, लाल निक्कर), pahalwan_guru (बूढ़ा उस्ताद, भगवा बंडी, धोती)। किस्म "पहलवान" / "लड़का पहलवान" / "पहलवान गुरु" लिखो तो भी यही। जगह: अखाड़ा।
+   id न लिखो तो भी किस्म/उम्र से अपने-आप (बूढ़ा → dada2/3/4, मास्टर → shikshak, प्रोफ़ेसर → professor, बच्चे-जवान इन्हीं में से)। बच्चे "बैठा" = असली पालथी वाली तस्वीर।
+   नई जगहें (आड़ी और Shorts दोनों): क्रिकेट का मैदान, डाकघर, किराने की दुकान (दुकान), जंगल का रास्ता, मछुआरों का गाँव / समुद्र किनारा, बीच समुद्र, बर्फ़ीला गाँव, पक्के घर के बाहर (खपरैल वाला मकान), रात की गुफा।
+   जानवर: ऊँट (असली तस्वीर, बैठा भी), पिल्ला (किस्म "पिल्ला")। बोर्ड पर लिखावट: चीज़ें: बोर्ड(बीच-दाएँ, "सच्ची दुकान") या कहानी में — बोर्ड पर लिखा था "…"।
+
 v111 पक्के नियम (Sir: "हर line point-to-point, ताकि कल के दिन कोई गलती न हो") — ये सबसे ज़रूरी हैं:
 A. [कलाकार] में हर पात्र एक line: नाम | किस्म | रूप: … | पहचान: … | बदलाव: … | और नाम: …
    - किस्म = जानवर की जाति या इंसान का प्रकार (बंदर, घोड़ा, आदमी, औरत, लड़का, बूढ़ी अम्मा…).
@@ -804,6 +830,7 @@ P. सीख/सोच वाली line (कहानी से बाहर �
 1b | शब्द: … | दिखें: … | सिर्फ़ ये
 2 | …
 
+` + paatraPrompt(L) + `
 कहानी:
 ` + L.map((x, i) => `${i + 1}. ${x}`).join('\n');
   navigator.clipboard.writeText(p).then(() => toast('Prompt copy ✓ — Gemini/ChatGPT में डालें, जवाब "Director script" खाने में paste करें', 6000));
@@ -813,13 +840,226 @@ async function kalakaarBlock(fr) {
   const K = (fr && fr.kalakaar) || [];
   if (!K.length) return '';
   const img = async n => { const p = 'engine/gud_img/' + n + '.webp'; if (!n || !TREE.has(p)) return ''; try { return `<img src="${await imgURL(p)}" style="height:64px;vertical-align:middle;border-radius:6px">`; } catch (e) { return ''; } };
-  let rows = '';
+  let rows = ''; PKC = [];
   for (const k of K) {
     let hs = '';
     for (const x of k.hisse || []) hs += `<span style="display:inline-block;margin:2px 8px 2px 0">${await img(x.tasveer)} <b>line ${x.from}${x.to !== x.from ? '–' + x.to : ''}</b>${x.roop ? ': ' + esc(x.roop) : ''}</span>`;
-    rows += `<div style="padding:6px 0;border-bottom:1px solid #8883"><b>${esc(k.naam)}</b> <span class="muted">(${esc(k.kind || '')})</span>${k.pehchaan ? ` • पहचान: ${esc(k.pehchaan)}` : ''}<br>${hs}</div>`;
+    const pi = PKC.push(k) - 1, pk = PAATRA.some(z => z.naam === k.naam);
+    rows += `<div style="padding:6px 0;border-bottom:1px solid #8883"><b>${esc(k.naam)}</b> <span class="muted">(${esc(k.kind || '')})</span> ${k.mera ? '' : pk ? '⭐ पक्का' : `<button class="qa" onclick="pakkaKaro(${pi})">⭐ पक्का करो</button>`}${k.pehchaan ? ` • पहचान: ${esc(k.pehchaan)}` : ''}<br>${hs}</div>`;
   }
   return `<div class="card"><div class="blk"><h3>🎭 कलाकार सूची</h3><p class="muted">हर पात्र कब किस रूप में दिखेगा। बदलना हो तो Director script के [कलाकार] में "रूप: … | पहचान: … | बदलाव: 12 से …" लिखें, या उस line में "रूप: नाम=नया रूप", फिर दृश्य दोबारा बनाएँ।</p>${rows}</div></div>`;
+}
+// ---------------------------------------------------------------- v114 (Sir): 🧩 आवाज़ कई भागों में + ⭐ पक्के पात्र
+const AAW_SEC = 135, AAW_MIN = 120, AAW_MAX = 150, SHABD_SEC = 2.4;      // हर भाग 2–2.5 मिनट
+const aksharN = t => String(t || '').normalize('NFC').replace(/[^\p{L}\p{N}_\u0900-\u0963\u0966-\u097F]/gu, '');      // engine aawaz_bhaag.akshar जैसा ही
+function aawazVakya(txt) {                          // कहानी -> वाक्य [{t, line, naya (नई line से शुरू), khula (उद्धरण "…" बीच में खुला)}]
+  const out = []; let line = 0, khula = false;
+  for (const raw of String(txt || '').normalize('NFC').split('\n')) {
+    let s = raw.replace(/\*\*|__|`/g, '').trim().replace(/^#+\s*/, '');
+    if (!s || /^\[\s*(शीर्षक|title|कहानी|story|आकार|size|सवाल|question)\s*\]/i.test(s)) continue;
+    s = s.replace(/^\d+\s*[.)]?\s*(\[[A-Z]+\]\s*)?/, ''); if (!s) continue;
+    line++;
+    s.split(/(?<=[।?!…]["”’']?)\s+/).filter(x => x.trim()).forEach((t, j) => {
+      for (const c of t) { if (c === '“') khula = true; else if (c === '”') khula = false; else if (c === '"') khula = !khula; }
+      out.push({ t: t.trim(), line, naya: j === 0, khula, poora: /[।?!…]["”’']?$/.test(t.trim()) });
+    });
+    if (khula && !/["“]/.test(s)) khula = false;     // कहीं बंद करना भूल गए हों तो पूरी कहानी न अटके
+  }
+  return out;
+}
+const vSec = (V, a, b) => V.slice(a, b).reduce((n, v) => n + v.t.split(/\s+/).length, 0) / SHABD_SEC;
+function aawazKaato(V, a0 = 0, b0 = V.length) {      // कहाँ-कहाँ कटे: बराबर 2–2.5 मिनट, सिर्फ़ पूरे वाक्य पर, बोली के बीच नहीं -> [[a, b)…]
+  const n = b0 - a0, S = [0]; for (let i = 0; i < n; i++) S.push(S[i] + vSec(V, a0 + i, a0 + i + 1));
+  if (!n) return [];
+  if (S[n] <= AAW_MAX) return [[a0, b0]];
+  const best = Array(n + 1).fill(Infinity), prv = Array(n + 1).fill(0); best[0] = 0;
+  const lakshya = S[n] / Math.max(1, Math.round(S[n] / AAW_SEC));
+  for (let j = 1; j <= n; j++) for (let i = j - 1; i >= 0; i--) {
+    const d = S[j] - S[i]; if (d > AAW_MAX * 1.5 && i < j - 1) break;
+    const v = V[a0 + j - 1], ag = V[a0 + j];
+    let c = best[i] + ((d - lakshya) / 10) ** 2 + (d > AAW_MAX ? (d - AAW_MAX) * 5 : 0) + (d < AAW_MIN ? (AAW_MIN - d) * 0.6 : 0);
+    if (j < n) c += (v.khula ? 400 : 0) + (v.poora ? 0 : 300) + (ag && ag.naya ? 0 : 6);
+    if (c < best[j]) { best[j] = c; prv[j] = i; }
+  }
+  const out = []; for (let j = n; j > 0; j = prv[j]) out.unshift([a0 + prv[j], a0 + j]);
+  return out;
+}
+const bhText = (V, a, b) => V.slice(a, b).map((v, i) => (i ? (v.naya ? '\n' : ' ') : '') + v.t).join('');
+function aawazBanto(txt, purane) {                   // नए भाग; पहले से डली फ़ाइलें (text वही हो तो) अपनी जगह बनी रहें
+  const V = aawazVakya(txt), P = [], pos = [0]; V.forEach(v => pos.push(pos[pos.length - 1] + aksharN(v.t).length));
+  const sab = aksharN(V.map(v => v.t).join('')); let u = 0, dhoondh = 0;
+  const jod = (a, b) => aawazKaato(V, a, b).forEach(([x, y]) => P.push({ a: x, b: y }));
+  for (const o of purane || []) {
+    const k = aksharN(o.text); if (!k || !(o.f || o.file)) continue;
+    const q = sab.indexOf(k, dhoondh), a = q < 0 ? -1 : pos.indexOf(q), b = q < 0 ? -1 : pos.indexOf(q + k.length);
+    if (a < u || b <= a) continue;
+    if (a > u) jod(u, a);
+    P.push({ a, b, f: o.f, file: o.file, sec: o.sec }); u = b; dhoondh = q + k.length;
+  }
+  if (u < V.length) jod(u, V.length);
+  return { V, P };
+}
+let BHG = {};                                          // खुला हुआ: {key: {V, P, slug}}   key = 'new' (नई कहानी का form) या slug
+const bhGinti = slug => { for (const p of TREE) { const m = p.startsWith('full/' + slug + '/aawaz/_') && p.match(/\/_(\d+)of(\d+)$/); if (m) return [+m[1], +m[2]]; } return null; };
+const bhAudio = slug => { const g = bhGinti(slug); return g && g[0] ? g[0] === g[1] : [...TREE].some(p => p.startsWith('full/' + slug + '/audio.')); };
+const bhMinute = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+function bhChetavni(G) {                               // हर भाग की रफ़्तार बाकी से मिलाओ + वही फ़ाइल दो जगह
+  const R = G.P.map(p => p.sec ? p.sec / Math.max(1, vSec(G.V, p.a, p.b)) : 0), ok = R.filter(Boolean).sort((a, b) => a - b), m = ok.length ? ok[ok.length >> 1] : 1;
+  return G.P.map((p, i) => {
+    if (!R[i]) return '';
+    const dup = p.f && G.P.findIndex((q, j) => j < i && q.f && q.f.name === p.f.name && q.f.size === p.f.size);
+    if (dup >= 0 && dup !== undefined && dup !== null && dup !== false) return `यही फ़ाइल भाग ${dup + 1} में भी डली है`;
+    const x = ok.length > 2 ? R[i] / m : R[i];
+    return x > 1.35 ? 'text के हिसाब से लंबी — कोई line दोहराई गई या फ़ाइल किसी और भाग की? सुन लें' : x < 0.68 ? 'text के हिसाब से छोटी — कोई line छूटी या फ़ाइल किसी और भाग की? सुन लें' : '';
+  });
+}
+function bhDikhao(key) {
+  const el = $('bhg-' + key), G = BHG[key]; if (!el || !G) return;
+  const W = bhChetavni(G), n = G.P.length, aaye = G.P.filter(p => p.f || p.file).length;
+  let h = `<p><b>${n} भाग</b> • ${aaye}/${n} की आवाज़ आ गई. हर भाग का text copy करके AI Studio में अलग-अलग बनाएँ. <span class="muted">कट सिर्फ़ पूरे वाक्य पर है.</span></p>
+    <label>एक साथ कई फ़ाइलें (नाम के क्रम से भाग 1, 2, 3… में लगेंगी)</label><input type="file" multiple accept="audio/*,video/mp4" onchange="bhSab('${key}', this.files)">`;
+  G.P.forEach((p, i) => {
+    const s = vSec(G.V, p.a, p.b), l1 = G.V[p.a].line, l2 = G.V[p.b - 1].line, nm = p.f ? p.f.name : p.file ? 'save हुई ✓' : '';
+    h += `<div class="chk ${nm ? 'ok' : 'need'}"><b>भाग ${i + 1}</b> • line ${l1}–${l2} • लगभग ${bhMinute(s)}${p.sec ? ` • फ़ाइल ${bhMinute(p.sec)}` : ''}${nm ? ' • ✅ ' + esc(nm) : ' • ⏸️ आवाज़ बाकी'}
+      ${W[i] ? `<br>⚠️ ${W[i]}` : ''}<br><span class="muted">${esc(G.V[p.a].t.split(' ').slice(0, 9).join(' '))} … ${esc(G.V[p.b - 1].t.split(' ').slice(-9).join(' '))}</span>
+      <div class="row"><button class="ghost" onclick="bhCopy('${key}',${i})">📋 भाग ${i + 1} का text copy</button>
+      <input type="file" accept="audio/*,video/mp4" onchange="bhFile('${key}',${i},this.files[0])">
+      ${i ? `<button class="qa" title="आवाज़ ऊपर वाले भाग से बदलो" onclick="bhBadlo('${key}',${i},${i - 1})">⬆️ आवाज़ ऊपर</button>` : ''}${i < n - 1 ? `<button class="qa" title="आवाज़ नीचे वाले भाग से बदलो" onclick="bhBadlo('${key}',${i},${i + 1})">⬇️ आवाज़ नीचे</button>` : ''}
+      ${i < n - 1 ? `<button class="qa" title="आख़िरी वाक्य अगले भाग में" onclick="bhKat('${key}',${i},-1)">➖ वाक्य</button><button class="qa" title="अगले भाग का पहला वाक्य इसमें" onclick="bhKat('${key}',${i},1)">➕ वाक्य</button>` : ''}</div></div>`;
+  });
+  if (key !== 'new') h += `<div class="row"><button class="ghost" onclick="bhSave('${key}', true)">💾 सिर्फ़ Save</button> <button onclick="bhSave('${key}')">🎞️ Save करके video बनाओ</button>${G.saved ? ` <button class="ghost" onclick="bhHatao('${key}')">🗑️ सब भाग हटाओ</button>` : ''}</div>`;
+  else h += `<p class="muted">Save नीचे वाले दोनों बटनों से होगा (कहानी के साथ).</p>`;
+  el.innerHTML = h;
+}
+function bhKholo(key, txt, purane, saved) {
+  const { V, P } = aawazBanto(txt, purane); if (!V.length) return toast('पहले कहानी डालें');
+  BHG[key] = { V, P, saved: !!saved, akshar: aksharN(V.map(v => v.t).join('')) }; bhDikhao(key);
+}
+function bhPurane(key) { const G = BHG[key]; return G ? G.P.map(p => ({ text: bhText(G.V, p.a, p.b), f: p.f, file: p.file, sec: p.sec })) : []; }
+function bhNaya() { bhKholo('new', $('fText').value, bhPurane('new')); }
+function bhCopy(key, i) { const G = BHG[key], p = G.P[i]; navigator.clipboard.writeText(bhText(G.V, p.a, p.b)).then(() => toast(`भाग ${i + 1} का text copy ✓`)); }
+const bhLambai = f => new Promise(r => { try { const a = new Audio(), u = URL.createObjectURL(f), z = s => { URL.revokeObjectURL(u); r(isFinite(s) && s > 0 ? s : 0); }; a.preload = 'metadata'; a.onloadedmetadata = () => z(a.duration); a.onerror = () => z(0); setTimeout(() => r(0), 8000); a.src = u; } catch (e) { r(0); } });
+async function bhFile(key, i, f) {
+  if (!f) return; if (f.size > 95 * 1024 * 1024) return toast('हर फ़ाइल 95 MB से छोटी हो (mp3 चलेगा)', 5000);
+  const p = BHG[key].P[i]; p.f = f; p.file = null; p.sec = await bhLambai(f); BHG[key].kachcha = 1; bhDikhao(key);
+}
+async function bhSab(key, files) {
+  const F = [...files].sort((a, b) => a.name.localeCompare(b.name, 'hi', { numeric: true })), P = BHG[key].P;
+  if (F.length > P.length) toast(`${F.length} फ़ाइलें चुनीं पर भाग ${P.length} हैं — पहली ${P.length} ही लगीं, क्रम देख लें`, 7000);
+  for (let i = 0; i < Math.min(F.length, P.length); i++) await bhFile(key, i, F[i]);
+}
+function bhBadlo(key, i, j) { const P = BHG[key].P; for (const k of ['f', 'file', 'sec']) [P[i][k], P[j][k]] = [P[j][k], P[i][k]]; BHG[key].kachcha = 1; bhDikhao(key); }
+function bhKat(key, i, d) {                             // कट आगे/पीछे: दोनों भागों का text बदलता है, इसलिए उनकी आवाज़ दोबारा चाहिए
+  const P = BHG[key].P, p = P[i], q = P[i + 1]; if (d < 0 ? p.b - p.a < 2 : q.b - q.a < 2) return toast('इस भाग में एक ही वाक्य बचा है');
+  if ((p.f || p.file || q.f || q.file) && !confirm(`कट बदलने से भाग ${i + 1} और ${i + 2} का text बदलेगा — उनकी डली आवाज़ हटेगी. बदलें?`)) return;
+  p.b += d; q.a += d; for (const x of [p, q]) { x.f = x.file = null; x.sec = 0; } BHG[key].kachcha = 1; bhDikhao(key);
+}
+async function ekCommit(add, hatao, msg) {              // कई फ़ाइलें एक ही commit में (आधी न जाएँ). add: [{path, b64}]
+  const blobs = []; for (const x of add) blobs.push({ path: x.path, mode: '100644', type: 'blob', sha: (await api('/git/blobs', { method: 'POST', body: JSON.stringify({ content: x.b64, encoding: 'base64' }) })).sha });
+  for (let k = 1; ; k++) {
+    try {
+      const head = (await api('/git/ref/heads/' + CFG.branch)).object.sha, com = await api('/git/commits/' + head), tr = await api('/git/trees/' + com.tree.sha + '?recursive=1');
+      const hai = new Set((tr.tree || []).map(e => e.path)), nayi = new Set(add.map(x => x.path));
+      const gone = [...hai].filter(p => hatao(p) && !nayi.has(p) && (tr.tree.find(e => e.path === p) || {}).type === 'blob').map(path => ({ path, mode: '100644', type: 'blob', sha: null }));
+      if (!blobs.length && !gone.length) return;
+      const nt = await api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: com.tree.sha, tree: blobs.concat(gone) }) });
+      const nc = await api('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: nt.sha, parents: [head] }) });
+      await api('/git/refs/heads/' + CFG.branch, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha, force: false }) });
+      gone.forEach(x => TREE.delete(x.path)); add.forEach(x => TREE.add(x.path)); return;
+    } catch (e) { if (k >= 4) throw e; await new Promise(r => setTimeout(r, 1500 * k)); }
+  }
+}
+const fileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+async function bhBhejo(key, slug) {                     // भाग + aawaz.json एक ही commit में. इससे कोई video शुरू नहीं होती
+  const G = BHG[key], d = 'full/' + slug + '/', ts = Date.now(), add = [], rakho = new Set(), B = [];
+  for (let i = 0; i < G.P.length; i++) {
+    const p = G.P[i]; let file = p.file || null;
+    if (p.f) { file = `${ts}-${i + 1}.${(p.f.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3'}`; toast(`⏳ भाग ${i + 1}/${G.P.length} जा रहा है…`, 20000); add.push({ path: d + 'aawaz/' + file, b64: await fileB64(p.f) }); }
+    if (file) rakho.add(d + 'aawaz/' + file);
+    B.push({ text: bhText(G.V, p.a, p.b), file, sec: Math.round((p.sec || 0) * 10) / 10 });
+  }
+  const aaye = B.filter(x => x.file).length;
+  add.push({ path: d + 'aawaz.json', b64: textToB64(JSON.stringify({ v: 1, bhaag: B }, null, 1)) }, { path: d + `aawaz/_${aaye}of${B.length}`, b64: textToB64('1') });
+  await ekCommit(add, p => p.startsWith(d + 'aawaz/') && !rakho.has(p), `[सिर्फ़ सेव] पूरी कहानी ${slug}: आवाज़ के भाग ${aaye}/${B.length}`);
+  G.P.forEach((p, i) => { p.file = B[i].file; p.f = null; }); G.saved = true; G.kachcha = 0;
+  return aaye === B.length;
+}
+async function bhSave(slug, sirfSave) {
+  const G = BHG[slug]; if (!G.P.some(p => p.f || p.file)) return toast('पहले कम से कम एक भाग की आवाज़ चुनें');
+  try {
+    const poori = await bhBhejo(slug, slug); bhDikhao(slug);
+    if (sirfSave) return toast('💾 आवाज़ के भाग save ✓ — कुछ नहीं बन रहा' + (poori ? '' : ' (बाकी भाग बाद में डालें)'), 7000);
+    if (!poori) return toast('Save ✓ — पर कुछ भाग बाकी हैं, इसलिए video शुरू नहीं की. सारे भाग आने पर फिर दबाएँ', 8000);
+    await qReq(TREE.has('full/' + slug + '/script.json') ? 'rerender' : 'add', slug); QPEND[slug] = 'add'; await qKick();
+    toast('सारे भाग ✓ — कतार में: बारी आने पर इन्हीं को जोड़कर video', 7000); openFull(slug);
+  } catch (e) { toast('Save नहीं हुआ: ' + e.message, 7000); }
+}
+async function bhSaaf(slug) { if ([...TREE].some(p => p === `full/${slug}/aawaz.json` || p.startsWith(`full/${slug}/aawaz/`))) await ekCommit([], p => p === `full/${slug}/aawaz.json` || p.startsWith(`full/${slug}/aawaz/`), `[सिर्फ़ सेव] पूरी कहानी ${slug}: आवाज़ के भाग हटाए`); delete BHG[slug]; }
+async function bhHatao(slug) {
+  if (!confirm('इस कहानी के आवाज़ के सारे भाग हटाएँ?')) return;
+  try { await bhSaaf(slug); toast('भाग हट गए ✓'); openFull(slug); } catch (e) { toast('नहीं हटे: ' + e.message, 6000); }
+}
+async function bhBlock(slug) {                          // कहानी के page पर: कहानी बदली हो तो जिस भाग का text वही है वह बना रहे
+  const d = 'full/' + slug + '/'; let txt = ''; try { txt = (await getText(d + 'script_text.txt')).text; } catch (e) { return ''; }
+  const M = TREE.has(d + 'aawaz.json') ? await getJSON(d + 'aawaz.json') : null, G = BHG[slug], pur = M && M.bhaag ? M.bhaag : null;
+  const V = aawazVakya(txt), ak = aksharN(V.map(v => v.t).join(''));
+  const kaam = G && G.akshar === ak && (G.kachcha || G.P.some(p => p.f));         // अभी चुनी पर save न हुई फ़ाइलें page 🔄 होने पर न खोएँ
+  const badli = pur && aksharN(pur.map(x => x.text).join('')) !== ak;
+  if (pur && !kaam) { const z = aawazBanto(txt, pur); BHG[slug] = { ...z, saved: true, akshar: ak }; }
+  AAWTXT[slug] = txt;
+  return `<details ${pur || kaam ? 'open' : ''}><summary>🧩 आवाज़ कई भागों में (हर भाग 2–2.5 मिनट) — लंबी कहानी में AI Studio की आवाज़ नहीं भटकती</summary>${badli ? '<div class="chk need">⚠️ कहानी बदल गई है — जिन भागों का text वही है उनकी आवाज़ बनी रही, बाकी दोबारा डालें</div>' : ''}
+    <div id="bhg-${slug}">${pur || kaam ? '' : `<button class="ghost" onclick="bhKholo('${slug}', AAWTXT['${slug}'])">🧩 भागों में बाँटो</button>`}</div></details>`;
+}
+let AAWTXT = {};
+// ⭐ पक्के पात्र — story/pakke_paatra.json. website फ़ाइल सीधे नहीं बदलती: माँग full/_qin में (कतार), engine लिखता है
+let PAATRA = [], PKC = [];
+async function loadPaatra() { PAATRA = TREE.has('story/pakke_paatra.json') ? ((await getJSON('story/pakke_paatra.json')) || {}).paatra || [] : []; }
+async function paatraBhejo(kaam, paatra) {
+  await putFile(`full/_qin/${Date.now()}-paatra-${Math.random().toString(36).slice(2, 8)}`, textToB64(JSON.stringify({ kaam, paatra })), `[सिर्फ़ सेव] पक्के पात्र: ${kaam} ${paatra.naam}`);
+  const i = PAATRA.findIndex(z => z.naam === (paatra.purana || paatra.naam) && z.kism === (paatra.purani_kism || paatra.kism)); const { purana, purani_kism, ...x } = paatra;
+  if (kaam === 'hatao') { if (i >= 0) PAATRA.splice(i, 1); } else if (i >= 0) PAATRA[i] = x; else PAATRA.push(x);
+  await qKick(); renderPaatra();
+}
+function pkSe(k) {                                      // कलाकार सूची की एक row -> पक्का पात्र (सबसे ज़्यादा lines वाली तस्वीर)
+  const g = {}; (k.hisse || []).forEach(x => { if (x.tasveer && typeof x.tasveer === 'string') g[x.tasveer] = (g[x.tasveer] || 0) + x.to - x.from + 1; });
+  const t = Object.keys(g).sort((a, b) => g[b] - g[a])[0] || '', x = { naam: k.naam, kism: k.kind || '', id: k.id };
+  if (k.insaan) { if (t) x.tasveer = t; if (k.pehchaan) x.pehchaan = k.pehchaan; }
+  else { const p = /^अपने-आप/.test(k.pehchaan || '') ? '' : k.pehchaan; const r = p || k.rang_nap; if (r) x.pehchaan = r; }
+  return x;
+}
+async function pakkaKaro(i) {
+  const x = pkSe(PKC[i]);
+  if (!confirm(`"${x.naam}" (${x.kism}) को पक्का करें?\nआगे हर कहानी में इसी रूप में आएगा${x.pehchaan ? ' — ' + x.pehchaan : ''}. (नाम और किस्म दोनों मिलने पर ही)`)) return;
+  try { await paatraBhejo('rakho', x); toast(`⭐ ${x.naam} पक्का ✓ (कतार से 1–2 मिनट में save)`, 6000); } catch (e) { toast('नहीं हुआ: ' + e.message, 6000); }
+}
+async function renderPaatra() {
+  const el = $('paatraList'); if (!el) return;
+  const img = async n => { const p = 'engine/gud_img/' + n + '.webp'; if (!n || !TREE.has(p)) return ''; try { return `<img src="${await imgURL(p)}" style="height:64px;vertical-align:middle;border-radius:6px">`; } catch (e) { return ''; } };
+  let h = '';
+  for (let i = 0; i < PAATRA.length; i++) { const z = PAATRA[i];
+    h += `<div style="padding:6px 0;border-bottom:1px solid #8883">${await img(z.tasveer)} <b>${esc(z.naam)}</b> <span class="muted">(${esc(z.kism)})</span>${(z.aur_naam || []).length ? ' • और नाम: ' + esc(z.aur_naam.join(', ')) : ''}${z.pehchaan ? ' • ' + esc(z.pehchaan) : ''}
+      <button class="qa" onclick="paatraBadlo(${i})">✏️</button><button class="qa del" onclick="paatraHatao(${i})">🗑️</button></div>`; }
+  el.innerHTML = h || '<p class="muted">अभी कोई नहीं. कहानी के page पर "🎭 कलाकार सूची" में ⭐ पक्का करो दबाएँ, या नीचे से जोड़ें.</p>';
+}
+let PKI = -1;
+function paatraBadlo(i) { PKI = i; const z = PAATRA[i]; $('pkNaam').value = z.naam; $('pkKism').value = z.kism; $('pkAur').value = (z.aur_naam || []).join(', '); $('pkId').value = z.id || ''; $('pkPeh').value = z.pehchaan || ''; $('pkSaveBtn').textContent = '💾 बदलाव Save'; }
+function paatraSaaf() { PKI = -1; for (const k of ['pkNaam', 'pkKism', 'pkAur', 'pkId', 'pkPeh']) $(k).value = ''; $('pkSaveBtn').textContent = '💾 Save'; }
+async function paatraSave() {
+  const g = k => $(k).value.trim(), o = PKI >= 0 ? PAATRA[PKI] : null;
+  if (!g('pkNaam') || !g('pkKism')) return toast('नाम और किस्म दोनों लिखें (जैसे: मंकू — बंदर)');
+  if (/[^A-Za-z0-9_]/.test(g('pkId'))) return toast('id में सिर्फ़ अंग्रेज़ी अक्षर/नंबर (जैसे monkey_1, dada3)');
+  const x = { naam: g('pkNaam'), kism: g('pkKism') }, aur = g('pkAur').split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  if (aur.length) x.aur_naam = aur; if (g('pkId')) x.id = g('pkId'); if (g('pkPeh')) x.pehchaan = g('pkPeh');
+  if (o) { if (o.tasveer && (o.id || '') === (x.id || '')) x.tasveer = o.tasveer; if (o.roop) x.roop = o.roop; x.purana = o.naam; x.purani_kism = o.kism; }
+  try { await paatraBhejo('rakho', x); paatraSaaf(); toast('💾 Save ✓ — कतार से 1–2 मिनट में पक्का. कोई video शुरू नहीं हुई', 6000); } catch (e) { toast('नहीं हुआ: ' + e.message, 6000); }
+}
+async function paatraHatao(i) {
+  const z = PAATRA[i]; if (!confirm(`"${z.naam}" को पक्के पात्रों से हटाएँ? (बनी videos पर असर नहीं)`)) return;
+  try { await paatraBhejo('hatao', { naam: z.naam, kism: z.kism }); toast('हटाया ✓'); } catch (e) { toast('नहीं हटा: ' + e.message, 6000); }
+}
+function paatraPrompt(L) {                              // Director prompt में: इस कहानी में आए पक्के पात्र
+  const t = L.join(' '), P = PAATRA.filter(z => [z.naam, ...(z.aur_naam || [])].some(n => new RegExp('(^|[^\\u0900-\\u097F])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\u0900-\\u097F])').test(t)));
+  return P.length ? `\nपक्के पात्र (मेरे channel के — नाम और किस्म यही लिखो, रूप मत बदलो):\n` + P.map(z => `${z.naam} | ${z.kism}${z.id ? ' | id: ' + z.id : ''}${z.pehchaan ? ' | पहचान: ' + z.pehchaan : ''}${(z.aur_naam || []).length ? ' | और नाम: ' + z.aur_naam.join(', ') : ''}`).join('\n') + '\n' : '';
 }
 // v109 (Sir): ✂️ Shorts — पूरी कहानी के पार्ट (हर पार्ट 1–1.5 मिनट), हुक/"अब तक" बदलकर Save, फिर एक बटन से सब
 let SHP = null;
@@ -957,6 +1197,7 @@ async function uploadFullAudio(slug, sirfSave) {      // v113 L1203: "💾 स�
   const d = 'full/' + slug + '/';
   toast('⏳ Upload हो रहा है…', 8000);
   try {
+    await bhSaaf(slug);                                  // v114: एक फ़ाइल डाली = पुराने भाग हटे
     for (const p of [...TREE].filter(p => p.startsWith(d + 'audio.') && p !== d + 'audio.' + ext)) await delFile(p, 'पुरानी आवाज़ हटाई');
     const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
     await putFile(d + 'audio.' + ext, b64, (sirfSave ? '[सिर्फ़ सेव] ' : '') + `पूरी कहानी ${slug}: आवाज़`);
@@ -1321,7 +1562,7 @@ function go(v, folder) {
       (sb ? ` <span class="boxed" style="margin-left:10px"><button class="qa" title="box का नाम बदलो" onclick="renameBox(event,'${FOLDER}')">✏️ नाम</button>${FOLDER === 'full' ? '' : `<button class="qa" title="box हटाओ" onclick="delBox(event,'${FOLDER}')">🗑️</button>`}</span>` : '');
     for (const id of ['newCard', 'fullForm', 'vidForm']) $(id).classList.add('hide');
     $('addBtn').textContent = sb && sb.from_video ? '➕ वीडियो से कहानी' : isSec(FOLDER) ? '➕ नई कहानी' : '➕ अपनी script डालो'; $('addBtn').classList.toggle('hide', FOLDER === 'sab'); renderFolder(); }
-  if (v === 'tools') { loadRuns(); loadLongs(); loadVoiceLog(); }
+  if (v === 'tools') { loadRuns(); loadLongs(); loadVoiceLog(); renderPaatra(); }
   window.scrollTo(0, 0);
 }
 function backToFolder() { go('folder', DET && DET.kind === 'full' ? secOf(DET.slug) : (DET && DET.n > MAP.length ? 'others' : 'ramayan')); }
@@ -1332,7 +1573,7 @@ function toggleAdd() {
     const khul_ = $('fullForm').classList.contains('hide');
     if (khul_) {                                   // v113 L1203 (Sir): "नई कहानी" पर पुरानी script नहीं — सब खाली
       ['fTitle', 'fStory', 'fQ', 'fText', 'fDir', 'fSlug'].forEach(k => { if ($(k)) $(k).value = ''; });
-      if ($('fAud')) $('fAud').value = ''; try { dirLive(); } catch (e_) { }
+      if ($('fAud')) $('fAud').value = ''; delete BHG['new']; $('bhg-new').innerHTML = ''; try { dirLive(); } catch (e_) { }
     }
     $('fBox').innerHTML = boxOpts(FOLDER, true); boxOrient(); $('fullForm').classList.toggle('hide'); return; }
   $('newCard').classList.toggle('hide');
@@ -1355,13 +1596,13 @@ function stat(prefix, running) {
 const pill = x => `<span class="st ${x[0]}">${x[1]}</span>`;
 function partStat(n) { return stat('episodes/' + pad(n) + '/', jobBusy('render-' + n) || jobBusy('voice-' + n)); }
 function fullStat(slug) {                         // v112 L1167 (Sir): सच्ची हालत — line (GitHub) से, अंदाज़े से नहीं
-  const pre = 'full/' + slug + '/', has = f => TREE.has(pre + f), audio = [...TREE].some(p => p.startsWith(pre + 'audio.'));
+  const pre = 'full/' + slug + '/', has = f => TREE.has(pre + f), audio = bhAudio(slug), bg = bhGinti(slug);
   const Q = QS || { q: [] }, cur = Q.cur && Q.cur.slug === slug && !Q.cur.result ? Q.cur : null;
   const pos = (Q.q || []).filter(x => !(Q.cur && Q.cur.slug === x)).indexOf(slug), pend = qPending()[slug];
   const can = (Q.cancelled || []).find(x => x.slug === slug), bad = (Q.failed || []).find(x => x.slug === slug);
   const DO = { stage: 'दृश्य', voice: 'आवाज़', render: 'video', remake: 'वीडियो से कहानी', shorts: 'Shorts', shorts_plan: 'Shorts योजना', fix: 'सुधार' };
   let s_ = has('script.json') ? ['ok', '✅ तैयार'] : has('script_text.txt') ? ['no', '⏸️ दृश्य बाकी'] : ['no', '— नहीं'];
-  let a_ = audio ? ['ok', '✅ डल गई'] : ['no', '— बाकी (न डाली तो AI बनाएगा)'];
+  let a_ = bg && bg[0] ? (audio ? ['ok', `✅ ${bg[1]} भाग`] : ['no', `🧩 भाग ${bg[0]}/${bg[1]} आए`]) : audio ? ['ok', '✅ डल गई'] : ['no', '— बाकी (न डाली तो AI बनाएगा)'];
   let v_ = has('output.json') ? ['ok', '✅ तैयार'] : ['no', '—'];
   if (cur) {
     const w = DO[cur.do] || cur.do;
@@ -1534,8 +1775,27 @@ function quickBtns(it) {
     const b = (k, lab, tip) => `<button class="qa" title="${tip} copy" onclick="quickCopy(event,'${pre}','${k}')">${lab}</button>`;
     h += b('title', 'T', 'Title') + b('desc', 'D', 'Description') + b('tags', '#', 'Tags') + b('ig', 'IG', 'Insta Caption') + b('tts', '📝', 'Text');
   }
+  const bh_ = !it.slug && /^\d+$/.test(String(it.num)) ? +it.num : 0, pk_ = it.slug || 'bhaag-' + bh_, pd_ = (SECS.posted || {})[pk_];          // v115 (Sir): post हो गई का निशान
+  if (st.v[0] === 'ok') h += `<span class="sep"></span><button class="qa" title="${pd_ ? 'post हुई: ' + esc(pd_) + ' — निशान हटाओ' : 'post कर दी? निशान लगाओ'}" onclick="postNishan(event,'${pk_}')">${pd_ ? '✅ post' : '☐ post'}</button>`;
+  if (bh_ && (st.audio || st.v[0] === 'ok')) h += `<button class="qa del" title="इस भाग की video और आवाज़ हटाओ (script रहेगी)" onclick="delBhaag(event,${bh_})">🗑️</button>`;
   if (it.slug) h += `<span class="sep"></span><button class="qa" title="नाम बदलो" onclick="renameStory(event,'${it.slug}')">✏️</button><button class="qa" title="box बदलो" onclick="moveStory(event,'${it.slug}')">📦</button><button class="qa del" title="पूरी हटाओ" onclick="delStory(event,'${it.slug}')">🗑️</button>`;
   return `<span class="c-a" onclick="event.stopPropagation()">${h}</span>`;
+}
+async function postNishan(ev, k) {
+  ev.stopPropagation();
+  try { await saveSecs(c => { c.posted = c.posted || {}; if (c.posted[k]) delete c.posted[k]; else c.posted[k] = new Date().toLocaleDateString('hi-IN'); }, '[सिर्फ़ सेव] post निशान: ' + k); renderFolder(); }
+  catch (e) { toast('नहीं हुआ: ' + e.message, 6000); }
+}
+async function delBhaag(ev, n) {                       // v115 (Sir): भाग की video + आवाज़ हटाओ, script बनी रहे
+  ev.stopPropagation(); const d = 'episodes/' + pad(n) + '/';
+  if (jobBusy('render-' + n) || jobBusy('voice-' + n)) return toast('यह भाग अभी बन रहा है — पूरा होने पर हटाएँ');
+  if (!confirm(`भाग ${n} की video और आवाज़ GitHub से हमेशा के लिए हटाएँ? (script रहेगी, YouTube पर कुछ नहीं बदलेगा)`)) return;
+  try {
+    const out = TREE.has(d + 'output.json') ? await getJSON(d + 'output.json') : null, url = Object.values((out && out.assets) || {})[0] || '', tag = (url.match(/releases\/download\/([^/]+)\//) || [])[1];
+    if (tag && new RegExp('(^|\\D)0*' + n + '$').test(decodeURIComponent(tag))) { const rel = await api('/releases/tags/' + tag).catch(() => null); if (rel) { await api('/releases/' + rel.id, { method: 'DELETE' }); await api('/git/refs/tags/' + tag, { method: 'DELETE' }).catch(() => {}); } }
+    await ekCommit([{ path: d + 'hataya.txt', b64: textToB64('1') }], p => p.startsWith(d) && /\/(audio\.[a-z0-9]+|voice\.wav|timing\.json|output\.json|error\.json)$/.test(p), `[सिर्फ़ सेव] भाग ${n}: video और आवाज़ हटाई`);
+    delete QC[d]; toast(`भाग ${n} की video और आवाज़ हटी ✓`); renderFolder();
+  } catch (e) { toast('नहीं हटी: ' + e.message, 6000); }
 }
 // ---- v83 L417: कहानियों की line (queue) — GitHub पर एक के बाद एक, website बंद हो तब भी
 let QS = { q: [], failed: [], done: [] }, QPEND = {};
@@ -1721,7 +1981,8 @@ async function openFull(slug, silent) {
     TREE.has(d + 'check.json') ? getJSON(d + 'check.json') : null, TREE.has(d + 'frame_check.json') ? getJSON(d + 'frame_check.json') : null,
     TREE.has(d + 'output.json') ? getJSON(d + 'output.json') : null, TREE.has(d + 'error.json') ? getJSON(d + 'error.json') : null,
     TREE.has(d + 'status.json') ? getJSON(d + 'status.json') : null]);
-  const vb = sj && sj.voice && sj.voice.by === 'ai' ? 'AI आवाज़' : (st.audio ? 'आपकी आवाज़' : '');
+  const bhB = await bhBlock(slug), bhG = bhGinti(slug), bhHai = bhG && bhG[0];
+  const vb = bhHai ? 'आपकी आवाज़ (भागों में)' : sj && sj.voice && sj.voice.by === 'ai' ? 'AI आवाज़' : (st.audio ? 'आपकी आवाज़' : '');
   const title = sc ? sc.title : titleOf(slug);
   $('dName').textContent = title;
   let h = `<div class="card"><h2>${esc(title)}</h2>`;
@@ -1730,12 +1991,12 @@ async function openFull(slug, silent) {
   h += `<div class="card">${downloadBlock(out)}${textsBlock(sc)}</div>` + await kalakaarBlock(fr) + await shortsBlock(slug, sc, out) + bibleBlock(bib);
   if (sc) {
     h += `<div class="card"><div class="blk"><h3>🎙️ 4. आवाज़</h3>` + copyBox('पूरी कहानी (आवाज़ के लिए)', sc.lines.map(l => l.text).join('\n')) +
-      `${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है। बदलनी हो तो नई file डालें:</p>` : `<p><button data-job="full-v-${slug}" onclick="fullJob('${slug}','voice')">🎙️ AI से पूरी आवाज़ बनाओ (फिर video)</button></p>${jobDiv('full-v-' + slug)}`}
-      <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button onclick="uploadFullAudio('${slug}')">⬆️ Upload और Video बनाओ</button></div></div></div>`;
+      `${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है। बदलनी हो तो नई file डालें:</p>` : bhHai ? `<p>🧩 भाग ${bhG[0]}/${bhG[1]} आए — सारे आने पर video बनेगी (AI आवाज़ नहीं बनेगी)</p>` : `<p><button data-job="full-v-${slug}" onclick="fullJob('${slug}','voice')">🎙️ AI से पूरी आवाज़ बनाओ (फिर video)</button></p>${jobDiv('full-v-' + slug)}`}
+      <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button class="ghost" onclick="uploadFullAudio('${slug}', true)">💾 सिर्फ़ Save</button> <button onclick="uploadFullAudio('${slug}')">⬆️ Upload और Video बनाओ</button></div>${bhB}</div></div>`;
   }
   else if (TREE.has(d + 'script_text.txt')) {             // v112 L1169 (Sir): दृश्य से पहले / रुकने के बाद भी आवाज़ डाल सकें
     h += `<div class="card"><div class="blk"><h3>🎙️ 4. आवाज़</h3>${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है — दृश्य बनते ही इसी से video। बदलनी हो तो नई file डालें:</p>` : '<p>अपनी आवाज़ अभी डाल दें — दृश्य बनते ही इसी से video अपने-आप बनेगी। न डाली तो AI आवाज़ बनेगी।</p>'}
-      <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button class="ghost" onclick="uploadFullAudio('${slug}', true)">💾 सिर्फ़ Save</button> <button onclick="uploadFullAudio('${slug}')">🎞️ आवाज़ Save करके video बनाओ</button></div></div></div>`;
+      <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button class="ghost" onclick="uploadFullAudio('${slug}', true)">💾 सिर्फ़ Save</button> <button onclick="uploadFullAudio('${slug}')">🎞️ आवाज़ Save करके video बनाओ</button></div>${bhB}</div></div>`;
   }
   h += await dirBlock(slug);
   h += `<div class="card"><div class="blk"><h3>🔍 5. जाँच</h3>` + hookBlock(ck);
@@ -1758,7 +2019,7 @@ async function openFull(slug, silent) {
       <button class="ghost" onclick="editFullStory('${slug}')">✏️ Script बदलो</button>
       <button class="ghost" data-job="full-${slug}" onclick="fullJob('${slug}','stage')">🎬 दृश्य दोबारा बनाओ</button>
       ${st.audio ? `<button class="ghost" data-job="full-${slug}" onclick="fullJob('${slug}','render','1')">${ck && ck.status !== 'ready' ? '⚠️ फिर भी video बनाओ' : '🔁 Video दोबारा बनाओ'}</button>` : ''}</div>${jobDiv('full-' + slug)}</div></div>`;
-  setBody(h); updateJobs();
+  setBody(h); bhDikhao(slug); updateJobs();
 }
 async function editFullStory(slug) {
   try {
@@ -1780,14 +2041,14 @@ async function refresh() {
     const [map, tree] = await Promise.all([getJSON('story/story_map.json'), api('/git/trees/' + CFG.branch + '?recursive=1')]);
     MAP = map || []; TREE = new Set(tree.tree.map(x => x.path)); SHA = Object.fromEntries(tree.tree.map(x => [x.path, x.sha]));
     if (TREE.has('full/_made.json')) FMADE = (await getJSON('full/_made.json')) || {};
-    QPEND = {}; await loadQueue().catch(() => {});
+    QPEND = {}; await loadQueue().catch(() => {}); await loadPaatra().catch(() => {});
     if (TREE.has('sections.json')) { const sj = await getJSON('sections.json'); if (sj && sj.sections) SECS = { items: {}, titles: {}, ...sj }; }
   } catch (e) { $('folders').innerHTML = `<p class="muted">Repo नहीं खुला: ${esc(e.message)} — Settings जाँचें।</p>`; return; }
   getText('engine/version.txt').then(r => $('ver').textContent = 'v' + SITE_V + ' • Engine v' + r.text.trim())
     .catch(() => $('ver').textContent = 'v' + SITE_V + ' • Engine पुराना');
   if (VIEW === 'home') renderHome();
   if (VIEW === 'folder') renderFolder();
-  if (VIEW === 'tools') { loadRuns(); loadLongs(); loadVoiceLog(); }
+  if (VIEW === 'tools') { loadRuns(); loadLongs(); loadVoiceLog(); renderPaatra(); }
   if (VIEW === 'kaam') renderJobsPage();
   try { renderJobsPage(); } catch (e_) { }                      // 📋 काम का badge हर बार
   if (VIEW === 'detail' && DET) DET.kind === 'part' ? openPart(DET.n, true) : openFull(DET.slug, true);
