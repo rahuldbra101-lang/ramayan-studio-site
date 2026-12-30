@@ -178,10 +178,10 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
     <textarea id="fDir" class="fullbox" placeholder="[कलाकार]&#10;चीकू | खरगोश | और नाम: चीकू खरगोश&#10;कच्छप काका | बूढ़ा कछुआ | और नाम: काका&#10;&#10;[दृश्य]&#10;1 | बोले: नरेटर | दिखें: चीकू(सोया), काका(चल) | जगह: मैदान | समय: दिन | कैमरा: पूरा&#10;2 | बोले: चीकू | दिखें: चीकू(बोल, खुश) | हरकत: चीकू फुदक@दिखावा" oninput="dirLive()"></textarea>
     <div class="row"><button class="ghost" onclick="dirCheck()">🔍 Director script जाँचो</button><button class="ghost" onclick="dirPrompt()">📋 Director script बनाने का prompt copy (Gemini/ChatGPT के लिए)</button></div>
     <div id="dirOut" class="muted"></div>
-    <label>🎙️ आवाज़ की file (optional — अभी डाल दें तो दृश्य बनते ही video अपने-आप बनेगी, दोबारा आना नहीं पड़ेगा)</label>
-    <input type="file" id="fAud" accept="audio/*,video/mp4">
-    <label>🧩 या आवाज़ कई भागों में (लंबी कहानी: हर भाग 2–2.5 मिनट, engine क्रम से जोड़ेगा)</label>
-    <div id="bhg-new"></div><div class="row"><button class="ghost" onclick="bhNaya()">🧩 कहानी को भागों में बाँटो</button></div>
+    <label>🎙️ 3. आवाज़ कैसे डालनी है? (बाद में भी डाल सकते हैं)</label>
+    <div class="row"><button class="ghost" id="avB-new-ek" onclick="avChuno('new','ek')">⭕ एक ही फ़ाइल</button><button class="ghost" id="avB-new-bh" onclick="avChuno('new','bh')">⭕ भागों में (लंबी कहानी)</button></div>
+    <div id="av-new-ek" style="display:none"><label>पूरी कहानी की एक file चुनें</label><input type="file" id="fAud" accept="audio/*,video/mp4"></div>
+    <div id="av-new-bh" style="display:none"><div id="bhg-new"></div></div>
     <div class="row" style="margin-top:8px"><button class="ghost" onclick="saveFullStory(true)">💾 सिर्फ़ Save (कुछ नहीं बनेगा)</button> <button data-job="full-new" onclick="saveFullStory()">🎬 Save करके दृश्य बनाओ (video आवाज़ डालने के बाद)</button></div>
     <div class="job" id="job-full-new"></div>
   </div>
@@ -286,7 +286,7 @@ header nav{margin-left:auto;display:flex;gap:6px}header nav button{padding:7px 1
 const $ = id => document.getElementById(id);
 let CFG = JSON.parse(localStorage.getItem('rs_cfg') || '{}');
 let MAP = [], TREE = new Set(), SEL = null, POLL = null, SHA = {};
-const SITE_V = 116;
+const SITE_V = 117;
 const pad = n => String(n).padStart(3, '0');
 
 function toast(m, ms = 3500) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
@@ -586,7 +586,7 @@ async function saveFullStory(sirfSave) {             // v113 L1202 (Sir): "स�
     await putFile(d + 'script_text.txt', textToB64(body), SS_ + `पूरी कहानी: ${title || slug}`);
     const box_ = ($('fBox') && $('fBox').value) || (isSec(FOLDER) ? FOLDER : 'full');      // v74 L389
     if (secOf(slug) !== box_) await saveSecs(c => { c.items[slug] = box_; }, 'box: ' + slug).catch(() => {});
-    if (bg_) { delete BHG['new']; $('bhg-new').innerHTML = ''; }
+    if (bg_) { delete BHG['new']; $('bhg-new').innerHTML = ''; } avDikhao('new', '');
     if (sirfSave) { toast('💾 Save ✓ — सिर्फ़ save हुआ, कुछ नहीं बन रहा। दृश्य/video चाहिए तो कहानी के page पर "🎬 दृश्य दोबारा" दबाएँ', 7000); TREE.add('full/' + slug + '/script_text.txt'); FSEL = slug; renderFullList(); openFull(slug); if (btn) btn.disabled = false; return; }
     try { await qReq('add', slug); QPEND[slug] = 'add'; await qKick(); } catch (e_) { }        // v112 L1167: सीधे GitHub नहीं — line में (दृश्य → आवाज़ (न हो तो AI) → video, अपने-आप)
     toast(bg_ && !bhPoori ? 'Save ✓ — दृश्य बनेंगे; आवाज़ के कुछ भाग बाकी हैं, सारे आने पर ही video' : af || bg_ ? 'Save ✓ — line में डाल दी: बारी आने पर दृश्य, फिर आपकी आवाज़ से video — अपने-आप' : 'Save ✓ — line में डाल दी: बारी आने पर दृश्य, फिर AI आवाज़, फिर video — अपने-आप (आवाज़ अपनी डालनी हो तो कभी भी नीचे "🎙️ आवाज़" में डाल दें)', 8000);
@@ -899,6 +899,17 @@ function aawazBanto(txt, purane) {                   // नए भाग; पह
   if (u < V.length) jod(u, V.length);
   return { V, P };
 }
+// v117 (Sir): पहले पूछो "आवाज़ कैसे डालनी है?" — सिर्फ़ चुना हुआ तरीका खुले
+function avDikhao(key, k) {
+  for (const x of ['ek', 'bh']) { const d = $(`av-${key}-${x}`), b = $(`avB-${key}-${x}`); if (d) d.style.display = x === k ? '' : 'none'; if (b) b.textContent = (x === k ? '🔘 ' : '⭕ ') + b.textContent.replace(/^\S+\s/, ''); }
+}
+function avChuno(key, k) {
+  const ek = $(key === 'new' ? 'fAud' : 'faud'), G = BHG[key];
+  if (k === 'ek' && G && G.P.some(p => p.f)) { if (!confirm('चुनी हुई भागों की फ़ाइलें हटेंगी (जो save हो चुकी हैं वे रहेंगी). एक ही फ़ाइल डालनी है?')) return; delete BHG[key]; if ($('bhg-' + key)) $('bhg-' + key).innerHTML = ''; }
+  if (k === 'bh' && ek && ek.files[0]) { if (!confirm('चुनी हुई एक फ़ाइल हटेगी. भागों में डालनी है?')) return; ek.value = ''; }
+  if (k === 'bh' && !BHG[key]) { const t = key === 'new' ? $('fText').value : AAWTXT[key]; if (!String(t || '').trim()) return toast('पहले ऊपर कहानी डालें'); bhKholo(key, t); }
+  avDikhao(key, k);
+}
 let BHG = {};                                          // खुला हुआ: {key: {V, P, slug}}   key = 'new' (नई कहानी का form) या slug
 const bhGinti = slug => { for (const p of TREE) { const m = p.startsWith('full/' + slug + '/aawaz/_') && p.match(/\/_(\d+)of(\d+)$/); if (m) return [+m[1], +m[2]]; } return null; };
 const bhAudio = slug => { const g = bhGinti(slug); return g && g[0] ? g[0] === g[1] : [...TREE].some(p => p.startsWith('full/' + slug + '/audio.')); };
@@ -917,7 +928,7 @@ function bhDikhao(key) {
   const el = $('bhg-' + key), G = BHG[key]; if (!el || !G) return;
   const W = bhChetavni(G), n = G.P.length, aaye = G.P.filter(p => p.f || p.file).length;
   let h = `<p><b>${n} भाग</b> • ${aaye}/${n} की आवाज़ आ गई. हर भाग का text copy करके AI Studio में अलग-अलग बनाएँ. <span class="muted">कट सिर्फ़ पूरे वाक्य पर है.</span></p>
-    <label>एक साथ कई फ़ाइलें (नाम के क्रम से भाग 1, 2, 3… में लगेंगी)</label><input type="file" multiple accept="audio/*,video/mp4" onchange="bhSab('${key}', this.files)">`;
+    <div class="row"><button class="qa" onclick="this.nextElementSibling.click()">📂 सारी फ़ाइलें एक साथ चुनो (नाम के क्रम से लगेंगी)</button><input type="file" multiple accept="audio/*,video/mp4" style="display:none" onchange="bhSab('${key}', this.files)"></div>`;
   G.P.forEach((p, i) => {
     const s = vSec(G.V, p.a, p.b), l1 = G.V[p.a].line, l2 = G.V[p.b - 1].line, nm = p.f ? p.f.name : p.file ? 'save हुई ✓' : '';
     h += `<div class="chk ${nm ? 'ok' : 'need'}"><b>भाग ${i + 1}</b> • line ${l1}–${l2} • लगभग ${bhMinute(s)}${p.sec ? ` • फ़ाइल ${bhMinute(p.sec)}` : ''}${nm ? ' • ✅ ' + esc(nm) : ' • ⏸️ आवाज़ बाकी'}
@@ -936,7 +947,7 @@ function bhKholo(key, txt, purane, saved) {
   BHG[key] = { V, P, saved: !!saved, akshar: aksharN(V.map(v => v.t).join('')) }; bhDikhao(key);
 }
 function bhPurane(key) { const G = BHG[key]; return G ? G.P.map(p => ({ text: bhText(G.V, p.a, p.b), f: p.f, file: p.file, sec: p.sec })) : []; }
-function bhNaya() { bhKholo('new', $('fText').value, bhPurane('new')); }
+function bhNaya() { bhKholo('new', $('fText').value, bhPurane('new')); avDikhao('new', 'bh'); }
 function bhCopy(key, i) { const G = BHG[key], p = G.P[i]; navigator.clipboard.writeText(bhText(G.V, p.a, p.b)).then(() => toast(`भाग ${i + 1} का text copy ✓`)); }
 const bhLambai = f => new Promise(r => { try { const a = new Audio(), u = URL.createObjectURL(f), z = s => { URL.revokeObjectURL(u); r(isFinite(s) && s > 0 ? s : 0); }; a.preload = 'metadata'; a.onloadedmetadata = () => z(a.duration); a.onerror = () => z(0); setTimeout(() => r(0), 8000); a.src = u; } catch (e) { r(0); } });
 async function bhFile(key, i, f) {
@@ -1007,8 +1018,8 @@ async function bhBlock(slug) {                          // कहानी क�
   const badli = pur && aksharN(pur.map(x => x.text).join('')) !== ak;
   if (pur && !kaam) { const z = aawazBanto(txt, pur); BHG[slug] = { ...z, saved: true, akshar: ak }; }
   AAWTXT[slug] = txt;
-  return `<details ${pur || kaam ? 'open' : ''}><summary>🧩 आवाज़ कई भागों में (हर भाग 2–2.5 मिनट) — लंबी कहानी में AI Studio की आवाज़ नहीं भटकती</summary>${badli ? '<div class="chk need">⚠️ कहानी बदल गई है — जिन भागों का text वही है उनकी आवाज़ बनी रही, बाकी दोबारा डालें</div>' : ''}
-    <div id="bhg-${slug}">${pur || kaam ? '' : `<button class="ghost" onclick="bhKholo('${slug}', AAWTXT['${slug}'])">🧩 भागों में बाँटो</button>`}</div></details>`;
+  return `<div id="av-${slug}-bh" ${pur || kaam ? '' : 'style="display:none"'}>${badli ? '<div class="chk need">⚠️ कहानी बदल गई है — जिन भागों का text वही है उनकी आवाज़ बनी रही, बाकी दोबारा डालें</div>' : ''}
+    <div id="bhg-${slug}"></div></div>`;
 }
 let AAWTXT = {};
 // ⭐ पक्के पात्र — story/pakke_paatra.json. website फ़ाइल सीधे नहीं बदलती: माँग full/_qin में (कतार), engine लिखता है
@@ -1573,7 +1584,7 @@ function toggleAdd() {
     const khul_ = $('fullForm').classList.contains('hide');
     if (khul_) {                                   // v113 L1203 (Sir): "नई कहानी" पर पुरानी script नहीं — सब खाली
       ['fTitle', 'fStory', 'fQ', 'fText', 'fDir', 'fSlug'].forEach(k => { if ($(k)) $(k).value = ''; });
-      if ($('fAud')) $('fAud').value = ''; delete BHG['new']; $('bhg-new').innerHTML = ''; try { dirLive(); } catch (e_) { }
+      if ($('fAud')) $('fAud').value = ''; delete BHG['new']; $('bhg-new').innerHTML = ''; avDikhao('new', ''); try { dirLive(); } catch (e_) { }
     }
     $('fBox').innerHTML = boxOpts(FOLDER, true); boxOrient(); $('fullForm').classList.toggle('hide'); return; }
   $('newCard').classList.toggle('hide');
@@ -1981,7 +1992,8 @@ async function openFull(slug, silent) {
     TREE.has(d + 'check.json') ? getJSON(d + 'check.json') : null, TREE.has(d + 'frame_check.json') ? getJSON(d + 'frame_check.json') : null,
     TREE.has(d + 'output.json') ? getJSON(d + 'output.json') : null, TREE.has(d + 'error.json') ? getJSON(d + 'error.json') : null,
     TREE.has(d + 'status.json') ? getJSON(d + 'status.json') : null]);
-  const bhB = await bhBlock(slug), bhG = bhGinti(slug), bhHai = bhG && bhG[0];
+  const bhB = await bhBlock(slug), bhG = bhGinti(slug), bhHai = bhG && bhG[0], bhK = bhB && !bhB.slice(0, 200).includes('display:none');
+  const avB = `<label>अपनी आवाज़ कैसे डालनी है?</label><div class="row"><button class="ghost" id="avB-${slug}-ek" onclick="avChuno('${slug}','ek')">⭕ एक ही फ़ाइल</button><button class="ghost" id="avB-${slug}-bh" onclick="avChuno('${slug}','bh')">${bhB && bhK ? '🔘' : '⭕'} भागों में (लंबी कहानी)</button></div>`;
   const vb = bhHai ? 'आपकी आवाज़ (भागों में)' : sj && sj.voice && sj.voice.by === 'ai' ? 'AI आवाज़' : (st.audio ? 'आपकी आवाज़' : '');
   const title = sc ? sc.title : titleOf(slug);
   $('dName').textContent = title;
@@ -1992,11 +2004,11 @@ async function openFull(slug, silent) {
   if (sc) {
     h += `<div class="card"><div class="blk"><h3>🎙️ 4. आवाज़</h3>` + copyBox('पूरी कहानी (आवाज़ के लिए)', sc.lines.map(l => l.text).join('\n')) +
       `${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है। बदलनी हो तो नई file डालें:</p>` : bhHai ? `<p>🧩 भाग ${bhG[0]}/${bhG[1]} आए — सारे आने पर video बनेगी (AI आवाज़ नहीं बनेगी)</p>` : `<p><button data-job="full-v-${slug}" onclick="fullJob('${slug}','voice')">🎙️ AI से पूरी आवाज़ बनाओ (फिर video)</button></p>${jobDiv('full-v-' + slug)}`}
-      <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button class="ghost" onclick="uploadFullAudio('${slug}', true)">💾 सिर्फ़ Save</button> <button onclick="uploadFullAudio('${slug}')">⬆️ Upload और Video बनाओ</button></div>${bhB}</div></div>`;
+      ${avB}<div id="av-${slug}-ek" style="display:none"><div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button class="ghost" onclick="uploadFullAudio('${slug}', true)">💾 सिर्फ़ Save</button> <button onclick="uploadFullAudio('${slug}')">⬆️ Upload और Video बनाओ</button></div></div>${bhB}</div></div>`;
   }
   else if (TREE.has(d + 'script_text.txt')) {             // v112 L1169 (Sir): दृश्य से पहले / रुकने के बाद भी आवाज़ डाल सकें
     h += `<div class="card"><div class="blk"><h3>🎙️ 4. आवाज़</h3>${st.audio ? `<p>✅ ${esc(vb)} डल चुकी है — दृश्य बनते ही इसी से video। बदलनी हो तो नई file डालें:</p>` : '<p>अपनी आवाज़ अभी डाल दें — दृश्य बनते ही इसी से video अपने-आप बनेगी। न डाली तो AI आवाज़ बनेगी।</p>'}
-      <div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button class="ghost" onclick="uploadFullAudio('${slug}', true)">💾 सिर्फ़ Save</button> <button onclick="uploadFullAudio('${slug}')">🎞️ आवाज़ Save करके video बनाओ</button></div>${bhB}</div></div>`;
+      ${avB}<div id="av-${slug}-ek" style="display:none"><div class="row"><input type="file" id="faud" accept="audio/*,video/mp4"><button class="ghost" onclick="uploadFullAudio('${slug}', true)">💾 सिर्फ़ Save</button> <button onclick="uploadFullAudio('${slug}')">🎞️ आवाज़ Save करके video बनाओ</button></div></div>${bhB}</div></div>`;
   }
   h += await dirBlock(slug);
   h += `<div class="card"><div class="blk"><h3>🔍 5. जाँच</h3>` + hookBlock(ck);
